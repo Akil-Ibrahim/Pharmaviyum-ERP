@@ -110,7 +110,9 @@ describe('SearchProvider and CommandMenu', () => {
 
     await openCommandPalette(screen)
 
-    await userEvent.click(screen.getByText('Tasks'))
+    await userEvent.click(
+      screen.getByRole('option', { name: 'System / Background Tasks' })
+    )
 
     expect(mocks.navigate).toHaveBeenCalledWith({ to: '/tasks' })
     await expect
@@ -124,7 +126,11 @@ describe('SearchProvider and CommandMenu', () => {
 
     await openCommandPalette(screen)
 
-    await userEvent.click(getByRole('option', { name: 'Settings' }))
+    await userEvent.click(
+      getByRole('option', {
+        name: 'Administration / Settings / General Settings',
+      })
+    )
 
     expect(mocks.navigate).toHaveBeenCalledWith({ to: '/settings' })
     await expect
@@ -156,10 +162,11 @@ describe('SearchProvider and CommandMenu', () => {
       'Administration / Settings / Admin for developers / QA / QA Intelligence',
       'Administration / Settings / Admin for developers / QA / Test Runs & Evidence',
       'Administration / Settings / Admin for developers / QA / System & Agent Logs',
+    ]
 
     for (const destination of enabledDestinations) {
       await expect
-        .element(screen.getByRole('option', { name: destination.replaceAll(' ', ' / ') }))
+        .element(screen.getByRole('option', { name: destination, exact: true }))
         .toBeInTheDocument()
     }
   })
