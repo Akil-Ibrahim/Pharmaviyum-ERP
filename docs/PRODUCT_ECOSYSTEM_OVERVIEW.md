@@ -38,15 +38,14 @@ VERIDARIUM is a coined brand construction, not a literal classical Latin word. T
 | Product | Primary responsibility | Does not replace |
 |---|---|---|
 | Pharmaviyum ERP | Pharmacy operations and business workflows | — |
-| Pharmaviyum AI | Pharmacy-focused AI capabilities and pharmacist assistance | Pharmacist judgment or ERP authorization controls |
-| Mortarium AI | Named pharmacist-facing assistant within Pharmaviyum AI | Pharmaviyum AI as the umbrella capability |
+| Mortarium AI | Integrated pharmacist-facing AI capability inside Pharmaviyum ERP | Pharmacist judgment or ERP authorization controls |
 | VERIDARIUM | Software quality engineering, agentic testing and evidence | ERP workflows, pharmacist assistance, deterministic test assertions or human release authority |
 
 ## Documentation and implementation status
 
 This document defines product positioning and architectural ownership. It does not claim that every described capability is fully implemented or production-ready. Each capability must be assessed against its canonical architecture document, code, tests, CI evidence and runtime verification.
 
-- [Pharmaviyum AI architecture and glossary](./ai/MORTARIUM_AI_ARCHITECTURE.md)
-- [Pharmaviyum AI system design](./ai/AI_LLM_SYSTEM_DESIGN.md)
+- [Mortarium AI architecture and glossary](./ai/MORTARIUM_AI_ARCHITECTURE.md)
+- [Mortarium AI system design](./ai/AI_LLM_SYSTEM_DESIGN.md)
 - [VERIDARIUM product and implementation guide](./ai/agentic-testing-demo.md)
 - [VERIDARIUM brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md)
