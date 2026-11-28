@@ -245,7 +245,7 @@ implemented and tested.
 ## Developer Workspace UI
 
 The authenticated frontend exposes a dedicated **Developer** navigation group for the
-Pharmaviyum Agentic QA workspace. Its initial routes are:
+Veraxium Developer Workspace. Its initial routes are:
 
 - Developer Overview: implementation status and platform safety boundaries.
 - QA Copilot: requirement analysis, risk assessment, and scenario design.
