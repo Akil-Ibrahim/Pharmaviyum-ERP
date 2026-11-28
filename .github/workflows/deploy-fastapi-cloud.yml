@@ -133,6 +133,54 @@ jobs:
           echo "Refusing Demo deploy: timed out waiting for CI on ${DEMO_SHA}."
           exit 1
 
+      - name: Wait for all PR quality workflows on the exact Demo commit
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_paths=(
+            ".github/workflows/ansible.yml"
+            ".github/workflows/ansible-quality.yml"
+            ".github/workflows/frontend-ci.yml"
+            ".github/workflows/github-environment-guard.yml"
+          )
+          for attempt in $(seq 1 60); do
+            RUNS="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${DEMO_SHA}&per_page=100")"
+            pending=0
+            for workflow_path in "${required_paths[@]}"; do
+              workflow_run="$(printf '%s' "$RUNS" | jq -c --arg path "$workflow_path" --arg sha "$DEMO_SHA" '
+                [.workflow_runs[]
+                  | select(.path == $path and .event == "pull_request" and .head_sha == $sha)]
+                | sort_by(.created_at) | last // empty')"
+              if [ -z "$workflow_run" ]; then
+                echo "Waiting for required PR workflow ${workflow_path} to appear (attempt ${attempt}/60)."
+                pending=1
+                continue
+              fi
+              status="$(printf '%s' "$workflow_run" | jq -r '.status')"
+              conclusion="$(printf '%s' "$workflow_run" | jq -r '.conclusion // empty')"
+              if [ "$status" = "completed" ]; then
+                if [ "$conclusion" != "success" ]; then
+                  echo "Refusing Demo deploy: ${workflow_path} concluded ${conclusion:-without a conclusion}."
+                  exit 1
+                fi
+                echo "Required PR workflow passed: ${workflow_path}."
+              else
+                echo "Waiting for ${workflow_path}: ${status} (attempt ${attempt}/60)."
+                pending=1
+              fi
+            done
+            if [ "$pending" -eq 0 ]; then
+              echo "All required PR workflows passed for ${DEMO_SHA}."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Refusing Demo deploy: timed out waiting for all PR quality workflows on ${DEMO_SHA}."
+          exit 1
+
       # Alembic migrations are a separate, explicitly approved operation.
       # This deployment workflow must not mutate the Demo schema.
 
