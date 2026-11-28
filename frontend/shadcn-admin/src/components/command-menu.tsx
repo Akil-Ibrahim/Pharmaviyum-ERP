@@ -13,6 +13,7 @@ import {
   CommandSeparator,
 } from '@/components/ui/command'
 import { sidebarData } from './layout/data/sidebar-data'
+import { type NavItem } from './layout/types'
 import { ScrollArea } from './ui/scroll-area'
 
 export function CommandMenu() {
@@ -36,43 +37,22 @@ export function CommandMenu() {
           <CommandEmpty>No results found.</CommandEmpty>
           {sidebarData.navGroups.map((group) => (
             <CommandGroup key={group.title} heading={group.title}>
-              {group.items.flatMap((navItem, i) => {
-                if (navItem.url) {
-                  if (navItem.disabled) return []
-
-                  return [
-                    <CommandItem
-                      key={`${navItem.url}-${i}`}
-                      value={navItem.title}
-                      onSelect={() => {
-                        runCommand(() => navigate({ to: navItem.url }))
-                      }}
-                    >
-                      <div className='flex size-4 items-center justify-center'>
-                        <ArrowRight className='size-2 text-muted-foreground/80' />
-                      </div>
-                      {navItem.title}
-                    </CommandItem>,
-                  ]
-                }
-
-                return (navItem.items ?? [])
-                  .filter((subItem) => subItem.url && !subItem.disabled)
-                  .map((subItem, subItemIndex) => (
-                    <CommandItem
-                      key={`${navItem.title}-${subItem.url}-${subItemIndex}`}
-                      value={`${navItem.title} ${subItem.title}`}
-                      onSelect={() => {
-                        runCommand(() => navigate({ to: subItem.url }))
-                      }}
-                    >
-                      <div className='flex size-4 items-center justify-center'>
-                        <ArrowRight className='size-2 text-muted-foreground/80' />
-                      </div>
-                      {navItem.title} <ChevronRight /> {subItem.title}
-                    </CommandItem>
-                  ))
-              })}
+              {group.items.flatMap((navItem) =>
+                flattenCommandItems(navItem).map((entry) => (
+                  <CommandItem
+                    key={entry.url}
+                    value={entry.value}
+                    onSelect={() => {
+                      runCommand(() => navigate({ to: entry.url }))
+                    }}
+                  >
+                    <div className='flex size-4 items-center justify-center'>
+                      <ArrowRight className='size-2 text-muted-foreground/80' />
+                    </div>
+                    {entry.label}
+                  </CommandItem>
+                ))
+              )}
             </CommandGroup>
           ))}
           <CommandSeparator />
@@ -93,4 +73,23 @@ export function CommandMenu() {
       </CommandList>
     </CommandDialog>
   )
+}
+
+function flattenCommandItems(
+  item: NavItem,
+  parents: string[] = []
+): { url: string; value: string; label: string }[] {
+  if (item.disabled) return []
+  const path = [...parents, item.title]
+  if (item.items) {
+    return item.items.flatMap((child) => flattenCommandItems(child, path))
+  }
+  if (!item.url) return []
+  return [
+    {
+      url: item.url,
+      value: path.join(' '),
+      label: path.join(' / '),
+    },
+  ]
 }
