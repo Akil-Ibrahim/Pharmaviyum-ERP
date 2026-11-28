@@ -90,7 +90,7 @@ all:
 5. Проверить ревизию профиля и ссылку на evidence.
 6. Проверить обязательные inventory metadata для выбранной роли.
 7. Проверить уникальность pharmacy/site/Edge identities для Edge и уникальность Central/AI node identities в соответствующих областях.
-8. Сохранить действующие ограничения: active rollout limit 10, architecture ceiling 100, immutable image digest, pinned Docker versions, уникальность credentials и all-or-none Edge sync.
+8. Сохранить architecture ceiling 100, жёсткий active rollout ceiling 10 и staged rollout ceiling (по умолчанию `pilot`: 1; `wave_2`: 3; `wave_3`: 10), immutable image digest, pinned Docker versions, уникальность credentials и all-or-none Edge sync.
 9. Работать fail-closed: без localhost fallback, предполагаемого hardware class, default credentials или неявного профиля.
 10. Выводить только безопасные metadata; использовать `no_log: true` для задач, которые могут обращаться к credentials.
 
@@ -141,14 +141,15 @@ Ansible не должен автоматически менять host или п
 3. **Read-only attestation:** собирать host facts и сравнивать только свойства с утверждёнными порогами.
 4. **Lab enforcement:** доказать pass/fail на изолированной лабораторной инфраструктуре, включая unknown/mismatched profile и недостаток диска/RAM.
 5. **Pilot gate:** включать Production enforcement только после измерения и утверждения реального Edge profile.
-6. **Fleet expansion:** сохранять rollout guard 1–10 до прохождения этапов 1, 2–3 и 4–10 площадок; увеличивать лимит только отдельным reviewed change.
+6. **Fleet expansion:** реализованный этап по умолчанию — `pilot` (1 выбранная Production-аптека); переходить к 2–3 (`wave_2`) и 4–10 (`wave_3`) можно только после review evidence предыдущего этапа. Жёсткий active ceiling остаётся равным 10. Rollout на 20/50/100 аптек требует отдельного reviewed fleet-deployment change.
 
 ## 9. Текущий статус реализации
 
 | Возможность | Статус репозитория |
 |---|---|
 | Architecture ceiling 100 Edge sites | Реализовано в shared fleet guard |
-| Active rollout limit 10 | Реализовано в shared fleet guard |
+| Жёсткий active rollout ceiling 10 | Реализовано в shared fleet guard |
+| Staged rollout ceiling (pilot = 1; wave_2 = 3; wave_3 = 10) | Реализовано в shared fleet guard |
 | Проверка уникальности pharmacy ID и site code | Реализовано в shared fleet guard |
 | Проверка Docker package version pins | Реализовано |
 | Проверка immutable release/image digest | Реализовано |
