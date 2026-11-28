@@ -33,7 +33,7 @@ const capabilities = [
   {
     title: 'Agentic Testing',
     description:
-      'Validate a scenario, create an execution plan, and run controlled browser tests.',
+      'Inspect scenario validation and execution planning. Browser runs are not yet available from this workspace.',
     href: '/developer/agentic-testing',
     icon: FlaskConical,
     status: 'Foundation',
@@ -68,8 +68,14 @@ const foundations = [
     status: 'Implemented',
   },
   {
-    title: 'Browser execution and evidence ingestion',
-    detail: 'Playwright adapter, artifact storage, and run orchestration.',
+    title: 'Isolated Playwright E2E adapter',
+    detail: 'Limited browser actions and CI-attached reports, screenshots, and traces; not a production run service.',
+    icon: CheckCircle2,
+    status: 'CI only',
+  },
+  {
+    title: 'Run API, durable history, and evidence ingestion',
+    detail: 'Authenticated backend orchestration and persistent run records are not connected yet.',
     icon: CircleDashed,
     status: 'Next',
   },
@@ -221,9 +227,9 @@ export function DeveloperAgenticTesting() {
       scope={[
         'Pydantic scenario validation and explicit origin allowlisting.',
         'LangGraph execution-plan generation with bounded declarative steps.',
-        'Playwright adapter enforces same-origin navigation and returns deterministic step results.',
-        'CI stores Playwright reports, screenshots, traces, and attached JSON evidence as run artifacts.',
-        'Next: authenticated run API, durable history, and evidence ingestion for Developer Workspace.',
+        'The isolated Playwright E2E adapter enforces same-origin navigation and returns deterministic step results; it is not exposed as a workspace run service.',
+        'CI stores Playwright reports, screenshots, traces, and attached JSON evidence as CI artifacts.',
+        'Next: authenticated run API, durable run history, and evidence ingestion for Developer Workspace.',
       ]}
     />
   )
