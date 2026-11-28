@@ -164,7 +164,7 @@ grep -q "architecture inventory ceiling" <<<"$output"
 
 echo "Checking that a duplicate DB credential in an unselected site is rejected."
 if output="$(ansible-playbook -i "$inventory_duplicate_password" playbooks/deploy.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
+  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" -e rollout_stage=wave_3 2>&1)"; then
   echo "ERROR: a duplicate PostgreSQL credential outside the selected wave was accepted."
   exit 1
 fi
@@ -176,7 +176,7 @@ fi
 
 echo "Checking that a missing site code in an unselected site is rejected."
 if output="$(ansible-playbook -i "$inventory_missing_site_code" playbooks/deploy.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
+  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" -e rollout_stage=wave_3 2>&1)"; then
   echo "ERROR: an inventory with a missing site_code was accepted."
   exit 1
 fi
@@ -184,7 +184,7 @@ grep -q "non-empty site_code" <<<"$output"
 
 echo "Checking that site-code uniqueness is case-insensitive across the complete inventory."
 if output="$(ansible-playbook -i "$inventory_duplicate_site_code_case" playbooks/deploy.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
+  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" -e rollout_stage=wave_3 2>&1)"; then
   echo "ERROR: site codes that differ only by case were accepted."
   exit 1
 fi
@@ -192,7 +192,7 @@ grep -q "unique site_code" <<<"$output"
 
 echo "Checking that a duplicate Edge node ID in an unselected site is rejected."
 if output="$(ansible-playbook -i "$inventory_duplicate_edge_node_id" playbooks/deploy.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
+  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" -e rollout_stage=wave_3 2>&1)"; then
   echo "ERROR: a duplicate Edge node ID outside the selected wave was accepted."
   exit 1
 fi
