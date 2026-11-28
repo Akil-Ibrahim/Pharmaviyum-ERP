@@ -40,6 +40,7 @@ const inactiveNavItemClassName =
 export function NavGroup({ title, items }: NavGroupProps) {
   const { state, isMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel className='h-7 px-3 text-[10px] font-bold tracking-[0.16em] text-muted-foreground/75 uppercase'>
@@ -47,14 +48,18 @@ export function NavGroup({ title, items }: NavGroupProps) {
       </SidebarGroupLabel>
       <SidebarMenu className='gap-1 group-data-[collapsible=icon]:items-center'>
         {items.map((item) => {
-          const key = `${item.title}-${item.url}`
+          const key = item.url ?? item.title
 
           if (!item.items)
             return <SidebarMenuLink key={key} item={item} href={href} />
 
           if (state === 'collapsed' && !isMobile)
             return (
-              <SidebarMenuCollapsedDropdown key={key} item={item} href={href} />
+              <SidebarMenuCollapsedDropdown
+                key={key}
+                item={item}
+                href={href}
+              />
             )
 
           return <SidebarMenuCollapsible key={key} item={item} href={href} />
@@ -94,12 +99,8 @@ function NavIcon({
       ].join(' ')}
       style={
         active
-          ? {
-              backgroundColor: iconColor,
-            }
-          : {
-              color: iconColor,
-            }
+          ? { backgroundColor: iconColor }
+          : { color: iconColor }
       }
     >
       <Icon />
@@ -110,7 +111,7 @@ function NavIcon({
 function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
   const { setOpenMobile } = useSidebar()
   const isDisabled = item.disabled || !item.url
-  const isActive = !isDisabled && checkIsActive(href, item)
+  const isActive = !isDisabled && isPathActive(href, item.url)
   const disabledReason =
     item.disabledReason ?? 'This page is not available yet.'
 
@@ -146,7 +147,7 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
             : inactiveNavItemClassName,
         ].join(' ')}
       >
-        <Link to={item.url!} onClick={() => setOpenMobile(false)}>
+        <Link to={item.url} onClick={() => setOpenMobile(false)}>
           <NavIcon icon={item.icon} active={isActive} />
           <span className='min-w-0 truncate text-sm font-medium text-[#0F172A] group-data-[collapsible=icon]:hidden'>
             {item.title}
@@ -165,8 +166,7 @@ function SidebarMenuCollapsible({
   item: NavCollapsible
   href: string
 }) {
-  const { setOpenMobile } = useSidebar()
-  const isActive = checkIsActive(href, item, true)
+  const isActive = checkIsActive(href, item)
   const [open, setOpen] = useState(false)
   const isOpen = isActive || open
 
@@ -199,62 +199,112 @@ function SidebarMenuCollapsible({
         </CollapsibleTrigger>
         <CollapsibleContent className='CollapsibleContent'>
           <SidebarMenuSub className='ms-5 mt-1 gap-1 border-sidebar-border/80 py-1 ps-3'>
-            {item.items.map((subItem) => {
-              const isDisabled = subItem.disabled || !subItem.url
-              const isSubActive =
-                !isDisabled && checkIsActive(href, subItem)
-              const disabledReason =
-                subItem.disabledReason ?? 'This page is not available yet.'
-
-              return (
-                <SidebarMenuSubItem key={subItem.title}>
-                  <SidebarMenuSubButton
-                    asChild
-                    isActive={isSubActive}
-                    aria-disabled={isDisabled || undefined}
-                    className={[
-                      'h-10 gap-2.5 rounded-xl px-3 transition-colors',
-                      isDisabled
-                        ? 'cursor-not-allowed opacity-60'
-                        : isSubActive
-                          ? 'bg-transparent text-[#0F172A]'
-                          : inactiveNavItemClassName,
-                    ].join(' ')}
-                  >
-                    {isDisabled ? (
-                      <button
-                        type='button'
-                        disabled
-                        title={disabledReason}
-                        aria-label={
-                          `${subItem.title}. ${disabledReason}`
-                        }
-                      >
-                        <NavIcon icon={subItem.icon} />
-                        <span className='min-w-0 truncate text-sm font-medium'>
-                          {subItem.title}
-                        </span>
-                      </button>
-                    ) : (
-                      <Link
-                        to={subItem.url!}
-                        onClick={() => setOpenMobile(false)}
-                      >
-                        <NavIcon icon={subItem.icon} active={isSubActive} />
-                        <span className='min-w-0 truncate text-sm font-medium text-[#0F172A]'>
-                          {subItem.title}
-                        </span>
-                        {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
-                      </Link>
-                    )}
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-              )
-            })}
+            {item.items.map((subItem) => (
+              <SidebarSubItem
+                key={subItem.url ?? subItem.title}
+                item={subItem}
+                href={href}
+              />
+            ))}
           </SidebarMenuSub>
         </CollapsibleContent>
       </SidebarMenuItem>
     </Collapsible>
+  )
+}
+
+function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
+  const { setOpenMobile } = useSidebar()
+
+  if (item.items) {
+    const isActive = checkIsActive(href, item)
+    const [open, setOpen] = useState(false)
+
+    return (
+      <Collapsible
+        asChild
+        open={isActive || open}
+        onOpenChange={setOpen}
+        className='group/sub-collapsible'
+      >
+        <SidebarMenuSubItem>
+          <CollapsibleTrigger asChild>
+            <SidebarMenuSubButton
+              isActive={isActive}
+              className={[
+                'h-9 gap-2 rounded-lg px-2.5',
+                isActive
+                  ? 'bg-transparent text-[#0F172A]'
+                  : inactiveNavItemClassName,
+              ].join(' ')}
+            >
+              <NavIcon icon={item.icon} size='sm' active={isActive} />
+              <span className='min-w-0 truncate text-sm font-medium'>
+                {item.title}
+              </span>
+              {item.badge && <NavBadge>{item.badge}</NavBadge>}
+              <ChevronRight className='ms-auto size-3.5 text-muted-foreground/70 transition-transform group-data-[state=open]/sub-collapsible:rotate-90' />
+            </SidebarMenuSubButton>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <SidebarMenuSub className='ms-3 mt-1 gap-1 border-sidebar-border/70 py-1 ps-2'>
+              {item.items.map((child) => (
+                <SidebarSubItem
+                  key={child.url ?? child.title}
+                  item={child}
+                  href={href}
+                />
+              ))}
+            </SidebarMenuSub>
+          </CollapsibleContent>
+        </SidebarMenuSubItem>
+      </Collapsible>
+    )
+  }
+
+  const isDisabled = item.disabled || !item.url
+  const isActive = !isDisabled && isPathActive(href, item.url)
+  const disabledReason =
+    item.disabledReason ?? 'This page is not available yet.'
+
+  return (
+    <SidebarMenuSubItem>
+      <SidebarMenuSubButton
+        asChild={!isDisabled}
+        isActive={isActive}
+        aria-disabled={isDisabled || undefined}
+        className={[
+          'h-9 gap-2 rounded-lg px-2.5',
+          isDisabled
+            ? 'cursor-not-allowed opacity-60'
+            : isActive
+              ? 'bg-transparent text-[#0F172A]'
+              : inactiveNavItemClassName,
+        ].join(' ')}
+      >
+        {isDisabled ? (
+          <button
+            type='button'
+            disabled
+            title={disabledReason}
+            aria-label={`${item.title}. ${disabledReason}`}
+          >
+            <NavIcon icon={item.icon} size='sm' />
+            <span className='min-w-0 truncate text-sm font-medium'>
+              {item.title}
+            </span>
+          </button>
+        ) : (
+          <Link to={item.url} onClick={() => setOpenMobile(false)}>
+            <NavIcon icon={item.icon} size='sm' active={isActive} />
+            <span className='min-w-0 truncate text-sm font-medium text-[#0F172A]'>
+              {item.title}
+            </span>
+            {item.badge && <NavBadge>{item.badge}</NavBadge>}
+          </Link>
+        )}
+      </SidebarMenuSubButton>
+    </SidebarMenuSubItem>
   )
 }
 
@@ -265,7 +315,7 @@ function SidebarMenuCollapsedDropdown({
   item: NavCollapsible
   href: string
 }) {
-  const isActive = checkIsActive(href, item, true)
+  const isActive = checkIsActive(href, item)
 
   return (
     <SidebarMenuItem>
@@ -293,53 +343,30 @@ function SidebarMenuCollapsedDropdown({
           side='right'
           align='start'
           sideOffset={8}
-          className='min-w-52 rounded-xl p-1.5 shadow-lg'
+          className='min-w-56 rounded-xl p-1.5 shadow-lg'
         >
           <DropdownMenuLabel className='px-2 py-1.5 text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase'>
-            {item.title} {item.badge ? `(${item.badge})` : ''}
+            {item.title}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {item.items.map((sub) => {
-            const isDisabled = sub.disabled || !sub.url
-            const isSubActive = !isDisabled && checkIsActive(href, sub)
-            const disabledReason =
-              sub.disabledReason ?? 'This page is not available yet.'
-
+          {flattenNavItems(item.items).map((entry) => {
+            const active = isPathActive(href, entry.url)
             return (
               <DropdownMenuItem
-                key={`${sub.title}-${sub.url ?? 'unavailable'}`}
-                asChild={!isDisabled}
-                disabled={isDisabled}
-                title={isDisabled ? disabledReason : undefined}
-                aria-label={
-                  isDisabled
-                    ? `${sub.title}. ${disabledReason}`
-                    : undefined
-                }
+                key={entry.url}
+                asChild
                 className={
-                  isSubActive
+                  active
                     ? 'rounded-lg bg-[#F1F5F9] text-[#0F172A]'
                     : 'rounded-lg text-[#0F172A]'
                 }
               >
-                {isDisabled ? (
-                  <span className='flex items-center gap-2.5'>
-                    <NavIcon icon={sub.icon} />
-                    <span className='max-w-52 truncate text-sm font-medium'>
-                      {sub.title}
-                    </span>
+                <Link to={entry.url} className='gap-2.5'>
+                  <NavIcon icon={entry.icon} size='sm' active={active} />
+                  <span className='max-w-64 truncate text-sm font-medium'>
+                    {entry.breadcrumb}
                   </span>
-                ) : (
-                  <Link to={sub.url!} className='gap-2.5'>
-                    <NavIcon icon={sub.icon} active={isSubActive} />
-                    <span className='max-w-52 truncate text-sm font-medium text-[#0F172A]'>
-                      {sub.title}
-                    </span>
-                    {sub.badge && (
-                      <span className='ms-auto text-xs'>{sub.badge}</span>
-                    )}
-                  </Link>
-                )}
+                </Link>
               </DropdownMenuItem>
             )
           })}
@@ -349,26 +376,30 @@ function SidebarMenuCollapsedDropdown({
   )
 }
 
+function flattenNavItems(
+  items: NavItem[],
+  parents: string[] = []
+): { url: NavLink['url']; title: string; breadcrumb: string; icon?: ElementType }[] {
+  return items.flatMap((item) => {
+    if (item.items) return flattenNavItems(item.items, [...parents, item.title])
+    if (item.disabled) return []
+    return [{
+      url: item.url,
+      title: item.title,
+      breadcrumb: [...parents, item.title].join(' / '),
+      icon: item.icon,
+    }]
+  })
+}
+
 function isPathActive(href: string, url?: string) {
   if (!url) return false
-
   const currentPath = href.split(/[?#]/)[0].replace(/\/+$/, '') || '/'
   const targetPath = url.split(/[?#]/)[0].replace(/\/+$/, '') || '/'
-
   return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`)
 }
 
-function checkIsActive(href: string, item: NavItem, mainNav = false) {
-  const isItemActive = isPathActive(href, item.url)
-  const isChildActive = !!item.items?.some((child) =>
-    isPathActive(href, child.url)
-  )
-
-  return (
-    isItemActive ||
-    isChildActive ||
-    (mainNav &&
-      href.split('/')[1] !== '' &&
-      href.split('/')[1] === item.url?.split('/')[1])
-  )
+function checkIsActive(href: string, item: NavItem): boolean {
+  if (item.url) return isPathActive(href, item.url)
+  return !!item.items?.some((child) => checkIsActive(href, child))
 }
