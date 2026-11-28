@@ -194,7 +194,7 @@ if output="$(ansible-playbook -i "$inventory_duplicate_edge_node_id" playbooks/d
 fi
 grep -q "configured Edge node ID must be unique" <<<"$output"
 
-echo "Checking that the active rollout limit cannot exceed the architecture ceiling."
+echo "Checking that the active rollout limit cannot exceed the hard ten-site ceiling."
 if output="$(ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
   --limit "$(make_limit 1)" --tags preflight --skip-tags always -e "$EXTRA_VARS" -e active_rollout_limit=11 2>&1)"; then
   echo "ERROR: an active rollout limit above the hard safety ceiling was accepted."
