@@ -213,3 +213,7 @@ Release gate: no production execution, no real pharmacy/patient data, no public 
 ## 14. Explicit non-claims
 
 This document is a proposed design, not evidence that Run API, QA RBAC, queue worker, persistent evidence, isolated runner service, or human-review workflow has been implemented. Existing LangGraph planning and deterministic result schemas remain the only backend foundation described as implemented.
+
+## 15. Execution acceptance
+
+The implementation sequence and mandatory positive/negative tests are defined in the [VERIDARIUM Execution Acceptance Matrix](./VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.md). Treat each gate as a release blocker, not as an optional checklist. In particular, do not connect the API to a general-purpose browser worker until project authorization, durable dispatch, runner egress isolation and evidence redaction have passed their tests.
