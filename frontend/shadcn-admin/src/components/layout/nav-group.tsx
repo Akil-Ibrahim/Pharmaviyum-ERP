@@ -360,7 +360,7 @@ function SidebarMenuCollapsedDropdown({
                     : 'rounded-lg text-[#0F172A]'
                 }
               >
-                <Link to={entry.url} className='gap-2.5'>
+                <Link to={entry.url!} className='gap-2.5'>
                   <NavIcon icon={entry.icon} size='sm' active={active} />
                   <span className='max-w-64 truncate text-sm font-medium'>
                     {entry.breadcrumb}
