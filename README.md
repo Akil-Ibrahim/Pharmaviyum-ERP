@@ -10,17 +10,29 @@
 
 > An integrated pharmacy ERP/CRM foundation for pharmacy operations, dispensing, point of sale, inventory, procurement, and AI-assisted decision support.
 
-## Veraxium — Engineering the Flow of Quality.
+## Product Ecosystem
 
-**Veraxium** is the standalone AI-powered Quality Engineering & Agentic Testing platform within the Pharmaviyum ecosystem. Its purpose is to move quality engineering beyond isolated test execution into a continuous, evidence-driven flow: requirement analysis, risk assessment, scenario design, controlled execution, evidence collection, result intelligence, and human review.
+**Pharmaviyum ERP** is the primary product and central pharmacy ERP/CRM platform. It provides the operational foundation for pharmacy businesses: dispensing, POS, inventory, procurement, prescriptions, product reference data, suppliers, and pharmacy workflows.
 
-The Veraxium workspace is a developer-facing engineering product; **Mortarium AI** remains the assistant for pharmacy professionals. Veraxium does not replace deterministic test assertions or human ownership of release decisions.
+### Pharmaviyum AI — intelligence for pharmacies and pharmacists
 
-See the [Veraxium Agentic Testing product and implementation guide](docs/ai/agentic-testing-demo.md).
+**Pharmaviyum AI** is the integrated AI layer of Pharmaviyum ERP and the reference implementation of AI for pharmacy operations and pharmacy professionals. It brings together pharmacist-facing assistance, pharmacy-domain knowledge, contextual workflows, and AI-supported decision support.
+
+**Mortarium AI** is the pharmacist-facing assistant within Pharmaviyum AI. It supports professional workflows while keeping the pharmacist accountable for clinical and dispensing decisions. AI does not independently authorize dispensing or replace professional judgment.
+
+### VERIDARIUM — Engineering the Flow of Quality
+
+**VERIDARIUM** is the dedicated Quality Engineering & Agentic Testing platform used to engineer, validate, and improve software quality. It supports an evidence-driven flow from requirements and risk analysis through scenario design, controlled test execution, evidence collection, result intelligence, and human review.
+
+VERIDARIUM strengthens the quality of Pharmaviyum ERP and can also be applied to other software systems. It complements Pharmaviyum AI; it is not the ERP product and does not replace the pharmacist-facing AI layer.
+
+**Product hierarchy:** Pharmaviyum ERP is the primary product; Pharmaviyum AI is its pharmacy-focused AI layer; VERIDARIUM is the quality engineering platform.
+
+See the [Pharmaviyum product ecosystem overview](docs/PRODUCT_ECOSYSTEM_OVERVIEW.md), [Pharmaviyum AI architecture](docs/ai/MORTARIUM_AI_ARCHITECTURE.md), and [VERIDARIUM product and implementation guide](docs/ai/agentic-testing-demo.md).
 
 ## Overview
 
-**Pharmaviyum** is a pharmacy-focused ERP/CRM platform with an integrated AI layer, **Mortarium**.
+**Pharmaviyum ERP** is the primary pharmacy-focused ERP/CRM product. **Pharmaviyum AI** is its integrated AI layer; Mortarium AI is the pharmacist-facing assistant within that direction.
 
 The platform brings connected workflows for patients, prescriptions, product reference, POS, dispensing, procurement, suppliers, goods receiving, inventory, batches, expiry control, FEFO handling, stock transfers, and audit trails into one application architecture.
 
@@ -32,7 +44,7 @@ The canonical integration branch is `main`. Changes are reviewed through pull re
 
 - **Application:** FastAPI backend with a React, TypeScript, and Vite frontend.
 - **Pharmacy domain:** POS, dispensing, product reference, inventory, procurement, and pharmacy operations.
-- **AI layer:** Mortarium, with LangGraph-based RAG and MCP integration.
+- **AI layer:** Pharmaviyum AI, including the Mortarium AI pharmacist-facing assistant, with LangGraph-based RAG and MCP integration.
 - **Infrastructure:** PostgreSQL, pgvector, and Redis for data and state; Docker for local development and Pharmacy Edge automation.
 - **Deployment:** FastAPI Cloud hosts the public Demo only. Production uses the same application technology stack deployed to the pharmacy server through Ansible. Public playbooks and general operating procedures are documented here; real host inventory, per-site credentials, SSH access and live execution approvals remain restricted.
 
@@ -51,6 +63,7 @@ These published credentials are a shared test account for the isolated public De
 
 ## Contents
 
+- [Product Ecosystem](#product-ecosystem)
 - [Overview](#overview)
 - [Repository Structure](#repository-structure)
 - [Core Pharmacy Workflow](#core-pharmacy-workflow)
