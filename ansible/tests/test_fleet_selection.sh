@@ -117,6 +117,11 @@ ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
   --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
   -e rollout_stage=wave_3
 
+echo "Checking that migration preflight accepts a ten-site wave_3."
+ansible-playbook -i "$inventory_100" playbooks/migrate.yml \
+  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
+  -e rollout_stage=wave_3
+
 echo "Checking that migration preflight accepts the one-site pilot."
 ansible-playbook -i "$inventory_100" playbooks/migrate.yml \
   --limit "$(make_limit 1)" --tags preflight --skip-tags always -e "$EXTRA_VARS"
