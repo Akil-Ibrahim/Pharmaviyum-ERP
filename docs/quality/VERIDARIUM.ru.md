@@ -132,3 +132,9 @@ VERIDARIUM стремится сделать работу с качеством 
 - [Руководство по реализации Agentic Testing](../ai/agentic-testing-demo.md)
 - [Архитектура Run API и Evidence — предложение, ещё не реализовано](./VERIDARIUM_RUN_API_ARCHITECTURE.ru.md)
 - [Индекс документации](../README.ru.md)
+
+## 10. Критерии приёмки выполнения и границы реализации
+
+Предлагаемые Run API, постоянная история запусков, изолированный browser worker, evidence registry, QA project authorization и human-review workflow должны поставляться отдельными проверяемыми milestones. [Матрица приёмки выполнения VERIDARIUM](./VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.ru.md) определяет позитивные, негативные, security, recovery и operational критерии.
+
+Текущую основу (LangGraph validation/planning, строгие scenario contracts, детерминированное вычисление результата и Playwright E2E в CI) нельзя представлять как готовый agentic execution service. Первый backend-инкремент остаётся non-production и работает только с synthetic data. Источником истины для test verdict остаются детерминированные наблюдения runner и assertions, а не LLM summary.
