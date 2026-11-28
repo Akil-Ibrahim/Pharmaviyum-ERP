@@ -1,9 +1,9 @@
-# Mortarium AI / LLM System Design
+# Pharmaviyum AI / LLM System Design
 
 **Status:** Current implementation plus explicitly labeled design requirements.
 
 ## 1. System role
-Mortarium is a pharmacist-facing decision-support assistant embedded in Pharmaviyum. It helps staff retrieve information, summarize authorized context and navigate workflows.
+Pharmaviyum AI is the integrated AI layer of Pharmaviyum ERP for pharmacy operations and pharmacists. **Mortarium AI** is its named pharmacist-facing decision-support assistant. It helps staff retrieve information, summarize authorized context and navigate workflows.
 
 It is not a system of record, substitute for a licensed professional, authorization engine, deterministic pricing/inventory/payment/dispensing engine or proof that a medication is appropriate.
 
