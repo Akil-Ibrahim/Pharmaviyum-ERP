@@ -15,7 +15,7 @@ This is the canonical deployment boundary for Pharmaviyum. It distinguishes the 
 ## Deployment and isolation rules
 
 - FastAPI Cloud is exclusively the public Demo host. No Production application, database, migration or release workflow may target FastAPI Cloud.
-- The pre-merge Demo path is restricted to the same-repository `feat/agentic-testing-demo` pull request. It runs only after the PR leaves Draft (and on subsequent updates), waits for CI on the exact PR head SHA, and targets only the `demo-pharmaviyum-erp` GitHub Environment. Fork PRs are excluded.
+- The pre-merge Demo path is restricted to the same-repository `feat/agentic-testing-demo` pull request. It runs only after the PR leaves Draft (and on subsequent updates), waits for the core CI and all required Ansible, frontend E2E, and environment-guard workflows on the exact PR head SHA, and targets only the `demo-pharmaviyum-erp` GitHub Environment. Fork PRs are excluded.
 - After the reviewed change is merged to `main`, the normal `main` deployment runs again and verifies the deployed `main` SHA. This is a second Demo rollout, not a Production deployment.
 - Demo deployment performs read-only schema compatibility checks. Alembic migrations remain a separate manual, explicitly approved operation; a schema mismatch blocks deployment rather than applying migrations.
 - Production application deployment is performed to the pharmacy server through Ansible. GitHub Actions may validate code, build and publish immutable artifacts, and test Ansible; it must not silently SSH to or deploy to a live pharmacy server.
