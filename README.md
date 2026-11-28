@@ -14,25 +14,23 @@
 
 **Pharmaviyum ERP** is the primary product and central pharmacy ERP/CRM platform. It provides the operational foundation for pharmacy businesses: dispensing, POS, inventory, procurement, prescriptions, product reference data, suppliers, and pharmacy workflows.
 
-### Pharmaviyum AI — intelligence for pharmacies and pharmacists
+### Mortarium AI — AI for pharmacists and pharmacies
 
-**Pharmaviyum AI** is the integrated AI layer of Pharmaviyum ERP and the reference implementation of AI for pharmacy operations and pharmacy professionals. It brings together pharmacist-facing assistance, pharmacy-domain knowledge, contextual workflows, and AI-supported decision support.
-
-**Mortarium AI** is the pharmacist-facing assistant within Pharmaviyum AI. It supports professional workflows while keeping the pharmacist accountable for clinical and dispensing decisions. AI does not independently authorize dispensing or replace professional judgment.
+**Mortarium AI** is the integrated AI capability inside Pharmaviyum ERP and its reference implementation of AI for pharmacy operations and pharmacy professionals. It brings together pharmacist-facing assistance, pharmacy-domain knowledge, authorized ERP context, and AI-supported decision support. The pharmacist remains accountable for professional, clinical, and dispensing decisions; AI does not independently authorize dispensing or replace professional judgment.
 
 ### VERIDARIUM — Engineering the Flow of Quality
 
 **VERIDARIUM** is the dedicated Quality Engineering & Agentic Testing platform used to engineer, validate, and improve software quality. It supports an evidence-driven flow from requirements and risk analysis through scenario design, controlled test execution, evidence collection, result intelligence, and human review.
 
-VERIDARIUM strengthens the quality of Pharmaviyum ERP and can also be applied to other software systems. It complements Pharmaviyum AI; it is not the ERP product and does not replace the pharmacist-facing AI layer.
+VERIDARIUM is used to strengthen the quality of Pharmaviyum ERP, including Mortarium AI and its AI-enabled workflows. It is a distinct engineering platform, not an ERP module or pharmacist assistant, and its methods can also be applied to other software systems.
 
-**Product hierarchy:** Pharmaviyum ERP is the primary product; Pharmaviyum AI is its pharmacy-focused AI layer; VERIDARIUM is the quality engineering platform.
+**Product relationship:** Pharmaviyum ERP is the primary product; Mortarium AI is its integrated AI for pharmacists and pharmacies; VERIDARIUM engineers and validates the quality of the ERP and its AI workflows.
 
-See the [Pharmaviyum product ecosystem overview](docs/PRODUCT_ECOSYSTEM_OVERVIEW.md), [Pharmaviyum AI architecture](docs/ai/MORTARIUM_AI_ARCHITECTURE.md), and [VERIDARIUM product and implementation guide](docs/ai/agentic-testing-demo.md).
+See the [Pharmaviyum product ecosystem overview](docs/PRODUCT_ECOSYSTEM_OVERVIEW.md), [Mortarium AI architecture](docs/ai/MORTARIUM_AI_ARCHITECTURE.md), [VERIDARIUM full product and engineering description](docs/quality/VERIDARIUM.md), and [VERIDARIUM brand philosophy](docs/ai/VERIDARIUM_BRAND_PHILOSOPHY.md).
 
 ## Overview
 
-**Pharmaviyum ERP** is the primary pharmacy-focused ERP/CRM product. **Pharmaviyum AI** is its integrated AI layer; Mortarium AI is the pharmacist-facing assistant within that direction.
+**Pharmaviyum ERP** is the primary pharmacy-focused ERP/CRM product. **Mortarium AI** is its integrated AI capability and pharmacist-facing assistant.
 
 The platform brings connected workflows for patients, prescriptions, product reference, POS, dispensing, procurement, suppliers, goods receiving, inventory, batches, expiry control, FEFO handling, stock transfers, and audit trails into one application architecture.
 
@@ -44,7 +42,7 @@ The canonical integration branch is `main`. Changes are reviewed through pull re
 
 - **Application:** FastAPI backend with a React, TypeScript, and Vite frontend.
 - **Pharmacy domain:** POS, dispensing, product reference, inventory, procurement, and pharmacy operations.
-- **AI layer:** Pharmaviyum AI, including the Mortarium AI pharmacist-facing assistant, with LangGraph-based RAG and MCP integration.
+- **AI layer:** Mortarium AI, integrated into Pharmaviyum ERP, with LangGraph-based RAG and MCP integration.
 - **Infrastructure:** PostgreSQL, pgvector, and Redis for data and state; Docker for local development and Pharmacy Edge automation.
 - **Deployment:** FastAPI Cloud hosts the public Demo only. Production uses the same application technology stack deployed to the pharmacy server through Ansible. Public playbooks and general operating procedures are documented here; real host inventory, per-site credentials, SSH access and live execution approvals remain restricted.
 
