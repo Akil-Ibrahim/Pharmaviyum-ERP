@@ -10,7 +10,7 @@
 
 The platform connects the quality lifecycle into a continuous, evidence-driven engineering flow: requirements, risk analysis, scenario design, execution planning, controlled test execution, evidence collection, result evaluation, and human review. It helps QA Engineers and developers investigate software quality without replacing deterministic assertions or transferring release authority to an AI system.
 
-**Product boundaries:** Pharmaviyum remains the parent pharmacy ERP/CRM platform. Mortarium AI serves pharmacy professionals. VERIDARIUM is the developer-facing quality engineering platform.
+**Product boundaries:** Pharmaviyum ERP is the primary product. Pharmaviyum AI is its integrated AI layer for pharmacies and pharmacists; Mortarium AI is the pharmacist-facing assistant within that layer. VERIDARIUM is the dedicated Quality Engineering & Agentic Testing platform used to improve the quality of Pharmaviyum ERP and other software systems.
 
 The product has three complementary operating modes:
 
