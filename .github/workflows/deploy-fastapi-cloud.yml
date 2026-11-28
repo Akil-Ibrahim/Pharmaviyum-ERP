@@ -8,6 +8,13 @@ on:
   push:
     branches:
       - main
+  # A reviewed, ready-for-review implementation branch may be deployed to Demo
+  # before merge. This path is restricted to the named engineering branch below.
+  pull_request:
+    branches:
+      - main
+    types:
+      - ready_for_review
   workflow_dispatch:
     inputs:
       change_reference:
@@ -30,9 +37,15 @@ jobs:
     timeout-minutes: 30
     environment:
       name: demo-pharmaviyum-erp
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+       github.event.action == 'ready_for_review' &&
+       github.event.pull_request.head.ref == 'feat/agentic-testing-demo' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     env:
-      DEMO_SHA: ${{ github.sha }}
+      DEMO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -96,7 +109,7 @@ jobs:
             CI_RUN="$(printf '%s' "$RUNS" | jq -c '
               [.workflow_runs[]
                 | select(.path == ".github/workflows/ci.yml"
-                  and (.event == "push" or .event == "workflow_dispatch")
+                  and (.event == "push" or .event == "workflow_dispatch" or .event == "pull_request")
                   and .head_sha == env.DEMO_SHA)]
               | sort_by(.created_at) | last // empty')"
             if [ -n "$CI_RUN" ]; then
@@ -124,7 +137,7 @@ jobs:
 
       - name: Validate Demo deployment inputs
         env:
-          CHANGE_REFERENCE: ${{ github.event.inputs.change_reference || format('automatic-main:{0}', github.sha) }}
+          CHANGE_REFERENCE: ${{ github.event.inputs.change_reference || (github.event_name == 'pull_request' && format('pre-merge-pr-{0}', github.event.pull_request.number) || format('automatic-main:{0}', github.sha)) }}
           FASTAPI_CLOUD_DEMO_TOKEN: ${{ secrets.FASTAPI_CLOUD_DEMO_TOKEN }}
           FASTAPI_CLOUD_DEMO_APP_ID: ${{ secrets.FASTAPI_CLOUD_DEMO_APP_ID }}
           DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
