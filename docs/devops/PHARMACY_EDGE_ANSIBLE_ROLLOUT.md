@@ -6,7 +6,7 @@
 
 ## 1. Verified repository baseline
 
-The current `main` branch contains:
+The repository baseline inspected for this rollout plan contains:
 
 - `ansible/inventory/production/hosts.yml` with one `pharmacy-server-01` host.
 - `ansible/playbooks/deploy.yml` targeting `pharmacy_servers`; it validates release and Edge sync settings, checks Docker/Compose, deploys roles in controlled waves and verifies `/ready`.
@@ -23,7 +23,7 @@ These are repository facts, not a claim that the playbooks have been executed su
 
 The first engineering objective is to make one pharmacy Edge deployment safe and repeatable. The production rollout starts with exactly one pilot pharmacy. The reviewed progression is 1 site → 2–3 sites → 4–10 sites; only after those gates pass should fleet-scale stages (20, 50 and 100 sites) be considered. The hard active rollout ceiling remains 10 in the starter playbook, and deployment is serial (`serial: 1`) with fail-fast behavior. The 100-site value is an architecture ceiling, not an enabled rollout size.
 
-Ansible now has a staged rollout guard: `rollout_stage` defaults to `pilot`, whose ceiling is one selected pharmacy. `wave_2` permits at most 3 and `wave_3` at most 10, subject to the hard `max_active_rollout_sites: 10` ceiling. The operator must deliberately advance the stage only after reviewing the previous stage's acceptance evidence. This guard limits the total selected host set; `serial: 1` separately ensures only one host is actively deployed at a time.
+Ansible now has a staged rollout guard: `rollout_stage` defaults to `pilot`, whose ceiling is one selected pharmacy. `wave_2` permits at most 3 and `wave_3` at most 10, subject to the hard-coded 10-site ceiling. The operator must deliberately advance the stage only after reviewing the previous stage's acceptance evidence. This guard limits the total selected host set; `serial: 1` separately ensures only one host is actively deployed at a time.
 
 For each site, use its own immutable `pharmacy_id`, `site_code`, Edge node ID, Edge token, SSH identity and PostgreSQL credential. Per-site secrets must come from encrypted host variables or an approved secret manager. Global defaults for the PostgreSQL password and Edge token are intentionally empty, preventing accidental credential reuse. The lab inventory reads only its own test password from `PHARMAVIYUM_LAB_POSTGRES_PASSWORD`. The production inventory has no localhost fallback.
 
