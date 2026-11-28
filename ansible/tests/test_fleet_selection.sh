@@ -168,7 +168,11 @@ if output="$(ansible-playbook -i "$inventory_duplicate_password" playbooks/deplo
   echo "ERROR: a duplicate PostgreSQL credential outside the selected wave was accepted."
   exit 1
 fi
-grep -qi "unique PostgreSQL credentials across configured inventory sites" <<<"$output"
+if ! grep -qi "unique PostgreSQL credentials across configured inventory sites" <<<"$output"; then
+  echo "ERROR: the duplicate PostgreSQL credential was rejected for an unexpected reason:"
+  printf '%s\\n' "$output"
+  exit 1
+fi
 
 echo "Checking that a missing site code in an unselected site is rejected."
 if output="$(ansible-playbook -i "$inventory_missing_site_code" playbooks/deploy.yml \
