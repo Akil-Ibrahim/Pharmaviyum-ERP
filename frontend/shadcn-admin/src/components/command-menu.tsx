@@ -36,7 +36,7 @@ export function CommandMenu() {
           {sidebarData.navGroups.map((group) => (
             <CommandGroup key={group.title} heading={group.title}>
               {group.items.flatMap((navItem) =>
-                flattenCommandItems(navItem).map((entry) => (
+                flattenCommandItems(navItem, [group.title]).map((entry) => (
                   <CommandItem
                     key={entry.url}
                     value={entry.label.split(' / ').join(' ')}
