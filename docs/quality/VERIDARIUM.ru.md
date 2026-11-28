@@ -130,4 +130,5 @@ VERIDARIUM стремится сделать работу с качеством 
 - [Философия бренда](../ai/VERIDARIUM_BRAND_PHILOSOPHY.md)
 - [Экосистема продуктов](../PRODUCT_ECOSYSTEM_OVERVIEW.ru.md)
 - [Руководство по реализации Agentic Testing](../ai/agentic-testing-demo.md)
+- [Архитектура Run API и Evidence — предложение, ещё не реализовано](./VERIDARIUM_RUN_API_ARCHITECTURE.ru.md)
 - [Индекс документации](../README.ru.md)
