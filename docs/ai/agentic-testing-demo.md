@@ -248,15 +248,11 @@ implemented and tested.
 
 The authenticated Pharmaviyum frontend exposes a dedicated **Developer** navigation group
 for the VERIDARIUM Developer Workspace. This is a distinct engineering workspace in the
-application sidebar, separate from pharmacy-operational navigation; it is not a fourth
+application sidebar under Administration → Settings → Admin for developers, separate from pharmacy-operational navigation; it is not a fourth
 product and does not change ERP ownership of business data. Its initial routes are:
 
 - Developer Overview: implementation status and platform safety boundaries.
-- QA Copilot: requirement analysis, risk assessment, and scenario design.
-- Agentic Testing: scenario validation and controlled browser-test execution.
-- QA Intelligence: evidence-based triage and quality evaluation.
-- Test Runs & Evidence: run history and traceable artifacts.
-- System & Agent Logs: workflow diagnostics and observability.
+- QA (nested menu): QA Copilot, Agentic Testing, QA Intelligence, Test Runs & Evidence, and System & Agent Logs.
 
 The initial UI distinguishes implemented foundations from in-progress and planned
 capabilities. It must not display fabricated run counts, success rates, or live agent
