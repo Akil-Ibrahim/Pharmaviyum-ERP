@@ -20,7 +20,9 @@
 
 ## 0.1 Начальный rollout: 1–10 аптек
 
-Первая инженерная цель — сделать развёртывание одной Pharmacy Edge площадки безопасным и повторяемым, затем проверить 2–3 и в итоге 4–10 площадок. Активный лимит Ansible rollout намеренно равен 10; развёртывание выполняется последовательно (`serial: 1`) с fail-fast поведением. Это операционный лимит, а не архитектурный потолок.
+Первая инженерная цель — сделать развёртывание одной Pharmacy Edge площадки безопасным и повторяемым. Production rollout начинается ровно с одной пилотной аптеки. Последовательность расширения: 1 аптека → 2–3 → 4–10; только после прохождения этих gates можно рассматривать fleet-scale этапы на 20, 50 и 100 площадок. Жёсткий активный лимит starter playbook остаётся равным 10, развёртывание выполняется последовательно (`serial: 1`) с fail-fast поведением. Значение 100 — архитектурный предел, а не разрешённый размер rollout.
+
+В Ansible добавлен staged rollout guard: `rollout_stage` по умолчанию равен `pilot`, для которого разрешена только одна выбранная аптека. `wave_2` разрешает максимум 3, `wave_3` — максимум 10, при общем жёстком пределе `max_active_rollout_sites: 10`. Оператор может перейти на следующий этап только после проверки evidence предыдущего этапа. Этот guard ограничивает общее число выбранных хостов; `serial: 1` отдельно гарантирует, что deployment одновременно выполняется только на одном хосте.
 
 Для каждой площадки используйте собственные неизменяемые `pharmacy_id`, `site_code`, Edge node ID, Edge token, SSH identity и PostgreSQL credential. Секреты площадки должны поступать из encrypted host variables или одобренного secret manager. Глобальные defaults для PostgreSQL password и Edge token намеренно пусты, чтобы предотвратить повторное использование credentials. Lab inventory читает только собственный тестовый пароль из `PHARMAVIYUM_LAB_POSTGRES_PASSWORD`. Production inventory не имеет fallback на localhost.
 
@@ -71,7 +73,11 @@ all:
 
 Каждый Edge host должен иметь явные несекретные metadata: неизменяемые `pharmacy_id`, `site_code`, `edge_node_id`, environment, hardware profile, storage paths, network/VPN profile и backup destination. До deployment проверяйте уникальность site и node identities.
 
-## 2.1 Контракт аппаратных профилей и attestation\n\nПредлагаемый реестр inventory/profile, controller-side enforcement, read-only hardware attestation и drift policy описаны в [ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md) · [English](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.md). Текущий fleet preflight пока не проверяет hardware profile IDs, approval evidence или пороги аппаратной ёмкости. Существующий fleet guard нельзя считать hardware compliance.\n\n## 3. Границы Ansible roles
+## 2.1 Контракт аппаратных профилей и attestation
+
+Предлагаемый реестр inventory/profile, controller-side enforcement, read-only hardware attestation и drift policy описаны в [ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md) · [English](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.md). Текущий fleet preflight пока не проверяет hardware profile IDs, approval evidence или пороги аппаратной ёмкости. Существующий fleet guard нельзя считать hardware compliance.
+
+## 3. Границы Ansible roles
 
 ### Общая базовая конфигурация хоста
 - `common`: поддерживаемые OS packages, синхронизация времени, пользователи и базовые каталоги.
