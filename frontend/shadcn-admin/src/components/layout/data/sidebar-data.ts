@@ -126,46 +126,63 @@ export const sidebarData: SidebarData = {
       ],
     },
     {
-      title: 'Developer',
-      items: [
-        {
-          title: 'Developer Overview',
-          url: '/developer',
-          icon: Code2,
-          badge: 'QA',
-        },
-        {
-          title: 'QA Copilot',
-          url: '/developer/qa-copilot',
-          icon: Bot,
-        },
-        {
-          title: 'Agentic Testing',
-          url: '/developer/agentic-testing',
-          icon: FlaskConical,
-        },
-        {
-          title: 'QA Intelligence',
-          url: '/developer/qa-intelligence',
-          icon: Bug,
-        },
-        {
-          title: 'Test Runs & Evidence',
-          url: '/developer/test-runs',
-          icon: ClipboardList,
-        },
-        {
-          title: 'System & Agent Logs',
-          url: '/developer/agent-logs',
-          icon: Activity,
-        },
-      ],
-    },
-    {
       title: 'Administration',
       items: [
         { title: 'Users', url: '/users', icon: UsersRound },
-        { title: 'Settings', url: '/settings', icon: Settings },
+        {
+          title: 'Settings',
+          icon: Settings,
+          items: [
+            {
+              title: 'General Settings',
+              url: '/settings',
+              icon: Settings,
+            },
+            {
+              title: 'Admin for developers',
+              icon: Code2,
+              badge: 'QA',
+              items: [
+                {
+                  title: 'Developer Overview',
+                  url: '/developer',
+                  icon: Code2,
+                },
+                {
+                  title: 'QA',
+                  icon: FlaskConical,
+                  items: [
+                    {
+                      title: 'QA Copilot',
+                      url: '/developer/qa-copilot',
+                      icon: Bot,
+                    },
+                    {
+                      title: 'Agentic Testing',
+                      url: '/developer/agentic-testing',
+                      icon: FlaskConical,
+                    },
+                    {
+                      title: 'QA Intelligence',
+                      url: '/developer/qa-intelligence',
+                      icon: Bug,
+                    },
+                    {
+                      title: 'Test Runs & Evidence',
+                      url: '/developer/test-runs',
+                      icon: ClipboardList,
+                    },
+                    {
+                      title: 'System & Agent Logs',
+                      url: '/developer/agent-logs',
+                      icon: Activity,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
     {
