@@ -10,6 +10,14 @@
 
 > An integrated pharmacy ERP/CRM foundation for pharmacy operations, dispensing, point of sale, inventory, procurement, and AI-assisted decision support.
 
+## Veraxium — Engineering the Flow of Quality.
+
+**Veraxium** is the standalone AI-powered Quality Engineering & Agentic Testing platform within the Pharmaviyum ecosystem. Its purpose is to move quality engineering beyond isolated test execution into a continuous, evidence-driven flow: requirement analysis, risk assessment, scenario design, controlled execution, evidence collection, result intelligence, and human review.
+
+The Veraxium workspace is a developer-facing engineering product; **Mortarium AI** remains the assistant for pharmacy professionals. Veraxium does not replace deterministic test assertions or human ownership of release decisions.
+
+See the [Veraxium Agentic Testing product and implementation guide](docs/ai/agentic-testing-demo.md).
+
 ## Overview
 
 **Pharmaviyum** is a pharmacy-focused ERP/CRM platform with an integrated AI layer, **Mortarium**.
