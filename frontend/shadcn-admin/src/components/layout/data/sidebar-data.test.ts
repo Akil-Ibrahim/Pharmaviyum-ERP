@@ -77,51 +77,58 @@ describe('Pharmaviyum sidebar navigation', () => {
     expect(itemTitles('System')).toEqual(['Background Tasks'])
     expect(sidebarData.navGroups.map((entry) => entry.title)).toEqual([
       'Operations',
-      'Developer',
       'Administration',
       'System',
     ])
   })
 
-  it('provides a dedicated Developer workspace and QA destinations', () => {
-    expect(itemTitles('Developer')).toEqual([
+  it('nests Developer Overview and QA under Settings > Admin for developers', () => {
+    const settings = item('Administration', 'Settings')
+    const developerAdmin = settings?.items?.find(
+      (entry) => entry.title === 'Admin for developers'
+    )
+    expect(settings?.items?.map((entry) => entry.title)).toEqual([
+      'General Settings',
+      'Admin for developers',
+    ])
+    expect(developerAdmin?.items?.map((entry) => entry.title)).toEqual([
       'Developer Overview',
+      'QA',
+    ])
+    expect(developerAdmin?.items?.find(
+      (entry) => entry.title === 'Developer Overview'
+    )?.url).toBe('/developer')
+
+    const qa = developerAdmin?.items?.find((entry) => entry.title === 'QA')
+    expect(qa?.items?.map((entry) => entry.title)).toEqual([
       'QA Copilot',
       'Agentic Testing',
       'QA Intelligence',
       'Test Runs & Evidence',
       'System & Agent Logs',
     ])
-    expect(item('Developer', 'Developer Overview')?.url).toBe('/developer')
-    expect(item('Developer', 'QA Copilot')?.url).toBe('/developer/qa-copilot')
-    expect(item('Developer', 'Agentic Testing')?.url).toBe(
-      '/developer/agentic-testing'
-    )
-    expect(item('Developer', 'QA Intelligence')?.url).toBe(
-      '/developer/qa-intelligence'
-    )
-    expect(item('Developer', 'Test Runs & Evidence')?.url).toBe(
-      '/developer/test-runs'
-    )
-    expect(item('Developer', 'System & Agent Logs')?.url).toBe(
-      '/developer/agent-logs'
-    )
+    expect(qa?.items?.map((entry) => entry.url)).toEqual([
+      '/developer/qa-copilot',
+      '/developer/agentic-testing',
+      '/developer/qa-intelligence',
+      '/developer/test-runs',
+      '/developer/agent-logs',
+    ])
   })
 
-  it('gives every sidebar destination a route and keeps every item enabled', () => {
-    for (const navGroup of sidebarData.navGroups) {
-      for (const entry of navGroup.items) {
+  it('gives every nested sidebar destination a route and keeps every item enabled', () => {
+    const visit = (entries: typeof sidebarData.navGroups[number]['items']) => {
+      for (const entry of entries) {
         if (entry.items) {
-          for (const childEntry of entry.items) {
-            expect(childEntry.url, childEntry.title).toBeTruthy()
-            expect(childEntry.disabled, childEntry.title).not.toBe(true)
-          }
+          visit(entry.items)
         } else {
           expect(entry.url, entry.title).toBeTruthy()
           expect(entry.disabled, entry.title).not.toBe(true)
         }
       }
     }
+
+    for (const navGroup of sidebarData.navGroups) visit(navGroup.items)
   })
 
   it('keeps Dashboard and POS as the first two Operations destinations', () => {
