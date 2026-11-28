@@ -128,7 +128,7 @@ if output="$(ansible-playbook -i "$inventory_100" playbooks/migrate.yml \
   echo "ERROR: an 11-site migration wave unexpectedly passed the staged rollout guardrail."
   exit 1
 fi
-grep -q "Stage 'wave_3' permits at most 10" <<<"$output"
+grep -q "active rollout limit is 10" <<<"$output"
 
 echo "Checking that migration preflight rejects a 101-site inventory."
 if output="$(ansible-playbook -i "$inventory_101" playbooks/migrate.yml \
@@ -146,7 +146,7 @@ if output="$(ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
   echo "ERROR: an 11-site rollout unexpectedly passed the staged rollout guardrail."
   exit 1
 fi
-grep -q "Stage 'wave_3' permits at most 10" <<<"$output"
+grep -q "active rollout limit is 10" <<<"$output"
 
 echo "Checking that a 101-site inventory is rejected even for a 10-site wave."
 if output="$(ansible-playbook -i "$inventory_101" playbooks/deploy.yml \
