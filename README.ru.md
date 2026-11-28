@@ -30,7 +30,7 @@ VERIDARIUM обеспечивает инженерное качество Pharma
 
 **Иерархия продуктов:** Pharmaviyum ERP — главный продукт; Pharmaviyum AI — его AI-слой для аптек и фармацевтов; VERIDARIUM — платформа инженерии качества.
 
-См. [обзор экосистемы продуктов Pharmaviyum](docs/PRODUCT_ECOSYSTEM_OVERVIEW.md), [архитектуру Pharmaviyum AI](docs/ai/MORTARIUM_AI_ARCHITECTURE.ru.md) и [руководство VERIDARIUM](docs/ai/agentic-testing-demo.md).
+См. [обзор экосистемы продуктов Pharmaviyum](docs/PRODUCT_ECOSYSTEM_OVERVIEW.ru.md), [архитектуру Pharmaviyum AI](docs/ai/MORTARIUM_AI_ARCHITECTURE.ru.md) и [руководство VERIDARIUM](docs/ai/agentic-testing-demo.md).
 
 ## Обзор
 
