@@ -263,9 +263,7 @@ capabilities. It must not display fabricated run counts, success rates, or live 
 health. Until execution services and artifact storage are connected, these screens are
 status/workspace surfaces rather than operational controls.
 
-All Developer routes remain behind the existing authenticated application layout and must
-respect the application's authorization model. The workspace consumes project and test
-context; it does not become an alternate system of record for pharmacy transactions.
+All Developer routes remain behind the existing authenticated application layout. The current frontend route guard checks for an access token and redirects unauthenticated users; this is not a substitute for server-side authorization. Any future run, artifact, or project API must enforce permissions and scope independently on every request. The workspace consumes project and test context; it does not become an alternate system of record for pharmacy transactions.
 The current agentic-testing graph remains side-effect-free: it validates and plans
 scenarios only, with no browser execution, LLM invocation, or pharmacy business-data
 writes. Browser execution must remain restricted to explicitly configured test origins
@@ -286,7 +284,9 @@ are marked skipped rather than reported as passed. E2E tests attach a JSON run r
 and a failure screenshot where applicable.
 
 This is currently an isolated Playwright E2E adapter and contract-level integration
-with planner output. It is not yet a production execution API, queue worker, or
+with planner output. Its reports, screenshots, traces, and JSON evidence are attached to
+CI test artifacts; they are not yet stored in a persistent VERIDARIUM run-history service.
+It is not a production execution API, queue worker, or
 direct Python-to-TypeScript service bridge. No public run endpoint is exposed, and
 the adapter must only run against explicitly allowlisted test origins with synthetic
 test data.
