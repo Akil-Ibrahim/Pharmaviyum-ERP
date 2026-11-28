@@ -100,6 +100,12 @@ describe('Pharmaviyum sidebar navigation', () => {
     expect(item('Developer', 'QA Intelligence')?.url).toBe(
       '/developer/qa-intelligence'
     )
+    expect(item('Developer', 'Test Runs & Evidence')?.url).toBe(
+      '/developer/test-runs'
+    )
+    expect(item('Developer', 'System & Agent Logs')?.url).toBe(
+      '/developer/agent-logs'
+    )
   })
 
   it('gives every sidebar destination a route and keeps every item enabled', () => {
