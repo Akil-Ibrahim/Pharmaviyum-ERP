@@ -15,7 +15,7 @@
 ## Правила deployment и изоляции
 
 - FastAPI Cloud используется исключительно для публичной Demo. Ни одно Production-приложение, БД, миграция или release workflow не должны быть направлены на FastAPI Cloud.
-- Предварительный Demo deployment до merge ограничен pull request `feat/agentic-testing-demo` в этом же репозитории. Он запускается только после выхода PR из Draft (и при последующих обновлениях), ожидает CI именно для head SHA PR и использует только GitHub Environment `demo-pharmaviyum-erp`. PR из fork исключены.
+- Предварительный Demo deployment до merge ограничен pull request `feat/agentic-testing-demo` в этом же репозитории. Он запускается только после выхода PR из Draft (и при последующих обновлениях), ожидает core CI и все обязательные Ansible, frontend E2E и environment-guard workflows именно для head SHA PR и использует только GitHub Environment `demo-pharmaviyum-erp`. PR из fork исключены.
 - После проверенного слияния изменения в `main` обычный deployment из `main` запускается повторно и проверяет SHA развёрнутого `main`. Это второй Demo rollout, а не Production deployment.
 - Demo deployment выполняет только read-only проверку совместимости схемы. Alembic migrations остаются отдельной ручной, явно одобряемой операцией; несовпадение схемы блокирует deployment, а не запускает миграции автоматически.
 - Production-приложение развёртывается на аптечном сервере через Ansible. GitHub Actions может проверять код, собирать и публиковать immutable artifacts и тестировать Ansible, но не должен незаметно подключаться по SSH к действующему аптечному серверу или развёртывать там релиз.
