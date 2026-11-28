@@ -213,3 +213,7 @@ Release gate: никакого Production execution, реальных аптеч
 ## 14. Что не утверждается
 
 Этот документ описывает проектное решение, а не подтверждает наличие Run API, QA RBAC, queue worker, постоянного evidence storage, isolated runner service или human-review workflow. Единственная уже реализованная backend-основа, описываемая как существующая, — LangGraph planning и детерминированные result schemas.
+
+## 15. Критерии приёмки выполнения
+
+Последовательность реализации и обязательные позитивные/негативные тесты определены в [Матрице приёмки выполнения VERIDARIUM](./VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.ru.md). Каждый gate является блокирующим условием выпуска, а не необязательным checklist. В частности, нельзя подключать API к универсальному browser worker до прохождения проверок project authorization, durable dispatch, runner egress isolation и evidence redaction.
