@@ -5,10 +5,7 @@
 **Pharmaviyum ERP is the primary product.** The AI and quality engineering capabilities are complementary directions built around this central pharmacy platform.
 
 Pharmaviyum ERP
-- Pharmaviyum AI
-  - Pharmacist-facing AI assistance
-  - Pharmacy-domain knowledge and contextual workflows
-  - Mortarium AI — pharmacist-facing assistant
+- Mortarium AI — integrated AI for pharmacists and pharmacies
 - VERIDARIUM — Engineering the Flow of Quality
   - Quality Engineering
   - Agentic Testing
@@ -20,19 +17,17 @@ Pharmaviyum ERP is the central pharmacy ERP/CRM platform. It owns the pharmacy b
 
 The ERP is the reference product and the main context in which the ecosystem's pharmacy-specific AI capabilities are designed and validated.
 
-## 2. Pharmaviyum AI — AI for pharmacies and pharmacists
+## 2. Mortarium AI — integrated AI for pharmacists and pharmacies
 
-Pharmaviyum AI is the integrated AI layer of Pharmaviyum ERP and the reference implementation of AI applied to pharmacy operations and pharmacist workflows.
+**Mortarium AI** is the integrated AI capability inside Pharmaviyum ERP and its reference implementation of AI for pharmacy operations and pharmacist workflows.
 
-Its scope includes pharmacist-facing assistance and decision support; pharmacy-domain knowledge and retrieval; contextual workflows grounded in authorized ERP data; LangGraph-based RAG and evaluation; safety boundaries, patient-context isolation, traceability and human oversight.
-
-**Mortarium AI** is the pharmacist-facing assistant within Pharmaviyum AI. The names describe different levels: Pharmaviyum AI is the umbrella AI capability; Mortarium AI is the named assistant experience. The pharmacist remains responsible for professional decisions. AI must not independently authorize dispensing or replace clinical judgment.
+Its scope includes pharmacist-facing assistance and decision support; pharmacy-domain knowledge and retrieval; contextual workflows grounded in authorized ERP data; LangGraph-based RAG and evaluation; safety boundaries, patient-context isolation, traceability and human oversight. The pharmacist remains responsible for professional decisions. AI must not independently authorize dispensing or replace clinical judgment.
 
 ## 3. VERIDARIUM — Engineering the Flow of Quality
 
 VERIDARIUM is the dedicated Quality Engineering & Agentic Testing platform. It establishes an evidence-driven engineering process across requirements analysis, risk assessment, scenario design, controlled execution, evidence collection, result intelligence and human review.
 
-VERIDARIUM is used to strengthen the quality of Pharmaviyum ERP and its AI-enabled workflows. Its architecture and product positioning are also intended to support quality engineering for software beyond the pharmacy domain.
+VERIDARIUM is used to engineer and validate the quality of Pharmaviyum ERP, including Mortarium AI and its AI-enabled workflows. Its architecture and product positioning are also intended to support quality engineering for software beyond the pharmacy domain. See the [full VERIDARIUM product and engineering description](./quality/VERIDARIUM.md).
 
 Its philosophy is **From Detection to Truth**: VERI evokes *veritas* (truth, authenticity and reliability); D is the brand mnemonic **DISCERNERE** (to distinguish, separate and discern); -ARIUM evokes a designated environment for investigation and engineering evidence.
 
