@@ -1,10 +1,10 @@
 # Mortarium AI Architecture & Glossary
 
-**Purpose:** Define the role, boundaries and terminology of the Pharmaviyum AI layer. This document distinguishes current repository behavior from target capabilities; a term appearing here does not by itself prove that a feature is deployed or production-validated.
+**Purpose:** Define the architecture, boundaries and terminology of **Pharmaviyum AI**, the integrated AI direction of Pharmaviyum ERP. **Mortarium AI** is the pharmacist-facing assistant within that umbrella. This document distinguishes current repository behavior from target capabilities; a term appearing here does not by itself prove that a feature is deployed or production-validated.
 
 ## 1. Official definition
 
-**Mortarium AI is the secure, context-aware, agentic pharmaceutical intelligence layer integrated into Pharmaviyum ERP/CRM.** It combines language-model reasoning, LangGraph orchestration, retrieval-augmented generation (RAG), pharmaceutical document processing, scoped memory, and controlled tool integrations to provide traceable, evidence-grounded assistance to pharmacy professionals. Its design includes patient- and pharmacy-aware authorization, evaluation, and observability.
+**Pharmaviyum AI is the integrated, pharmacy-focused AI layer of Pharmaviyum ERP. Mortarium AI is its pharmacist-facing assistant.** The AI layer combines language-model reasoning, LangGraph orchestration, retrieval-augmented generation (RAG), pharmaceutical document processing, scoped memory, and controlled tool integrations to provide traceable, evidence-grounded assistance to pharmacy professionals. Its design includes patient- and pharmacy-aware authorization, evaluation, and observability.
 
 Mortarium is a decision-support subsystem, not a system of record, clinical authority, autonomous prescriber, dispensing authorization engine, or replacement for a qualified pharmacist. Deterministic application services remain authoritative for identity, permissions, calculations, inventory, transactions, and regulated workflows.
 
