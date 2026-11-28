@@ -214,9 +214,9 @@ Searching by an active ingredient or INN, such as **Omeprazole**, can provide a 
 
 ### Mortarium AI
 
-**Mortarium** is the AI layer of Pharmaviyum.
+**Mortarium AI** is the integrated AI capability inside Pharmaviyum ERP, designed for pharmacists and pharmacy operations.
 
-It is designed to work with authorized pharmacy application context rather than functioning as a generic chatbot.
+It works with authorized pharmacy application context rather than functioning as a generic chatbot.
 
 Current architectural areas include:
 
