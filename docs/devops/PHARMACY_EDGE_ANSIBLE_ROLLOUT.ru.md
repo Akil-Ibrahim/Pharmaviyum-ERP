@@ -71,7 +71,7 @@ all:
 
 Каждый Edge host должен иметь явные несекретные metadata: неизменяемые `pharmacy_id`, `site_code`, `edge_node_id`, environment, hardware profile, storage paths, network/VPN profile и backup destination. До deployment проверяйте уникальность site и node identities.
 
-## 3. Границы Ansible roles
+## 2.1 Контракт аппаратных профилей и attestation\n\nПредлагаемый реестр inventory/profile, controller-side enforcement, read-only hardware attestation и drift policy описаны в [ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md) · [English](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.md). Текущий fleet preflight пока не проверяет hardware profile IDs, approval evidence или пороги аппаратной ёмкости. Существующий fleet guard нельзя считать hardware compliance.\n\n## 3. Границы Ansible roles
 
 ### Общая базовая конфигурация хоста
 - `common`: поддерживаемые OS packages, синхронизация времени, пользователи и базовые каталоги.
