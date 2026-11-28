@@ -193,18 +193,17 @@
   delegate_to: localhost
 
 - name: Require unique PostgreSQL credentials across configured inventory sites
+  vars:
+    configured_pharmacy_hosts: "{{ query('ansible.builtin.inventory_hostnames', 'pharmacy_servers') }}"
+    configured_postgres_passwords: >-
+      {{ configured_pharmacy_hosts
+      | map('extract', hostvars, 'postgres_password')
+      | select | list }}
   ansible.builtin.assert:
     that:
       - >-
-        (groups['pharmacy_servers']
-        | map('extract', hostvars)
-        | map(attribute='postgres_password', default='')
-        | select | list | unique | list | length)
-        ==
-        (groups['pharmacy_servers']
-        | map('extract', hostvars)
-        | map(attribute='postgres_password', default='')
-        | select | list | length)
+        configured_postgres_passwords | unique | list | length
+        == configured_postgres_passwords | length
     fail_msg: "Every configured PostgreSQL credential must be unique across the complete inventory."
   no_log: true
   run_once: true
