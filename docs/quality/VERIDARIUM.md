@@ -132,3 +132,9 @@ The platform's success is measured not by the number of tests or agent actions a
 - [Agentic Testing implementation guide](../ai/agentic-testing-demo.md)
 - [Run API & Evidence architecture — proposed, not implemented](./VERIDARIUM_RUN_API_ARCHITECTURE.md)
 - [Documentation index](../README.md)
+
+## 10. Execution acceptance and implementation boundary
+
+The proposed Run API, durable run history, isolated browser worker, persistent evidence registry, QA project authorization and human-review workflow must be delivered as independently verifiable milestones. The [VERIDARIUM Execution Acceptance Matrix](./VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.md) defines the positive, negative, security, recovery and operational acceptance criteria.
+
+The current foundation (LangGraph validation/planning, strict scenario contracts, deterministic result derivation and CI-based Playwright E2E) must not be represented as a complete agentic execution service. The first backend increment remains non-production and synthetic-data-only. Deterministic runner observations and assertions—not an LLM summary—remain authoritative for the test verdict.
