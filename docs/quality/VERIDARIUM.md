@@ -130,4 +130,5 @@ The platform's success is measured not by the number of tests or agent actions a
 - [Brand philosophy](../ai/VERIDARIUM_BRAND_PHILOSOPHY.md)
 - [Product ecosystem](../PRODUCT_ECOSYSTEM_OVERVIEW.md)
 - [Agentic Testing implementation guide](../ai/agentic-testing-demo.md)
+- [Run API & Evidence architecture — proposed, not implemented](./VERIDARIUM_RUN_API_ARCHITECTURE.md)
 - [Documentation index](../README.md)
