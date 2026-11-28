@@ -12,7 +12,7 @@ Ansible does not replace the Pharmaviyum application, PostgreSQL, local POS, or 
 
 The starter playbooks retain a hard active rollout ceiling of **10 selected pharmacy Edge sites**, but the production default is deliberately narrower: `rollout_stage: pilot` permits exactly one selected pharmacy. The reviewed progression is one production pilot (`pilot`), then 2–3 sites (`wave_2`), then 4–10 sites (`wave_3`). Deployment remains serial (`serial: 1`), so only one host is changed at a time and a failed host or readiness check stops progression.
 
-The staged ceiling is enforced by the shared controller-side preflight for deployment, migration and rollback. `max_supported_pharmacy_sites: 100` remains the full-inventory architecture ceiling; `max_active_rollout_sites: 10` is the hard starter-playbook ceiling. Advancing a stage requires review of the previous stage's acceptance evidence. The ten-site ceiling is not proof that ten production sites have already been validated. Rollout above ten requires a separate reviewed change.
+The staged ceiling is enforced by the shared controller-side preflight for deployment, migration and rollback. `max_supported_pharmacy_sites: 100` remains the full-inventory architecture ceiling; the hard-coded 10-site ceiling is enforced by the starter-playbook preflight. Advancing a stage requires review of the previous stage's acceptance evidence. The ten-site ceiling is not proof that ten production sites have already been validated. Rollout above ten requires a separate reviewed change.
 
 Each pharmacy must have a unique site identity, database credentials, Edge sync identity, backup namespace, and operational owner.
 
