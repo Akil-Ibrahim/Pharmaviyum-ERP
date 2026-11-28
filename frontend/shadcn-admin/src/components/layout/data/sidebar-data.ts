@@ -141,7 +141,6 @@ export const sidebarData: SidebarData = {
             {
               title: 'Admin for developers',
               icon: Code2,
-              badge: 'QA',
               items: [
                 {
                   title: 'Developer Overview',
