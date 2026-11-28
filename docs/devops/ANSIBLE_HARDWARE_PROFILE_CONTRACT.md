@@ -90,7 +90,7 @@ Add a controller-side validation stage before any remote connection or mutation.
 5. Reject missing or mismatched profile revision and evidence reference.
 6. Check that every required inventory metadata field exists for the selected role.
 7. Check uniqueness of pharmacy/site/Edge identities for Edge hosts and uniqueness of Central/AI node identities in their own scopes.
-8. Preserve existing active rollout limit (currently 10), full-inventory architecture ceiling (100), immutable image digest, pinned Docker versions, credential uniqueness and Edge sync all-or-none validation.
+8. Preserve the full-inventory architecture ceiling (100), hard active rollout ceiling (10), staged rollout ceiling (default `pilot`: 1; `wave_2`: 3; `wave_3`: 10), immutable image digest, pinned Docker versions, credential uniqueness and Edge sync all-or-none validation.
 9. Fail closed: no fallback to localhost, guessed hardware class, default credentials or an implicit profile.
 10. Print only safe metadata in diagnostics; use `no_log: true` for tasks that may touch credentials.
 
@@ -141,14 +141,15 @@ Do not auto-upgrade a host or rewrite profile approval from an Ansible run. Prof
 3. **Read-only attestation:** gather host facts and compare only properties with approved thresholds.
 4. **Lab enforcement:** prove pass/fail behavior on disposable lab infrastructure, including unknown/mismatched profile and insufficient disk/RAM cases.
 5. **Pilot gate:** enable production profile enforcement only after a real Edge profile is measured and approved.
-6. **Fleet expansion:** keep the current 1–10 rollout guard until 1, 2–3 and 4–10 site gates pass; increase it only through a separate reviewed change.
+6. **Fleet expansion:** the implemented default stage is `pilot` (1 selected production pharmacy); advance to 2–3 (`wave_2`) and 4–10 (`wave_3`) only after each stage's acceptance evidence is reviewed. Keep the hard active ceiling at 10. Any 20/50/100-site rollout requires a separate reviewed fleet-deployment change.
 
 ## 9. Current implementation status
 
 | Capability | Repository status |
 |---|---|
 | Architecture ceiling of 100 Edge sites | Implemented in shared fleet guard |
-| Active rollout limit of 10 | Implemented in shared fleet guard |
+| Hard active rollout ceiling of 10 | Implemented in shared fleet guard |
+| Staged rollout ceiling (default pilot = 1; wave_2 = 3; wave_3 = 10) | Implemented in shared fleet guard |
 | Unique pharmacy ID and site code checks | Implemented in shared fleet guard |
 | Docker package version pin checks | Implemented |
 | Immutable release/image digest checks | Implemented |
