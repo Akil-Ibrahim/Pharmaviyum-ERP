@@ -7,7 +7,7 @@
 ## С чего начать
 
 | Экосистема продуктов | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | Pharmaviyum ERP, интегрированный Mortarium AI и границы VERIDARIUM |
-| VERIDARIUM — Engineering the Flow of Quality | [Полное описание продукта и инженерной модели](./quality/VERIDARIUM.ru.md) · [Руководство по реализации](./ai/agentic-testing-demo.md) · [Философия бренда](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | [English canonical guide](./quality/VERIDARIUM.md) | Quality Engineering, Agentic Testing, жизненный цикл качества, доказательства и human review |
+| VERIDARIUM — Engineering the Flow of Quality | [Полное описание продукта и инженерной модели](./quality/VERIDARIUM.ru.md) · [Руководство по реализации](./ai/agentic-testing-demo.md) · [Архитектура Run API и Evidence](./quality/VERIDARIUM_RUN_API_ARCHITECTURE.ru.md) · [Философия бренда](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | [English canonical guide](./quality/VERIDARIUM.md) | Quality Engineering, Agentic Testing, жизненный цикл качества, доказательства и human review |
 | Раздел | Русская версия | Английский оригинал | Содержание |
 |---|---|---|---|
 | Технологии | [Стек и глоссарий](./technology-stack.ru.md) | [Technology Stack & Glossary](./technology-stack.md) | Определения технологий, роли в архитектуре, версии и управление зависимостями |
