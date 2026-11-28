@@ -304,3 +304,8 @@ The successful-plan E2E scenario is exercised against the local Vite preview's
 `/sign-in` route. URL assertions compare the requested path and only enforce query
 parameters when the planned path explicitly includes them, so application-added
 query parameters do not cause false negatives.
+
+
+## Next backend architecture increment
+
+The proposed backend contract, persistence model, authorization boundary, queue lifecycle, isolated Playwright runner, evidence storage, and acceptance gates are specified in the [VERIDARIUM Run API & Evidence architecture](../quality/VERIDARIUM_RUN_API_ARCHITECTURE.md). This is a design proposal only; do not treat it as implemented functionality. The Russian companion is available [here](../quality/VERIDARIUM_RUN_API_ARCHITECTURE.ru.md).
