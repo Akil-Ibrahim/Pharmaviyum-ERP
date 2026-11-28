@@ -20,7 +20,7 @@
 
 ### VERIDARIUM — Engineering the Flow of Quality
 
-**VERIDARIUM** is the dedicated Quality Engineering & Agentic Testing platform used to engineer, validate, and improve software quality. It supports an evidence-driven flow from requirements and risk analysis through scenario design, controlled test execution, evidence collection, result intelligence, and human review.
+**VERIDARIUM** is the dedicated Quality Engineering & Agentic Testing platform used to engineer, validate, and improve software quality. Its philosophy is **From Detection to Truth**: detection is the beginning of investigation, while reliable conclusions require verification and evidence. It supports an evidence-driven flow from requirements and risk analysis through scenario design, controlled test execution, evidence collection, result intelligence, and human review.
 
 VERIDARIUM is used to strengthen the quality of Pharmaviyum ERP, including Mortarium AI and its AI-enabled workflows. It is a distinct engineering platform, not an ERP module or pharmacist assistant, and its methods can also be applied to other software systems.
 
