@@ -147,7 +147,7 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
             : inactiveNavItemClassName,
         ].join(' ')}
       >
-        <Link to={item.url} onClick={() => setOpenMobile(false)}>
+        <Link to={item.url!} onClick={() => setOpenMobile(false)}>
           <NavIcon icon={item.icon} active={isActive} />
           <span className='min-w-0 truncate text-sm font-medium text-[#0F172A] group-data-[collapsible=icon]:hidden'>
             {item.title}
@@ -215,11 +215,10 @@ function SidebarMenuCollapsible({
 
 function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
   const { setOpenMobile } = useSidebar()
+  const [open, setOpen] = useState(false)
 
   if (item.items) {
     const isActive = checkIsActive(href, item)
-    const [open, setOpen] = useState(false)
-
     return (
       <Collapsible
         asChild
@@ -382,7 +381,7 @@ function flattenNavItems(
 ): { url: NavLink['url']; title: string; breadcrumb: string; icon?: ElementType }[] {
   return items.flatMap((item) => {
     if (item.items) return flattenNavItems(item.items, [...parents, item.title])
-    if (item.disabled) return []
+    if (item.disabled || !item.url) return []
     return [{
       url: item.url,
       title: item.title,
