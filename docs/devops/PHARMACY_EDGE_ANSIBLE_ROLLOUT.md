@@ -72,7 +72,7 @@ The example is a schema sketch only. Real hostnames, addresses, site IDs, SSH id
 
 Every Edge host must have explicit non-secret metadata: immutable `pharmacy_id`, `site_code`, `edge_node_id`, environment, hardware profile, storage paths, network/VPN profile and backup destination. Validate uniqueness of site and node identities before deployment.
 
-## 3. Role boundaries
+## 2.1 Hardware profile and attestation contract\n\nThe proposed inventory/profile registry, controller-side enforcement, read-only hardware attestation and drift policy are specified in [ANSIBLE_HARDWARE_PROFILE_CONTRACT.md](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.md) · [Russian](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md). The current fleet preflight does not yet validate hardware profile IDs, approval evidence or host capacity thresholds. Do not treat the existing fleet guard as hardware compliance.\n\n## 3. Role boundaries
 
 ### Shared host baseline
 
