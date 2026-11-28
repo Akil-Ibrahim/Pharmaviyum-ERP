@@ -30,11 +30,9 @@
 - name: Enforce the hard active rollout ceiling
   ansible.builtin.assert:
     that:
-      - max_active_rollout_sites | int >= 1
-      - active_rollout_limit | int <= (max_active_rollout_sites | int)
+      - active_rollout_limit | int <= 10
     fail_msg: >-
-      active_rollout_limit cannot exceed the hard safety ceiling of
-      {{ max_active_rollout_sites }} pharmacy sites.
+      active_rollout_limit cannot exceed the hard safety ceiling of 10 pharmacy sites.
   run_once: true
   delegate_to: localhost
 
@@ -54,7 +52,7 @@
   ansible.builtin.assert:
     that:
       - rollout_stage_limits[rollout_stage] | int >= 1
-      - rollout_stage_limits[rollout_stage] | int <= (max_active_rollout_sites | int)
+      - rollout_stage_limits[rollout_stage] | int <= 10
       - ansible_play_hosts_all | length <= (rollout_stage_limits[rollout_stage] | int)
     fail_msg: >-
       Stage '{{ rollout_stage }}' permits at most
