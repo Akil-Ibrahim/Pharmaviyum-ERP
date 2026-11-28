@@ -25,10 +25,17 @@
           - groups['pharmacy_servers'] is defined
           - groups['pharmacy_servers'] | length >= 1
           - groups['pharmacy_servers'] | length <= (max_supported_pharmacy_sites | int)
+          - max_active_rollout_sites | int >= 1
           - active_rollout_limit | int >= 1
-          - active_rollout_limit | int <= (max_supported_pharmacy_sites | int)
+          - active_rollout_limit | int <= (max_active_rollout_sites | int)
+          - rollout_stage is defined
+          - rollout_stage_limits is mapping
+          - rollout_stage in rollout_stage_limits
+          - rollout_stage_limits[rollout_stage] | int >= 1
+          - rollout_stage_limits[rollout_stage] | int <= (max_active_rollout_sites | int)
           - ansible_play_hosts_all | length >= 1
           - ansible_play_hosts_all | length <= (active_rollout_limit | int)
+          - ansible_play_hosts_all | length <= (rollout_stage_limits[rollout_stage] | int)
           - rollback_approved | bool
           - rollback_approval_reference | string | length > 0
           - rollback_target_confirmations is sequence
@@ -70,6 +77,7 @@
         that:
           - ansible_play_hosts_all | length >= 1
           - ansible_play_hosts_all | length <= (active_rollout_limit | int)
+          - ansible_play_hosts_all | length <= (rollout_stage_limits[rollout_stage] | int)
           - rollback_approved | bool
           - rollback_approval_reference | string | length > 0
           - inventory_hostname in rollback_target_confirmations
