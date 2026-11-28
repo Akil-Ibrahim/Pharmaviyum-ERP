@@ -67,7 +67,8 @@ Run these from `ansible/`:
 
 ```bash
 # A 100-site inventory is allowed as an architecture fixture;
-# the selected execution wave is capped at 10 by default.
+# the default production stage permits one selected pharmacy.
+# wave_2 permits 3; wave_3 permits up to the hard ceiling of 10.
 bash tests/test_fleet_selection.sh
 
 # Synthetic localhost-only inventories; no pharmacy host is contacted.
@@ -76,6 +77,8 @@ bash tests/test_offsite_backup_guardrails.sh
 ```
 
 These scripts test preflight/guardrail behavior. They do not prove that a real fleet, remote backup repository, or disaster-recovery procedure is operational.
+
+The fleet-selection suite verifies the default one-pharmacy pilot, the 2–3-site wave_2, the 4–10-site wave_3, rejection of unknown/oversized rollout selections, the immutable ten-site hard ceiling, and the 100-site inventory architecture ceiling. The recovery suite also verifies that a multi-site rollback cannot bypass the current pilot-stage ceiling.
 
 ## Lint and syntax checks
 
