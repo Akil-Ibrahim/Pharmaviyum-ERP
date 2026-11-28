@@ -149,17 +149,18 @@ describe('SearchProvider and CommandMenu', () => {
       'Procurement Purchase Orders',
       'Procurement Receiving',
       'Pharmacies',
-      'Developer Overview',
-      'QA Copilot',
-      'Agentic Testing',
-      'QA Intelligence',
-      'Test Runs & Evidence',
-      'System & Agent Logs',
+      'Administration Settings General Settings',
+      'Administration Settings Admin for developers Developer Overview',
+      'Administration Settings Admin for developers QA QA Copilot',
+      'Administration Settings Admin for developers QA Agentic Testing',
+      'Administration Settings Admin for developers QA QA Intelligence',
+      'Administration Settings Admin for developers QA Test Runs & Evidence',
+      'Administration Settings Admin for developers QA System & Agent Logs',
     ]
 
     for (const destination of enabledDestinations) {
       await expect
-        .element(screen.getByRole('option', { name: destination }))
+        .element(screen.getByRole('option', { name: destination.replaceAll(' ', ' / ') }))
         .toBeInTheDocument()
     }
   })
