@@ -1,14 +1,16 @@
-# Veraxium — Engineering the Flow of Quality.
+# VERIDARIUM — Engineering the Flow of Quality.
 
 ## Product positioning
 
-**Veraxium** is the standalone AI-powered Quality Engineering & Agentic Testing Platform within the Pharmaviyum ecosystem.
+**VERIDARIUM** is the standalone AI-powered Quality Engineering & Agentic Testing Platform within the Pharmaviyum ecosystem.
 
 **Brand promise:** Engineering the Flow of Quality.
 
+**Brand philosophy:** From Detection to Truth. VERIDARIUM is a coined name: VERI evokes *veritas* (truth and reliability), D is the mnemonic **DISCERNERE** (to distinguish and discern), and -ARIUM evokes an environment for investigation and engineering evidence. This is a conceptual interpretation, not a literal Latin translation. See the [VERIDARIUM brand philosophy](./VERIDARIUM_BRAND_PHILOSOPHY.md) for the full rationale and linguistic notes.
+
 The platform connects the quality lifecycle into a continuous, evidence-driven engineering flow: requirements, risk analysis, scenario design, execution planning, controlled test execution, evidence collection, result evaluation, and human review. It helps QA Engineers and developers investigate software quality without replacing deterministic assertions or transferring release authority to an AI system.
 
-**Product boundaries:** Pharmaviyum remains the parent pharmacy ERP/CRM platform. Mortarium AI serves pharmacy professionals. Veraxium is the developer-facing quality engineering platform.
+**Product boundaries:** Pharmaviyum remains the parent pharmacy ERP/CRM platform. Mortarium AI serves pharmacy professionals. VERIDARIUM is the developer-facing quality engineering platform.
 
 The product has three complementary operating modes:
 
@@ -245,7 +247,7 @@ implemented and tested.
 ## Developer Workspace UI
 
 The authenticated frontend exposes a dedicated **Developer** navigation group for the
-Veraxium Developer Workspace. Its initial routes are:
+VERIDARIUM Developer Workspace. Its initial routes are:
 
 - Developer Overview: implementation status and platform safety boundaries.
 - QA Copilot: requirement analysis, risk assessment, and scenario design.
