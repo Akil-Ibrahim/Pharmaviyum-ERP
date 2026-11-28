@@ -294,7 +294,7 @@ function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
             </span>
           </button>
         ) : (
-          <Link to={item.url} onClick={() => setOpenMobile(false)}>
+          <Link to={item.url!} onClick={() => setOpenMobile(false)}>
             <NavIcon icon={item.icon} size='sm' active={isActive} />
             <span className='min-w-0 truncate text-sm font-medium text-[#0F172A]'>
               {item.title}
