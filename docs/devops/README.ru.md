@@ -215,7 +215,7 @@ Kubernetes намеренно не входит в обязательные пе
 
 ## Связанные документы
 
-- [Инженерные benchmarks и требования к качеству](./ENGINEERING_BENCHMARK_REQUIREMENTS.ru.md) — канонический контракт метрик.
+- [Инженерные benchmarks и требования к качеству](./ENGINEERING_BENCHMARK_REQUIREMENTS.ru.md) — канонический контракт метрик.\n- [Аппаратные профили Production](./PRODUCTION_HARDWARE_SIZING.ru.md) · [English](./PRODUCTION_HARDWARE_SIZING.md) — Central/Edge sizing и отдельные capacity domains Mortarium AI и VERIDARIUM.\n- [Контракт аппаратных профилей Ansible](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md) · [English](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.md) — будущие inventory checks, profile registry, preflight и hardware attestation.
 - [Инженерная дорожная карта](./ENGINEERING_ROADMAP.ru.md) · [English](./ENGINEERING_ROADMAP.md) — этапы, владельцы, доказательства и критерии выхода.
 - [Stage 1 Load Testing](./STAGE_1_LOAD_TESTING.md) — процедура нагрузочного тестирования; пока только английская версия.
 - [Руководство Ansible для Pharmacy Edge](./ANSIBLE_PHARMACY_EDGE_GUIDE.ru.md) · [Ansible Pharmacy Edge Guide](./ANSIBLE_PHARMACY_EDGE_GUIDE.md) — подготовка хостов, безопасность и deployment.
