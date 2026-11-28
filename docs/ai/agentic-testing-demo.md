@@ -10,7 +10,7 @@
 
 The platform connects the quality lifecycle into a continuous, evidence-driven engineering flow: requirements, risk analysis, scenario design, execution planning, controlled test execution, evidence collection, result evaluation, and human review. It helps QA Engineers and developers investigate software quality without replacing deterministic assertions or transferring release authority to an AI system.
 
-**Product boundaries:** Pharmaviyum ERP is the primary product. Pharmaviyum AI is its integrated AI layer for pharmacies and pharmacists; Mortarium AI is the pharmacist-facing assistant within that layer. VERIDARIUM is the dedicated Quality Engineering & Agentic Testing platform used to improve the quality of Pharmaviyum ERP and other software systems.
+**Product boundaries:** Pharmaviyum ERP is the primary pharmacy product. Mortarium AI is the AI capability integrated inside ERP for pharmacists and pharmacy operations. VERIDARIUM is a separate Quality Engineering & Agentic Testing platform used to engineer and validate the quality of Pharmaviyum ERP, including Mortarium AI and end-to-end AI workflows, and can also be applied to other software systems.
 
 The product has three complementary operating modes:
 
@@ -246,8 +246,10 @@ implemented and tested.
 
 ## Developer Workspace UI
 
-The authenticated frontend exposes a dedicated **Developer** navigation group for the
-VERIDARIUM Developer Workspace. Its initial routes are:
+The authenticated Pharmaviyum frontend exposes a dedicated **Developer** navigation group
+for the VERIDARIUM Developer Workspace. This is a distinct engineering workspace in the
+application sidebar, separate from pharmacy-operational navigation; it is not a fourth
+product and does not change ERP ownership of business data. Its initial routes are:
 
 - Developer Overview: implementation status and platform safety boundaries.
 - QA Copilot: requirement analysis, risk assessment, and scenario design.
@@ -261,7 +263,9 @@ capabilities. It must not display fabricated run counts, success rates, or live 
 health. Until execution services and artifact storage are connected, these screens are
 status/workspace surfaces rather than operational controls.
 
-All Developer routes remain behind the existing authenticated application layout.
+All Developer routes remain behind the existing authenticated application layout and must
+respect the application's authorization model. The workspace consumes project and test
+context; it does not become an alternate system of record for pharmacy transactions.
 The current agentic-testing graph remains side-effect-free: it validates and plans
 scenarios only, with no browser execution, LLM invocation, or pharmacy business-data
 writes. Browser execution must remain restricted to explicitly configured test origins
