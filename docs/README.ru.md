@@ -6,7 +6,7 @@
 
 ## С чего начать
 
-| Экосистема продуктов | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | Pharmaviyum ERP как главный продукт, границы Pharmaviyum AI и VERIDARIUM |
+| Экосистема продуктов | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | Pharmaviyum ERP как главный продукт, границы Pharmaviyum AI и VERIDARIUM |
 | VERIDARIUM — Engineering the Flow of Quality | [Руководство по продукту](./ai/agentic-testing-demo.md) · [Философия бренда](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | [Каноническое руководство на английском](./ai/agentic-testing-demo.md) | Инженерия качества Pharmaviyum ERP и других систем, Agentic Testing, доказательства и human review |
 | Раздел | Русская версия | Английский оригинал | Содержание |
 |---|---|---|---|
