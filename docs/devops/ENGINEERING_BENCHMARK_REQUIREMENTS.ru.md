@@ -159,3 +159,8 @@ Codespaces сам по себе не доказывает capacity для 100 а
 Модель бизнес-результатов и определения KPI находятся в [PHARMACY_BUSINESS_VALUE_AND_KPIS.ru.md](../workflows/PHARMACY_BUSINESS_VALUE_AND_KPIS.ru.md). Канонические аптечные процессы описаны в [pharmacy-workflow.ru.md](../workflows/pharmacy-workflow.ru.md); дополнительный доменный контекст приведён в статье [AI in the Pharmacy](https://medium.com/@ibrahimengpy/ai-in-the-pharmacy-how-technology-can-support-the-pharmacist-a755ba3a2c9a).
 
 Этот benchmark остаётся **основным источником инженерных требований и методологии измерений**. Он определяет техническую методику тестирования, evidence labels, quality gates и формат benchmark-отчётности. Бизнес-KPI должны быть связаны с наблюдаемыми событиями и проверенными источниками данных; технические benchmark scores нельзя представлять как бизнес-результаты. Наличие функции или успешный synthetic test также не доказывают бизнес-эффект. Не публикуйте финансовые результаты, защищённые NDA. Не заявляйте измеренные улучшения без воспроизводимых доказательств по правилам отчётности этого документа.
+
+
+## 15. Трассировка требований к Production hardware sizing
+
+Бизнес-нагрузка этого benchmark переводится в deployment-роли и критерии приёмки аппаратных профилей в [PRODUCTION_HARDWARE_SIZING.ru.md](./PRODUCTION_HARDWARE_SIZING.ru.md), см. также [English version](./PRODUCTION_HARDWARE_SIZING.md). Руководство сохраняет топологию Central/Edge и рассматривает Pharmacy Edge, Central fleet services, инференс Mortarium AI и runners VERIDARIUM как отдельные домены capacity. Финальные требования к CPU/RAM/storage/GPU не установлены: до репрезентативных лабораторных и пилотных измерений они остаются неутверждёнными по правилам evidence этого benchmark.
