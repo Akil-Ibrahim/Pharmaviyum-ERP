@@ -39,7 +39,7 @@ export function CommandMenu() {
                 flattenCommandItems(navItem).map((entry) => (
                   <CommandItem
                     key={entry.url}
-                    value={entry.label.replaceAll(' / ', ' ')}
+                    value={entry.label.split(' / ').join(' ')}
                     onSelect={() => {
                       runCommand(() => navigate({ to: entry.url }))
                     }}
