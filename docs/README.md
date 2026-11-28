@@ -6,6 +6,8 @@ This directory is the engineering documentation home for Pharmaviyum ERP/CRM. Th
 
 ## Start here
 
+| Product ecosystem | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | Pharmaviyum ERP as primary product, Pharmaviyum AI and VERIDARIUM boundaries |
+| VERIDARIUM — Engineering the Flow of Quality | [Product and implementation guide](./ai/agentic-testing-demo.md) · [Brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | [English canonical guide](./ai/agentic-testing-demo.md) | Quality Engineering for Pharmaviyum ERP and other software systems; Agentic Testing, evidence and human review |
 | Area | English | Русский | What it covers |
 |---|---|---|---|
 | Pharmacy workflows | [Workflow specification](./workflows/pharmacy-workflow.en.md) | [Спецификация аптечного процесса](./workflows/pharmacy-workflow.ru.md) | Pharmacy operations, POS, dispensing, inventory, procurement, audit and offline boundaries |
@@ -17,7 +19,6 @@ This directory is the engineering documentation home for Pharmaviyum ERP/CRM. Th
 | Environment infrastructure architecture | [Production and Demo Infrastructure Baseline](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) | [Архитектура инфраструктуры Production и Demo](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.ru.md) | Hosting boundary, data-service versions, environment isolation and verification rules |
 | Repository structure | [Repository Structure Guide](./architecture/repository-structure.md) | [Структура репозитория](./architecture/repository-structure.ru.md) | Directory ownership, file placement and safe moves |
 | AI coding guidance | [Internal AI engineering guidelines](./internal/PHARMAVIYUM_AI_GUIDELINES.md) | [English original](./internal/PHARMAVIYUM_AI_GUIDELINES.md) | Repository-specific coding-agent rules, security invariants, RAG boundaries and change policy |
-| VERIDARIUM Quality Engineering | [VERIDARIUM — Engineering the Flow of Quality](./ai/agentic-testing-demo.md) | [English canonical guide](./ai/agentic-testing-demo.md) · [Brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | Brand meaning, Developer Workspace, QA Copilot, Agentic Testing, QA Intelligence, evidence and human review |
 | AI / LLM system design | [AI system design](./ai/AI_LLM_SYSTEM_DESIGN.md) | [Проектирование AI-системы](./ai/AI_LLM_SYSTEM_DESIGN.ru.md) | Mortarium lifecycle, Agent Harness, LangGraph, RAG, MCP, safety, evaluation and observability |
 | Mortarium glossary | [Architecture & glossary](./ai/MORTARIUM_AI_ARCHITECTURE.md) | [Архитектура и глоссарий](./ai/MORTARIUM_AI_ARCHITECTURE.ru.md) | AI/LLM, PostgreSQL, pgvector, Redis, MCP, Ragas and OpenTelemetry |
 | Pharmacy operations AI | [Mortarium pharmacy operations](./ai/mortarium-pharmacy-operations.md) | [Операционная работа Mortarium](./ai/mortarium-pharmacy-operations.ru.md) | Available read-only tools and safety boundaries |
