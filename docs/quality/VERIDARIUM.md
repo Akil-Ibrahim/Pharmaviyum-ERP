@@ -66,7 +66,7 @@ This lifecycle is a product model. A workflow is considered implemented only whe
 ## 5. Platform areas
 
 ### Developer Workspace
-A unified workspace for developers and QA engineers to inspect projects, requirements, test activity, findings, and evidence. It should expose the context needed to understand a quality issue without hiding execution details.
+The dedicated engineering workspace for developers and QA engineers, exposed through its own **Developer** navigation group in the authenticated Pharmaviyum application sidebar. It brings together project context, requirements, test activity, findings, and evidence without hiding execution details. This is the VERIDARIUM interface surface—not a fourth ecosystem product, not a pharmacy-operational module, and not an alternate system of record. Access remains authenticated and authorization-scoped. Its current routes and implementation boundaries are documented in the [VERIDARIUM implementation guide](../ai/agentic-testing-demo.md).
 
 ### QA Copilot
 An engineering assistant for requirement analysis, ambiguity detection, risk-oriented scenario proposals, test explanation, and evidence navigation. Suggestions remain reviewable; generated content is not automatically treated as an approved requirement or test oracle.
