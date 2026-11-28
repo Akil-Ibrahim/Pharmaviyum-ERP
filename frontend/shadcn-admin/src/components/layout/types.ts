@@ -20,25 +20,17 @@ type BaseNavItem = {
   disabledReason?: string
 }
 
-type NavLink = BaseNavItem &
-  (
-    | {
-        url: LinkProps['to'] | (string & {})
-        items?: never
-      }
-    | {
-        url?: never
-        disabled: true
-        items?: never
-      }
-  )
+type NavLink = BaseNavItem & {
+  url: LinkProps['to'] | (string & {})
+  items?: never
+}
 
 type NavCollapsible = BaseNavItem & {
-  items: NavLink[]
+  items: NavItem[]
   url?: never
 }
 
-type NavItem = NavCollapsible | NavLink
+type NavItem = NavLink | NavCollapsible
 
 type NavGroup = {
   title: string
