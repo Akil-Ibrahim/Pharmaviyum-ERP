@@ -96,6 +96,24 @@ echo "Checking approved, schema-compatible one-site rollback preflight (controll
 ansible-playbook -i "$inventory_100" playbooks/rollback.yml \
   --limit pharmacy-edge-test-001 --tags preflight -e "$rollback_vars"
 
+rollback_targets_2="$(make_targets_json 2)"
+rollback_vars_2="$(python - "$rollback_targets_2" "$sha" <<'PY'
+import json, sys
+print(json.dumps({
+    "rollback_approved": True,
+    "rollback_approval_reference": "TEST-ROLLBACK-PILOT-002",
+    "rollback_target_confirmations": json.loads(sys.argv[1]),
+    "rollback_version": "release-test-previous",
+    "rollback_image_digest": "sha256:" + sys.argv[2],
+    "rollback_schema_compatibility_confirmed": True,
+    "rollback_schema_compatibility_reference": "COMPAT-TEST-PILOT-002",
+}))
+PY
+)"
+expect_rejected "two-site rollback before leaving the one-site pilot stage" "stage 'pilot'" \
+  ansible-playbook -i "$inventory_100" playbooks/rollback.yml \
+  --limit "$(make_limit 2)" --tags preflight -e "$rollback_vars_2"
+
 expect_rejected "rollback without schema compatibility evidence" "Rollback requires explicit change approval" \
   ansible-playbook -i "$inventory_100" playbooks/rollback.yml \
   --limit pharmacy-edge-test-001 --tags preflight -e "$rollback_vars" \
