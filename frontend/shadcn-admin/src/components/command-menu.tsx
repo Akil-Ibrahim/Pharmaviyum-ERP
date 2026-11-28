@@ -78,7 +78,7 @@ export function CommandMenu() {
 function flattenCommandItems(
   item: NavItem,
   parents: string[] = []
-): { url: string; value: string; label: string }[] {
+): { url: string; label: string }[] {
   if (item.disabled) return []
   const path = [...parents, item.title]
   if (item.items) {
