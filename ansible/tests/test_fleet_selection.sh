@@ -86,25 +86,54 @@ generate_inventory 100 "$inventory_missing_site_code" missing-site-code
 generate_inventory 100 "$inventory_duplicate_edge_node_id" duplicate-edge-node-id
 generate_inventory 100 "$inventory_duplicate_site_code_case" duplicate-site-code-case
 
-echo "Checking that a 10-site wave succeeds from a 100-site inventory."
+echo "Checking that the default pilot stage accepts exactly one pharmacy."
 ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS"
+  --limit "$(make_limit 1)" --tags preflight --skip-tags always -e "$EXTRA_VARS"
 
-echo "Checking that migration preflight accepts a 10-site wave from a 100-site inventory."
+echo "Checking that the default pilot stage rejects two pharmacies."
+if output="$(ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
+  --limit "$(make_limit 2)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
+  echo "ERROR: the default one-pharmacy pilot accepted two sites."
+  exit 1
+fi
+grep -q "Stage 'pilot' permits at most 1" <<<"$output"
+
+echo "Checking that wave_2 accepts three pharmacies."
+ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
+  --limit "$(make_limit 3)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
+  -e rollout_stage=wave_2
+
+echo "Checking that wave_2 rejects four pharmacies."
+if output="$(ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
+  --limit "$(make_limit 4)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
+  -e rollout_stage=wave_2 2>&1)"; then
+  echo "ERROR: wave_2 unexpectedly accepted four sites."
+  exit 1
+fi
+grep -q "Stage 'wave_2' permits at most 3" <<<"$output"
+
+echo "Checking that wave_3 accepts ten pharmacies from a 100-site inventory."
+ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
+  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
+  -e rollout_stage=wave_3
+
+echo "Checking that migration preflight accepts the one-site pilot."
 ansible-playbook -i "$inventory_100" playbooks/migrate.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS"
+  --limit "$(make_limit 1)" --tags preflight --skip-tags always -e "$EXTRA_VARS"
 
 echo "Checking that migration preflight rejects an 11-site wave."
 if output="$(ansible-playbook -i "$inventory_100" playbooks/migrate.yml \
-  --limit "$(make_limit 11)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
-  echo "ERROR: an 11-site migration wave unexpectedly passed the active rollout guardrail."
+  --limit "$(make_limit 11)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
+  -e rollout_stage=wave_3 2>&1)"; then
+  echo "ERROR: an 11-site migration wave unexpectedly passed the staged rollout guardrail."
   exit 1
 fi
-grep -q "active rollout limit is 10" <<<"$output"
+grep -q "Stage 'wave_3' permits at most 10" <<<"$output"
 
 echo "Checking that migration preflight rejects a 101-site inventory."
 if output="$(ansible-playbook -i "$inventory_101" playbooks/migrate.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
+  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
+  -e rollout_stage=wave_3 2>&1)"; then
   echo "ERROR: a 101-site migration inventory unexpectedly passed the architecture ceiling."
   exit 1
 fi
@@ -112,15 +141,17 @@ grep -q "100-site architecture inventory ceiling" <<<"$output"
 
 echo "Checking that an 11-site wave is rejected."
 if output="$(ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
-  --limit "$(make_limit 11)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
-  echo "ERROR: an 11-site rollout unexpectedly passed the active rollout guardrail."
+  --limit "$(make_limit 11)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
+  -e rollout_stage=wave_3 2>&1)"; then
+  echo "ERROR: an 11-site rollout unexpectedly passed the staged rollout guardrail."
   exit 1
 fi
-grep -q "active rollout limit is 10" <<<"$output"
+grep -q "Stage 'wave_3' permits at most 10" <<<"$output"
 
 echo "Checking that a 101-site inventory is rejected even for a 10-site wave."
 if output="$(ansible-playbook -i "$inventory_101" playbooks/deploy.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" 2>&1)"; then
+  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" \
+  -e rollout_stage=wave_3 2>&1)"; then
   echo "ERROR: a 101-site inventory unexpectedly passed the architecture ceiling."
   exit 1
 fi
@@ -160,10 +191,10 @@ grep -q "configured Edge node ID must be unique" <<<"$output"
 
 echo "Checking that the active rollout limit cannot exceed the architecture ceiling."
 if output="$(ansible-playbook -i "$inventory_100" playbooks/deploy.yml \
-  --limit "$(make_limit 10)" --tags preflight --skip-tags always -e "$EXTRA_VARS" -e active_rollout_limit=101 2>&1)"; then
-  echo "ERROR: an active rollout limit above the architecture ceiling was accepted."
+  --limit "$(make_limit 1)" --tags preflight --skip-tags always -e "$EXTRA_VARS" -e active_rollout_limit=11 2>&1)"; then
+  echo "ERROR: an active rollout limit above the hard safety ceiling was accepted."
   exit 1
 fi
-grep -q "active_rollout_limit must be between 1" <<<"$output"
+grep -q "active_rollout_limit cannot exceed the hard safety ceiling" <<<"$output"
 
 echo "Ansible fleet-selection guardrail tests passed."
