@@ -12,7 +12,7 @@ Ansible не заменяет приложение Pharmaviyum, PostgreSQL, ло
 
 Starter playbooks сохраняют жёсткий active rollout ceiling в **10 выбранных аптечных Edge-площадок**, но Production default намеренно уже: `rollout_stage: pilot` разрешает выбрать ровно одну аптеку. Утверждённая последовательность: одна Production pilot-аптека (`pilot`), затем 2–3 площадки (`wave_2`), затем 4–10 (`wave_3`). Deployment остаётся последовательным (`serial: 1`): одновременно изменяется только один хост, а ошибка или failed readiness останавливает дальнейшее продвижение.
 
-Staged ceiling проверяется общим controller-side preflight для deployment, migration и rollback. `max_supported_pharmacy_sites: 100` остаётся архитектурным пределом полного inventory; `max_active_rollout_sites: 10` — жёстким пределом starter playbooks. Переход на следующий этап требует review acceptance evidence предыдущего этапа. Лимит десять не доказывает, что десять Production-аптек уже прошли проверку. Rollout свыше десяти требует отдельного reviewed change.
+Staged ceiling проверяется общим controller-side preflight для deployment, migration и rollback. `max_supported_pharmacy_sites: 100` остаётся архитектурным пределом полного inventory; жёсткий предел в 10 площадок проверяется непосредственно в preflight starter playbooks. Переход на следующий этап требует review acceptance evidence предыдущего этапа. Лимит десять не доказывает, что десять Production-аптек уже прошли проверку. Rollout свыше десяти требует отдельного reviewed change.
 
 Каждая аптека должна иметь уникальные site identity, database credentials, Edge sync identity, backup namespace и ответственного за эксплуатацию.
 
