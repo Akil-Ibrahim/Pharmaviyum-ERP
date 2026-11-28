@@ -1,11 +1,14 @@
-# Agentic testing demo
+# Veraxium — Engineering the Flow of Quality.
 
 ## Product positioning
 
-**Pharmaviyum Agentic QA** is an AI-powered QA Engineering Assistant and Agentic
-Testing Platform. Its purpose is to help QA Engineers plan, execute, investigate,
-and evaluate software tests. It augments QA engineering work; it does not replace
-the QA Engineer or independently own release decisions.
+**Veraxium** is the standalone AI-powered Quality Engineering & Agentic Testing Platform within the Pharmaviyum ecosystem.
+
+**Brand promise:** Engineering the Flow of Quality.
+
+The platform connects the quality lifecycle into a continuous, evidence-driven engineering flow: requirements, risk analysis, scenario design, execution planning, controlled test execution, evidence collection, result evaluation, and human review. It helps QA Engineers and developers investigate software quality without replacing deterministic assertions or transferring release authority to an AI system.
+
+**Product boundaries:** Pharmaviyum remains the parent pharmacy ERP/CRM platform. Mortarium AI serves pharmacy professionals. Veraxium is the developer-facing quality engineering platform.
 
 The product has three complementary operating modes:
 
