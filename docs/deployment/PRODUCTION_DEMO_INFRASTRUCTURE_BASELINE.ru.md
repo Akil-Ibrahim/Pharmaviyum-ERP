@@ -36,3 +36,11 @@
 Смена major-версии PostgreSQL требует утверждённого плана backup, проверки совместимости, миграции, тестового восстановления, maintenance window и rollback. Нельзя подключать существующий data volume к другой major-версии PostgreSQL.
 
 См. [руководство Demo FastAPI Cloud](FASTAPI_CLOUD.ru.md), [план Ansible rollout Pharmacy Edge](../devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md), [руководство Ansible](../devops/ANSIBLE_PHARMACY_EDGE_GUIDE.ru.md) и [Production operations runbook](../operations/PRODUCTION_OPERATIONS_RUNBOOK.ru.md).
+
+## Подтверждённый Demo release — 2026-11-29
+
+Изменения VERIDARIUM Developer Workspace и вложенной QA-навигации слиты через [PR #455](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/pull/455). Merge commit: `a9c8dd020f141643337496057f3637cf5466f7d7`; проверенный head commit PR: `bf4e949cfa9c503245d669627ea24858032795b6`. На момент проверки merge commit являлся текущим tip ветки `main`.
+
+Post-merge Demo deployment успешно завершился в [GitHub Actions run #46204239684](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/actions/runs/46204239684). Workflow подтвердил активацию нового runtime и успешное прохождение read-only smoke checks: liveness `/health`, проверки исходного commit/runtime и Demo-конфигурации через `/version`, readiness `/ready` (PostgreSQL, Redis и AI initialized), SPA entrypoints для `/settings/appearance` и `/system-status`, обработка неверных credentials (HTTP 401) и защита POS search без авторизации (HTTP 401). Smoke run не создавал и не изменял Demo users, sales, inventory или catalog data.
+
+**Граница приёмки:** это подтверждение успешного Demo deployment, а не Production. Проверка authentication покрывает только negative path с неверными credentials; она не доказывает успешный вход с действующей учётной записью и не закрывает ранее наблюдавшуюся ошибку Admin Sign In HTTP 500. Проверка входа с валидной учётной записью и walkthrough авторизованной Developer/QA-навигации остаются открытыми. Production deployment и rollout на аптечные серверы не выполнялись.
