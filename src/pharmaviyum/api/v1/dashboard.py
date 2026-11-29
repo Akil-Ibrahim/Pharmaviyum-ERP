@@ -231,6 +231,7 @@ async def get_dashboard_summary(
         )
 
     inventory_stock_subquery = inventory_stock_query.subquery()
+    sale_packs = cast(SaleItem.quantity, Numeric(12, 2)) / Product.units_per_pack
 
     top_products_query = (
         select(
@@ -257,7 +258,6 @@ async def get_dashboard_summary(
     )
 
     available_units = Inventory.quantity - Inventory.reserved_quantity
-    sale_packs = cast(SaleItem.quantity, Numeric(12, 2)) / Product.units_per_pack
     has_available_stock = available_units > 0
     expiry_query = select(
         func.count(Inventory.id)
