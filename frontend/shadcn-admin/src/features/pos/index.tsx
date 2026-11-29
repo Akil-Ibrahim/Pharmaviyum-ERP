@@ -132,7 +132,7 @@ export function Pos() {
 
   const products = productsQuery.data ?? []
   const categories = useMemo(
-    () => ['All', ...Array.from(new Set(products.map((item) => item.dosage_form?.trim()).filter((value): value is string => Boolean(value))).sort()],
+    () => ['All', ...Array.from(new Set(products.map((item) => item.dosage_form?.trim()).filter((value): value is string => Boolean(value)))).sort()],
     [products]
   )
   const visibleProducts = activeCategory === 'All'
