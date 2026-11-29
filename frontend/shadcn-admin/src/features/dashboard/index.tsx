@@ -385,7 +385,7 @@ export function Dashboard() {
 
   const categories = data?.sales.by_category ?? []
   const revenueTrend = data
-    ? completeDailyRevenue(data.sales.daily_revenue, data.as_of)
+    ? completeDailyRevenue(data.sales.daily_revenue, data.as_of, data.timezone)
     : []
   const revenueGrowth = data?.sales.revenue_growth_30d
   const revenueGrowthLabel =
