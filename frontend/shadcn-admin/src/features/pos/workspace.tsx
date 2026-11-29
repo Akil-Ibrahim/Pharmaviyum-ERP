@@ -5,6 +5,8 @@ import {
   Barcode,
   Check,
   CirclePlus,
+  CreditCard,
+  Globe,
   Minus,
   Package,
   Plus,
@@ -358,9 +360,16 @@ export function PosWorkspace() {
                       <div className='flex justify-between text-muted-foreground'><span>Subtotal</span><span className='tabular-nums'>{amount(subtotal)}</span></div>
                       <div className='flex justify-between font-semibold'><span>Total due</span><span className='text-lg tabular-nums'>{amount(subtotal)}</span></div>
                     </div>
-                    <div className='flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm'>
-                      <span className='flex items-center gap-2 font-medium text-primary'><Wallet className='size-4' /> Cash payment</span>
-                      <Badge variant='outline'>Available</Badge>
+                    <div className='grid grid-cols-3 gap-2'>
+                      <div className='flex items-center justify-center gap-1.5 rounded-lg border border-primary bg-primary/5 px-2 py-2 text-xs font-medium text-primary'>
+                        <Wallet className='size-3.5' /> Cash
+                      </div>
+                      <div aria-disabled='true' title='Card terminal integration is not configured' className='flex items-center justify-center gap-1.5 rounded-lg border bg-muted/40 px-2 py-2 text-xs text-muted-foreground'>
+                        <CreditCard className='size-3.5' /> Card
+                      </div>
+                      <div aria-disabled='true' title='Online payment integration is not configured' className='flex items-center justify-center gap-1.5 rounded-lg border bg-muted/40 px-2 py-2 text-xs text-muted-foreground'>
+                        <Globe className='size-3.5' /> Online
+                      </div>
                     </div>
                     <div className='space-y-1.5'>
                       <label htmlFor='pos-cash-received' className='text-xs font-medium'>Cash received</label>
