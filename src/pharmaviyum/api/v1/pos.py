@@ -193,7 +193,9 @@ async def receive_inventory(
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         lot = await db.get(Inventory, prior_receipt.inventory_id)
         if lot is None:
-            raise HTTPException(status_code=409, detail="Receipt lot history is unavailable")
+            raise HTTPException(
+                status_code=409, detail="Receipt lot history is unavailable"
+            )
         return InventoryReceiptResponse(
             inventory_id=lot.id,
             pharmacy_id=lot.pharmacy_id,
@@ -353,9 +355,7 @@ async def checkout(
     # existing sale. The transaction-level lock is released on commit/rollback.
     # This prevents a retry from observing "no sale" while the first request is
     # still allocating stock and committing the unique idempotency record.
-    lock_key = _pos_idempotency_lock_key(
-        payload.pharmacy_id, payload.idempotency_key
-    )
+    lock_key = _pos_idempotency_lock_key(payload.pharmacy_id, payload.idempotency_key)
     await db.execute(select(func.pg_advisory_xact_lock(lock_key)))
 
     existing_result = await db.execute(
@@ -485,7 +485,10 @@ async def checkout(
                 Inventory.product_id == product.id,
                 Inventory.pharmacy_id == payload.pharmacy_id,
                 Inventory.quantity > Inventory.reserved_quantity,
-                (Inventory.expires_at.is_(None) | (Inventory.expires_at >= expiry_cutoff)),
+                (
+                    Inventory.expires_at.is_(None)
+                    | (Inventory.expires_at >= expiry_cutoff)
+                ),
             )
             .order_by(Inventory.expires_at.asc().nulls_last(), Inventory.id.asc())
             .with_for_update()
@@ -770,7 +773,9 @@ async def payment_webhook(
                     if event_status == "succeeded"
                     else "payment_failure"
                 ),
-                quantity_delta=-allocation.quantity if event_status == "succeeded" else 0,
+                quantity_delta=(
+                    -allocation.quantity if event_status == "succeeded" else 0
+                ),
                 reserved_delta=-allocation.quantity,
                 actor_type="system",
                 actor_user_id=None,
