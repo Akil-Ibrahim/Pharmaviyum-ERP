@@ -34,7 +34,8 @@ The current Rx/OTC classification still comes from the legacy `PatientPurchase.p
 - Low-stock and stockout conditions are calculated at product level across all lots, not per lot.
 - Expiry buckets are based on UTC calendar-date boundaries to match POS lot sellability.
 - Inventory retail value uses current retail `Product.price`; it is not acquisition cost, inventory carrying cost, or gross margin.
-- Days on hand is calculated per SKU from current available quantity and completed POS demand, then summarized using the median to avoid adding unlike medicines together.
+- POS sale-line quantities are normalized to pack-equivalents per SKU using `Product.units_per_pack` before they feed top-product rankings, demand, days-on-hand, slow-moving, and reorder metrics.
+- Days on hand is calculated per SKU from current available quantity and completed POS pack-equivalent demand, then summarized using the median to avoid adding unlike medicines together.
 - Reorder attention uses observed POS demand and configured reorder levels. Supplier lead time is not inferred.
 
 ## Time semantics
