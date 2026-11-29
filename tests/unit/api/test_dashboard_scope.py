@@ -92,9 +92,7 @@ async def test_dashboard_uses_pharmacy_timezone_for_local_day_and_dst_boundaries
         for statement in session.statements
         if "today_sales" in str(statement)
     )
-    params = today_sales_statement.compile(
-        dialect=postgresql.dialect()
-    ).params
+    params = today_sales_statement.compile(dialect=postgresql.dialect()).params
     # Kyiv changes from UTC+2 to UTC+3 on this date. Local midnight and
     # next local midnight therefore have different UTC offsets.
     assert datetime(2026, 3, 28, 22, 0) in params.values()
@@ -105,9 +103,7 @@ async def test_dashboard_uses_pharmacy_timezone_for_local_day_and_dst_boundaries
         for statement in session.statements
         if "date_trunc" in str(statement).lower()
     )
-    daily_sql = str(
-        daily_revenue_statement.compile(dialect=postgresql.dialect())
-    )
+    daily_sql = str(daily_revenue_statement.compile(dialect=postgresql.dialect()))
     assert "AT TIME ZONE" in daily_sql
     assert "timezone" in daily_sql.lower()
 
