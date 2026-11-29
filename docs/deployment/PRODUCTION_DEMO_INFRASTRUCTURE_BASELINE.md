@@ -36,3 +36,11 @@ Application and service versions must be pinned in the dependency lockfiles, con
 PostgreSQL major-version changes require an approved backup, compatibility, migration, restore-test, maintenance-window and rollback plan. Never attach an existing data volume to a different PostgreSQL major version.
 
 See the [FastAPI Cloud Demo runbook](FASTAPI_CLOUD.md), the [Pharmacy Edge Ansible rollout plan](../devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md), the [Ansible guide](../devops/ANSIBLE_PHARMACY_EDGE_GUIDE.md), and the [Production operations runbook](../operations/PRODUCTION_OPERATIONS_RUNBOOK.md).
+
+## Verified Demo release record — 2026-11-29
+
+The VERIDARIUM Developer Workspace and nested QA navigation change was merged through [PR #455](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/pull/455). The merge commit is `a9c8dd020f141643337496057f3637cf5466f7d7`; the reviewed PR head was `bf4e949cfa9c503245d669627ea24858032795b6`. The merge commit is the current `main` tip at verification time.
+
+The post-merge Demo deployment completed successfully in [GitHub Actions run #46204239684](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/actions/runs/46204239684). The workflow confirmed that the new runtime became active and passed its read-only smoke checks: `/health` liveness, `/version` source/runtime and Demo configuration assertions, `/ready` readiness (PostgreSQL, Redis and AI initialized), SPA entrypoints for `/settings/appearance` and `/system-status`, invalid-credential handling (HTTP 401), and unauthenticated protected POS search (HTTP 401). The smoke run did not create or modify Demo users, sales, inventory or catalog data.
+
+**Acceptance boundary:** this is verified Demo deployment evidence only. The authentication check covers the invalid-credentials negative path; it does not prove successful sign-in with a valid account or resolve the previously observed Admin Sign In HTTP 500. A credentialed login and authenticated Developer/QA navigation walkthrough remain outstanding. No Production deployment or pharmacy-server rollout was performed.
