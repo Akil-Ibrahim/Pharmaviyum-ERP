@@ -335,6 +335,7 @@ async def get_dashboard_summary(
                 | (Inventory.expires_at >= expiry_today_start),
             )
             .label("items"),
+            func.count(func.distinct(Inventory.product_id)).label("tracked_skus"),
         )
         .select_from(Inventory)
         .join(Product, Product.id == Inventory.product_id)
@@ -759,7 +760,42 @@ async def get_dashboard_summary(
         "inventory": {
             "retail_value": round(float(inventory_kpi.retail_value or 0), 2),
             "items": int(inventory_kpi.items or 0),
+            "tracked_skus": int(inventory_kpi.tracked_skus or 0),
             "low_stock": int(low_stock_count or 0),
+            "stock_health_pct": (
+                round(
+                    max(
+                        0.0,
+                        (
+                            int(inventory_kpi.tracked_skus or 0)
+                            - int(low_stock_count or 0)
+                        )
+                        / int(inventory_kpi.tracked_skus)
+                        * 100,
+                    ),
+                    1,
+                )
+                if int(inventory_kpi.tracked_skus or 0) > 0
+                else None
+            ),
+            "expiry_health_pct": (
+                round(
+                    max(
+                        0.0,
+                        (
+                            int(expiry.tracked or 0)
+                            - int(expiry.expired or 0)
+                            - int(expiry.critical or 0)
+                            - int(expiry.warning or 0)
+                        )
+                        / int(expiry.tracked)
+                        * 100,
+                    ),
+                    1,
+                )
+                if int(expiry.tracked or 0) > 0
+                else None
+            ),
             "days_on_hand": days_on_hand,
             "demand_30d_packs": round(float(demand_30d), 1),
             "expired_value": round(float(expired_value), 2),
