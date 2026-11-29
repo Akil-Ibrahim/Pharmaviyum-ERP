@@ -383,10 +383,10 @@ export function Dashboard() {
             ) : (
               <>
                 <CircularMetric
-                  label='Stock availability'
+                  label='Stock health'
                   value={data.inventory.stock_health_pct}
                   tone='green'
-                  detail={`${number(data.inventory.tracked_skus)} tracked SKUs in scope`}
+                  detail={`${number(data.inventory.tracked_skus)} tracked SKUs · above reorder level`}
                 />
                 <CircularMetric
                   label='Median stock cover'
@@ -519,10 +519,11 @@ export function Dashboard() {
                           </>
                         )}
                       </div>
-                      <div className='mt-3 grid grid-cols-3 gap-2 text-xs'>
+                      <div className='mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4'>
                         <span className='text-muted-foreground'>Critical <strong className='text-foreground'>{number(data.inventory.expiry_red)}</strong></span>
                         <span className='text-muted-foreground'>Watch <strong className='text-foreground'>{number(data.inventory.expiry_yellow)}</strong></span>
                         <span className='text-muted-foreground'>Healthy <strong className='text-foreground'>{number(data.inventory.expiry_green)}</strong></span>
+                        <span className='text-muted-foreground'>Missing date <strong className='text-foreground'>{number(data.inventory.missing_expiry)}</strong></span>
                       </div>
                     </div>
                     <Button variant='outline' size='sm' className='w-full' asChild>
