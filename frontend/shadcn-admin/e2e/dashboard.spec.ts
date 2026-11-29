@@ -70,7 +70,7 @@ testWithEvidence.describe('Dashboard access control', () => {
   }) => {
     await page.goto('/')
 
-    await expect(page).toHaveURL(/\\/sign-in(?:\\?.*)?$/)
+    await expect(page).toHaveURL(/\/sign-in(?:\?.*)?$/)
     await expect(page.getByText('Sign in to Pharmaviyum')).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Login' })).toBeVisible()
     await expect(page.getByLabel('Password')).toBeVisible()
