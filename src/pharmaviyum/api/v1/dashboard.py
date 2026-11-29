@@ -11,6 +11,7 @@ from src.pharmaviyum.models.inventory import Inventory
 from src.pharmaviyum.models.order import Order
 from src.pharmaviyum.models.patients import Patient, PatientPurchase
 from src.pharmaviyum.models.pharmacy import Pharmacy
+from src.pharmaviyum.models.pos import Sale, SaleItem
 from src.pharmaviyum.models.prescription import Prescription
 from src.pharmaviyum.models.product import Product
 from src.pharmaviyum.modules.auth.deps import CurrentUser, SessionDep
@@ -81,6 +82,10 @@ async def get_dashboard_summary(
     purchase_base = select(PatientPurchase).join(
         Patient, Patient.id == PatientPurchase.patient_id
     )
+    completed_sales_base = select(Sale).where(
+        Sale.status == "completed",
+        Sale.completed_at.is_not(None),
+    )
     order_base = select(Order).join(Patient, Patient.id == Order.patient_id)
     prescription_base = select(Prescription).join(
         Patient, Patient.id == Prescription.patient_id
@@ -88,6 +93,7 @@ async def get_dashboard_summary(
 
     if scope is not None:
         purchase_base = purchase_base.where(Patient.pharmacy_id == scope)
+        completed_sales_base = completed_sales_base.where(Sale.pharmacy_id == scope)
         order_base = order_base.where(Patient.pharmacy_id == scope)
         prescription_base = prescription_base.where(Patient.pharmacy_id == scope)
 
@@ -95,16 +101,10 @@ async def get_dashboard_summary(
     # counted distinctly because PatientPurchase stores one row per receipt line.
     period_30d_start = now - timedelta(days=30)
     previous_30d_start = now - timedelta(days=60)
-    sales_period_query = purchase_base.with_only_columns(
+    sales_period_query = completed_sales_base.with_only_columns(
         func.coalesce(
             func.sum(
-                case(
-                    (
-                        PatientPurchase.purchased_at >= period_30d_start,
-                        PatientPurchase.quantity * PatientPurchase.unit_price,
-                    ),
-                    else_=0,
-                )
+                case((Sale.completed_at >= period_30d_start, Sale.total), else_=0)
             ),
             0,
         ).label("revenue_30d"),
@@ -112,58 +112,52 @@ async def get_dashboard_summary(
             func.sum(
                 case(
                     (
-                        (PatientPurchase.purchased_at >= previous_30d_start)
-                        & (PatientPurchase.purchased_at < period_30d_start),
-                        PatientPurchase.quantity * PatientPurchase.unit_price,
+                        (Sale.completed_at >= previous_30d_start)
+                        & (Sale.completed_at < period_30d_start),
+                        Sale.total,
                     ),
                     else_=0,
                 )
             ),
             0,
         ).label("previous_revenue_30d"),
-        func.count(
-            func.distinct(
-                case(
-                    (
-                        PatientPurchase.purchased_at >= period_30d_start,
-                        PatientPurchase.receipt_number,
-                    ),
-                    else_=None,
-                )
-            )
-        ).label("orders_30d"),
+        func.count(Sale.id)
+        .filter(Sale.completed_at >= period_30d_start)
+        .label("orders_30d"),
     )
 
     # Purchases are stored as naive UTC timestamps. Convert them to the
     # pharmacy timezone before grouping so the chart follows local business days.
-    local_purchase_day = func.date_trunc(
+    local_sale_day = func.date_trunc(
         "day",
         func.timezone(
             pharmacy_timezone,
-            PatientPurchase.purchased_at.op("AT TIME ZONE")("UTC"),
+            Sale.completed_at.op("AT TIME ZONE")("UTC"),
         ),
     )
     daily_revenue_query = (
         select(
-            local_purchase_day.label("day"),
-            func.coalesce(
-                func.sum(PatientPurchase.quantity * PatientPurchase.unit_price), 0
-            ).label("revenue"),
+            local_sale_day.label("day"),
+            func.coalesce(func.sum(Sale.total), 0).label("revenue"),
         )
-        .join(Patient, Patient.id == PatientPurchase.patient_id)
-        .where(PatientPurchase.purchased_at >= period_30d_start)
-        .group_by(local_purchase_day)
-        .order_by(local_purchase_day)
+        .select_from(Sale)
+        .where(
+            Sale.status == "completed",
+            Sale.completed_at.is_not(None),
+            Sale.completed_at >= period_30d_start,
+        )
+        .group_by(local_sale_day)
+        .order_by(local_sale_day)
     )
 
-    sales_kpi_query = purchase_base.with_only_columns(
+    sales_kpi_query = completed_sales_base.with_only_columns(
         func.coalesce(
             func.sum(
                 case(
                     (
-                        (PatientPurchase.purchased_at >= today_start)
-                        & (PatientPurchase.purchased_at < tomorrow_start),
-                        PatientPurchase.quantity * PatientPurchase.unit_price,
+                        (Sale.completed_at >= today_start)
+                        & (Sale.completed_at < tomorrow_start),
+                        Sale.total,
                     ),
                     else_=0,
                 )
@@ -171,15 +165,7 @@ async def get_dashboard_summary(
             0,
         ).label("today_sales"),
         func.coalesce(
-            func.sum(
-                case(
-                    (
-                        PatientPurchase.purchased_at >= month_start,
-                        PatientPurchase.quantity * PatientPurchase.unit_price,
-                    ),
-                    else_=0,
-                )
-            ),
+            func.sum(case((Sale.completed_at >= month_start, Sale.total), else_=0)),
             0,
         ).label("month_revenue"),
     )
@@ -249,21 +235,23 @@ async def get_dashboard_summary(
         select(
             Product.id,
             Product.name,
-            func.coalesce(func.sum(PatientPurchase.dispensed_packs), 0).label("packs"),
-            func.coalesce(
-                func.sum(PatientPurchase.quantity * PatientPurchase.unit_price), 0
-            ).label("revenue"),
+            func.coalesce(func.sum(SaleItem.quantity), 0).label("packs"),
+            func.coalesce(func.sum(SaleItem.line_total), 0).label("revenue"),
             func.coalesce(inventory_stock_subquery.c.stock, 0).label("stock"),
         )
-        .join(PatientPurchase, PatientPurchase.product_id == Product.id)
-        .join(Patient, Patient.id == PatientPurchase.patient_id)
-        .where(PatientPurchase.purchased_at >= month_start)
+        .join(SaleItem, SaleItem.product_id == Product.id)
+        .join(Sale, Sale.id == SaleItem.sale_id)
+        .where(
+            Sale.status == "completed",
+            Sale.completed_at.is_not(None),
+            Sale.completed_at >= month_start,
+        )
         .outerjoin(
             inventory_stock_subquery,
             inventory_stock_subquery.c.product_id == Product.id,
         )
         .group_by(Product.id, Product.name, inventory_stock_subquery.c.stock)
-        .order_by(func.sum(PatientPurchase.dispensed_packs).desc())
+        .order_by(func.sum(SaleItem.quantity).desc())
         .limit(10)
     )
 
@@ -310,11 +298,11 @@ async def get_dashboard_summary(
 
     if scope is not None:
         sales_category_query = sales_category_query.where(Patient.pharmacy_id == scope)
-        top_products_query = top_products_query.where(Patient.pharmacy_id == scope)
+        top_products_query = top_products_query.where(Sale.pharmacy_id == scope)
         expiry_query = expiry_query.where(Inventory.pharmacy_id == scope)
 
     if scope is not None:
-        daily_revenue_query = daily_revenue_query.where(Patient.pharmacy_id == scope)
+        daily_revenue_query = daily_revenue_query.where(Sale.pharmacy_id == scope)
 
     sales_kpi = (await session.execute(sales_kpi_query)).one()
     sales_period = (await session.execute(sales_period_query)).one()
@@ -363,16 +351,16 @@ async def get_dashboard_summary(
     # of realized dispensing. We intentionally do not calculate inventory
     # turnover here because Product has no cost-of-goods field yet.
     demand_30d_query = (
-        select(
-            func.coalesce(func.sum(PatientPurchase.dispensed_packs), 0).label(
-                "packs_30d"
-            )
+        select(func.coalesce(func.sum(SaleItem.quantity), 0).label("packs_30d"))
+        .join(Sale, Sale.id == SaleItem.sale_id)
+        .where(
+            Sale.status == "completed",
+            Sale.completed_at.is_not(None),
+            Sale.completed_at >= now - timedelta(days=30),
         )
-        .join(Patient, Patient.id == PatientPurchase.patient_id)
-        .where(PatientPurchase.purchased_at >= now - timedelta(days=30))
     )
     if scope is not None:
-        demand_30d_query = demand_30d_query.where(Patient.pharmacy_id == scope)
+        demand_30d_query = demand_30d_query.where(Sale.pharmacy_id == scope)
 
     demand_30d = (await session.execute(demand_30d_query)).scalar_one() or 0
     expired_value_query = (
@@ -460,35 +448,39 @@ async def get_dashboard_summary(
 
     recent_sales_query = (
         select(
-            PatientPurchase.product_id.label("product_id"),
-            func.coalesce(func.sum(PatientPurchase.dispensed_packs), 0).label(
-                "recent_packs"
-            ),
+            SaleItem.product_id.label("product_id"),
+            func.coalesce(func.sum(SaleItem.quantity), 0).label("recent_packs"),
         )
-        .join(Patient, Patient.id == PatientPurchase.patient_id)
-        .where(PatientPurchase.purchased_at >= slow_moving_cutoff)
-        .group_by(PatientPurchase.product_id)
+        .join(Sale, Sale.id == SaleItem.sale_id)
+        .where(
+            Sale.status == "completed",
+            Sale.completed_at.is_not(None),
+            Sale.completed_at >= slow_moving_cutoff,
+        )
+        .group_by(SaleItem.product_id)
     )
     if scope is not None:
-        recent_sales_query = recent_sales_query.where(Patient.pharmacy_id == scope)
+        recent_sales_query = recent_sales_query.where(Sale.pharmacy_id == scope)
     recent_sales = recent_sales_query.subquery()
 
     # Procurement attention: products approaching their configured reorder level.
     # We use realized 30-day dispensing to estimate runway, without inventing supplier lead times.
     product_demand_30d_query = (
         select(
-            PatientPurchase.product_id.label("product_id"),
-            func.coalesce(func.sum(PatientPurchase.dispensed_packs), 0).label(
-                "packs_30d"
-            ),
+            SaleItem.product_id.label("product_id"),
+            func.coalesce(func.sum(SaleItem.quantity), 0).label("packs_30d"),
         )
-        .join(Patient, Patient.id == PatientPurchase.patient_id)
-        .where(PatientPurchase.purchased_at >= now - timedelta(days=30))
-        .group_by(PatientPurchase.product_id)
+        .join(Sale, Sale.id == SaleItem.sale_id)
+        .where(
+            Sale.status == "completed",
+            Sale.completed_at.is_not(None),
+            Sale.completed_at >= now - timedelta(days=30),
+        )
+        .group_by(SaleItem.product_id)
     )
     if scope is not None:
         product_demand_30d_query = product_demand_30d_query.where(
-            Patient.pharmacy_id == scope
+            Sale.pharmacy_id == scope
         )
     product_demand_30d = product_demand_30d_query.subquery()
 
