@@ -5,9 +5,11 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from pydantic import ValidationError
 from sqlalchemy.dialects import postgresql
 
 from src.pharmaviyum.api.v1 import dashboard
+from src.pharmaviyum.api.v1.pharmacy_entities import PharmacyIn
 
 
 class _Result:
@@ -56,6 +58,18 @@ class _Session:
         self.statements.append(statement)
         return _Result()
 
+def test_pharmacy_timezone_requires_a_valid_iana_identifier():
+    """Reject invalid timezones before they can be persisted for a pharmacy."""
+    valid = PharmacyIn(
+        name="Kyiv Pharmacy",
+        code="KYIV-01",
+        timezone=" Europe/Kyiv ",
+    )
+    assert valid.timezone == "Europe/Kyiv"
+
+    with pytest.raises(ValidationError, match="valid IANA time zone"):
+        PharmacyIn(name="Invalid Pharmacy", code="INVALID-TZ", timezone="Mars/Olympus")
+
 
 @pytest.mark.asyncio
 async def test_dashboard_uses_pharmacy_timezone_for_local_day_and_dst_boundaries():
@@ -95,6 +109,15 @@ async def test_dashboard_uses_pharmacy_timezone_for_local_day_and_dst_boundaries
     # next local midnight therefore have different UTC offsets.
     assert datetime(2026, 3, 28, 22, 0) in params.values()
     assert datetime(2026, 3, 29, 21, 0) in params.values()
+
+    expiry_statement = next(
+        statement for statement in session.statements if "expired" in str(statement)
+    )
+    expiry_params = expiry_statement.compile(dialect=postgresql.dialect()).params
+    # POS uses UTC midnight for sellability; Dashboard expiry buckets must use
+    # the same date boundary even when the pharmacy's local day has started.
+    assert datetime(2026, 3, 29, 0, 0) in expiry_params.values()
+    assert datetime(2026, 3, 28, 22, 0) not in expiry_params.values()
 
     daily_revenue_statement = next(
         statement
