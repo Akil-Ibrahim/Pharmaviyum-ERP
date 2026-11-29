@@ -91,7 +91,9 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
           <div className='hidden sm:block'>
             <ThemeSwitch />
           </div>
-          <ConfigDrawer />
+          <div className='hidden sm:block'>
+            <ConfigDrawer />
+          </div>
           <Button
             type='button'
             variant='ghost'
