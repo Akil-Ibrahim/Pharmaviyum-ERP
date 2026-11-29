@@ -198,8 +198,9 @@ tests, logs, screenshots, or CI configuration.
 
 ## Implemented orchestration foundation
 
-The feature branch now contains a deterministic LangGraph planning graph under
-`src/pharmaviyum/ai/agentic_testing/`:
+The deterministic LangGraph planning graph under
+`src/pharmaviyum/ai/agentic_testing/` was merged into main through PR #455
+(merge commit `a9c8dd020f141643337496057f3637cf5466f7d7`):
 
 - Pydantic contracts reject unknown fields and arbitrary browser actions.
 - Scenarios are limited to eight declarative steps.
@@ -268,7 +269,8 @@ and synthetic test data.
 
 ### Sidebar navigation display contract
 
-All navigation labels must render in full. Do not abbreviate labels or replace their endings with an ellipsis. The expanded sidebar uses a wider layout and allows long labels to wrap onto additional lines; menu rows must grow with their content rather than clipping it. The icon-only collapsed mode may use accessible tooltips and the existing nested-navigation dropdown, but its expanded menu labels must remain complete. The sidebar regression tests protect the canonical label strings, while the shared navigation components own wrapping and sizing behavior.
+All navigation labels must render in full. Do not abbreviate labels or replace their endings with an ellipsis. The expanded sidebar allows long labels to wrap onto additional lines; menu rows grow with their content rather than clipping it. The icon-only collapsed mode retains accessible tooltips and nested-navigation dropdowns. Sidebar regression tests protect the canonical label strings, while shared navigation components own wrapping and sizing behavior.
+
 
 ## Bounded Playwright execution adapter
 
