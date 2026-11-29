@@ -224,7 +224,9 @@ function CircularMetric({
   kind?: 'percent' | 'days'
 }) {
   const valid = value != null && Number.isFinite(value)
-  const normalized = valid ? Math.max(0, Math.min(100, value)) : 0
+  // Percent metrics have a bounded 0–100 scale. Stock-cover days are unbounded,
+  // so keep their ring neutral rather than implying an arbitrary 100-day ceiling.
+  const normalized = valid && kind === 'percent' ? Math.max(0, Math.min(100, value)) : 0
   const display =
     !valid ? '—' : kind === 'days' ? decimal(value) : `${Math.round(value)}%`
 
