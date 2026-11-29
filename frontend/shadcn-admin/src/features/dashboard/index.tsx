@@ -381,7 +381,7 @@ export function Dashboard() {
                         </div>
                         <Badge variant='secondary' className='shrink-0'>{number(product.available_packs)} left</Badge>
                       </div>
-                    )}
+                    ))}
                   </div>
                 )}
               </section>
