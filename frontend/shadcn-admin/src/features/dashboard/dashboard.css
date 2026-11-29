@@ -22,68 +22,90 @@
   min-width: 0;
 }
 
-.pharmaviyum-dashboard .dashboard-section-card {
+.pharmaviyum-dashboard .dashboard-unified-card {
   overflow: hidden;
-  border-color: color-mix(in oklab, var(--border) 90%, var(--primary) 10%);
-  border-radius: calc(var(--radius) + 4px);
+  border-color: color-mix(in oklab, var(--border) 88%, var(--primary) 12%);
+  border-radius: calc(var(--radius) + 5px);
   background: var(--card);
   box-shadow:
     0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent),
-    0 12px 32px -28px color-mix(in oklab, var(--foreground) 24%, transparent);
+    0 14px 36px -30px color-mix(in oklab, var(--foreground) 26%, transparent);
 }
 
-.pharmaviyum-dashboard .dashboard-section-card [data-slot='card-header'] {
-  gap: 0.35rem;
-  padding: 1.15rem 1.25rem 0.9rem;
-}
-
-.pharmaviyum-dashboard .dashboard-section-card [data-slot='card-title'] {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.pharmaviyum-dashboard .dashboard-section-card [data-slot='card-description'] {
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-
-.pharmaviyum-dashboard .dashboard-section-card [data-slot='card-content'] {
-  padding: 0 1.25rem 1.25rem;
-}
-
-.pharmaviyum-dashboard .dashboard-metric-tile {
+.pharmaviyum-dashboard .dashboard-primary-kpi {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 1px);
-  background: color-mix(in oklab, var(--muted) 34%, var(--card));
-  padding: 0.9rem;
+  gap: 0.15rem;
 }
 
-.pharmaviyum-dashboard .dashboard-metric-tile p {
+.pharmaviyum-dashboard .dashboard-primary-kpi p {
   overflow-wrap: anywhere;
 }
 
-.pharmaviyum-dashboard .dashboard-expiry-tile {
+.pharmaviyum-dashboard .dashboard-inline-kpi {
+  min-width: 0;
+  border-left: 1px solid var(--border);
+  padding-left: 0.9rem;
+}
+
+.pharmaviyum-dashboard .dashboard-inline-kpi:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.pharmaviyum-dashboard .dashboard-ring-metric {
   display: flex;
   min-width: 0;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 1px);
-  background: color-mix(in oklab, var(--muted) 28%, var(--card));
-  padding: 0.75rem;
+  align-items: center;
+  gap: 0.8rem;
 }
 
-.pharmaviyum-dashboard .dashboard-expiry-tile:nth-child(2),
-.pharmaviyum-dashboard .dashboard-expiry-tile:nth-child(3) {
-  border-color: color-mix(in oklab, var(--destructive) 30%, var(--border));
-  background: color-mix(in oklab, var(--destructive) 4%, var(--card));
+.pharmaviyum-dashboard .dashboard-ring {
+  display: grid;
+  width: 4.25rem;
+  height: 4.25rem;
+  flex: 0 0 4.25rem;
+  place-items: center;
+  border-radius: 9999px;
+  padding: 0.32rem;
 }
 
-.pharmaviyum-dashboard .dashboard-expiry-tile:nth-child(4) {
-  border-color: color-mix(in oklab, var(--chart-2) 30%, var(--border));
+.pharmaviyum-dashboard .dashboard-ring > span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.95rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.pharmaviyum-dashboard .dashboard-ring-count > span {
+  font-size: 1rem;
+}
+
+.pharmaviyum-dashboard .dashboard-section-divider {
+  height: 1px;
+  background: var(--border);
+}
+
+.pharmaviyum-dashboard .dashboard-expiry-pipeline {
+  display: flex;
+  width: 100%;
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--muted);
+}
+
+.pharmaviyum-dashboard .dashboard-expiry-pipeline > span {
+  min-width: 0;
+  transition: width 180ms ease;
 }
 
 .pharmaviyum-dashboard table {
@@ -122,20 +144,18 @@
     gap: 0.85rem;
   }
 
-  .pharmaviyum-dashboard .dashboard-section-card [data-slot='card-header'] {
-    padding: 1rem 1rem 0.75rem;
+  .pharmaviyum-dashboard .dashboard-ring {
+    width: 3.65rem;
+    height: 3.65rem;
+    flex-basis: 3.65rem;
   }
 
-  .pharmaviyum-dashboard .dashboard-section-card [data-slot='card-content'] {
-    padding: 0 1rem 1rem;
+  .pharmaviyum-dashboard .dashboard-ring-metric {
+    gap: 0.65rem;
   }
 
-  .pharmaviyum-dashboard .dashboard-metric-tile {
-    padding: 0.75rem;
-  }
-
-  .pharmaviyum-dashboard .dashboard-metric-tile .text-2xl {
-    font-size: 1.35rem;
+  .pharmaviyum-dashboard .dashboard-primary-kpi .text-2xl {
+    font-size: 1.3rem;
   }
 }
 
@@ -146,28 +166,4 @@
     transition: none !important;
     animation: none !important;
   }
-}
-
-.pharmaviyum-dashboard .dashboard-circular-metric {
-  display: grid;
-  width: 4.5rem;
-  height: 4.5rem;
-  flex: 0 0 4.5rem;
-  place-items: center;
-  border-radius: 9999px;
-  padding: 0.32rem;
-}
-
-.pharmaviyum-dashboard .dashboard-circular-metric__inner {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  border-radius: 9999px;
-  background: var(--card);
-  color: var(--foreground);
-  font-size: 0.95rem;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
 }

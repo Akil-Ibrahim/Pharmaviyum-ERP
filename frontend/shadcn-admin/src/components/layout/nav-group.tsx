@@ -35,7 +35,7 @@ import {
 } from './types'
 
 const inactiveNavItemClassName =
-  'text-[#0F172A] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+  'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
 
 export function NavGroup({ title, items }: NavGroupProps) {
   const { state, isMobile } = useSidebar()
@@ -43,7 +43,7 @@ export function NavGroup({ title, items }: NavGroupProps) {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className='h-7 px-3 text-[10px] font-bold tracking-[0.16em] text-muted-foreground/75 uppercase'>
+      <SidebarGroupLabel className='h-7 px-3 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase'>
         {title}
       </SidebarGroupLabel>
       <SidebarMenu className='gap-1 group-data-[collapsible=icon]:items-center'>
@@ -123,10 +123,10 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
           aria-label={`${item.title}. ${disabledReason}`}
           title={disabledReason}
           tooltip={item.title}
-          className='h-auto min-h-10 items-start gap-2.5 rounded-xl px-3 py-2 opacity-60'
+          className='h-auto min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sidebar-foreground opacity-60'
         >
           <NavIcon icon={item.icon} />
-          <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium'>
+          <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium'>
             {item.title}
           </span>
         </SidebarMenuButton>
@@ -141,15 +141,15 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
         isActive={isActive}
         tooltip={item.title}
         className={[
-          'relative h-10 gap-2.5 rounded-xl px-3 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
+          'relative h-auto min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
           isActive
-            ? 'bg-transparent text-[#0F172A] shadow-none hover:bg-transparent'
+            ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-none hover:bg-sidebar-accent'
             : inactiveNavItemClassName,
         ].join(' ')}
       >
         <Link to={item.url!} onClick={() => setOpenMobile(false)}>
           <NavIcon icon={item.icon} active={isActive} />
-          <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium text-[#0F172A] group-data-[collapsible=icon]:hidden'>
+          <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-sidebar-foreground group-data-[collapsible=icon]:hidden'>
             {item.title}
           </span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -183,14 +183,14 @@ function SidebarMenuCollapsible({
             tooltip={item.title}
             isActive={isActive}
             className={[
-              'h-auto min-h-10 items-start gap-2.5 rounded-xl px-3 py-2 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
+              'h-auto min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
               isActive
-                ? 'bg-transparent text-[#0F172A] hover:bg-transparent'
+                ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent'
                 : inactiveNavItemClassName,
             ].join(' ')}
           >
             <NavIcon icon={item.icon} active={isActive} />
-            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium text-[#0F172A] group-data-[collapsible=icon]:hidden'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-sidebar-foreground group-data-[collapsible=icon]:hidden'>
               {item.title}
             </span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -231,14 +231,14 @@ function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
             <SidebarMenuSubButton
               isActive={isActive}
               className={[
-                'h-auto min-h-9 items-start gap-2 rounded-lg px-2.5 py-1.5',
+                'h-auto min-h-9 items-center gap-2 rounded-lg px-2.5 py-1.5',
                 isActive
-                  ? 'bg-transparent text-[#0F172A]'
+                  ? 'bg-sidebar-accent/70 text-sidebar-accent-foreground'
                   : inactiveNavItemClassName,
               ].join(' ')}
             >
               <NavIcon icon={item.icon} size='sm' active={isActive} />
-              <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium'>
+              <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium'>
                 {item.title}
               </span>
               {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -273,11 +273,11 @@ function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
         isActive={isActive}
         aria-disabled={isDisabled || undefined}
         className={[
-          'h-auto min-h-9 items-start gap-2 rounded-lg px-2.5 py-1.5',
+          'h-auto min-h-9 items-center gap-2 rounded-lg px-2.5 py-1.5',
           isDisabled
             ? 'cursor-not-allowed opacity-60'
             : isActive
-              ? 'bg-transparent text-[#0F172A]'
+              ? 'bg-sidebar-accent/70 text-sidebar-accent-foreground'
               : inactiveNavItemClassName,
         ].join(' ')}
       >
@@ -289,14 +289,14 @@ function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
             aria-label={`${item.title}. ${disabledReason}`}
           >
             <NavIcon icon={item.icon} size='sm' />
-            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium'>
               {item.title}
             </span>
           </button>
         ) : (
           <Link to={item.url!} onClick={() => setOpenMobile(false)}>
             <NavIcon icon={item.icon} size='sm' active={isActive} />
-            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium text-[#0F172A]'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-sidebar-foreground'>
               {item.title}
             </span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -324,14 +324,14 @@ function SidebarMenuCollapsedDropdown({
             tooltip={item.title}
             isActive={isActive}
             className={[
-              'h-auto min-h-10 items-start gap-2.5 rounded-xl px-3 py-2 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
+              'h-auto min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
               isActive
-                ? 'bg-transparent text-[#0F172A] hover:bg-transparent'
+                ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent'
                 : inactiveNavItemClassName,
             ].join(' ')}
           >
             <NavIcon icon={item.icon} active={isActive} />
-            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium text-[#0F172A]'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-sidebar-foreground'>
               {item.title}
             </span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -344,7 +344,7 @@ function SidebarMenuCollapsedDropdown({
           sideOffset={8}
           className='min-w-56 rounded-xl p-1.5 shadow-lg'
         >
-          <DropdownMenuLabel className='px-2 py-1.5 text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase'>
+          <DropdownMenuLabel className='px-2 py-1.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase'>
             {item.title}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
@@ -356,13 +356,13 @@ function SidebarMenuCollapsedDropdown({
                 asChild
                 className={
                   active
-                    ? 'rounded-lg bg-[#F1F5F9] text-[#0F172A]'
-                    : 'rounded-lg text-[#0F172A]'
+                    ? 'rounded-lg bg-sidebar-accent text-sidebar-accent-foreground'
+                    : 'rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                 }
               >
                 <Link to={entry.url!} className='gap-2.5'>
                   <NavIcon icon={entry.icon} size='sm' active={active} />
-                  <span className='max-w-64 whitespace-normal break-words text-sm leading-snug font-medium'>
+                  <span className='max-w-64 whitespace-normal break-words text-sm leading-normal font-medium'>
                     {entry.breadcrumb}
                   </span>
                 </Link>
