@@ -57,6 +57,7 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
         is_active=True,
         is_superuser=False,
     )
+    test_pharmacy.timezone = "Europe/Kyiv"
     test_db.add(user)
     await test_db.flush()
     test_db.add(
@@ -75,7 +76,7 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
 
     assert response.status_code == 200, response.text
     payload = response.json()
-    assert payload["timezone"] == "UTC"
+    assert payload["timezone"] == "Europe/Kyiv"
     assert payload["sales"]["daily_revenue"] == []
     assert payload["top_products"] == []
     assert payload["reorder_attention"] == []
