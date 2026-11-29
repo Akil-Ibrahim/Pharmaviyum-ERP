@@ -51,7 +51,9 @@ class AgenticTestRunResult(BaseModel):
     ) -> list[StepExecutionResult]:
         indexes = [step.step_index for step in steps]
         if indexes != list(range(len(steps))):
-            raise ValueError("step indexes must be unique, ordered, and contiguous from zero")
+            raise ValueError(
+                "step indexes must be unique, ordered, and contiguous from zero"
+            )
         return steps
 
     @model_validator(mode="after")
