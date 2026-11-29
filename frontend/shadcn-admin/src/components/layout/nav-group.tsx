@@ -331,7 +331,7 @@ function SidebarMenuCollapsedDropdown({
             ].join(' ')}
           >
             <NavIcon icon={item.icon} active={isActive} />
-            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-[#0F172A]'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-sidebar-foreground'>
               {item.title}
             </span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
