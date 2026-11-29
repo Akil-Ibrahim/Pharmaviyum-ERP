@@ -87,22 +87,19 @@ export function Pos() {
   })
 
   useEffect(() => {
-    if (pharmacyId || !pharmaciesQuery.data?.length) return
-    setPharmacyId(String(pharmaciesQuery.data[0].id))
-  }, [pharmacyId, pharmaciesQuery.data])
-
-  useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 250)
     return () => window.clearTimeout(timer)
   }, [search])
 
+  const activePharmacyId = pharmacyId || (pharmaciesQuery.data?.[0]?.id ? String(pharmaciesQuery.data[0].id) : '')
+
   const productsQuery = useQuery({
-    queryKey: ['pos', 'products', pharmacyId, debouncedSearch],
+    queryKey: ['pos', 'products', activePharmacyId, debouncedSearch],
     queryFn: () =>
       apiFetch<POSProduct[]>(
-        `/api/v1/pos/products/search?q=${encodeURIComponent(debouncedSearch)}&pharmacy_id=${pharmacyId}&limit=60`
+        `/api/v1/pos/products/search?q=${encodeURIComponent(debouncedSearch)}&pharmacy_id=${activePharmacyId}&limit=60`
       ),
-    enabled: Boolean(pharmacyId) && debouncedSearch.length >= 2,
+    enabled: Boolean(activePharmacyId) && debouncedSearch.length >= 2,
     staleTime: 20_000,
   })
 
@@ -143,10 +140,10 @@ export function Pos() {
   const received = Number(cashReceived)
   const change = Math.max(0, received - subtotal)
   const cartCount = cart.reduce((sum, line) => sum + line.quantity, 0)
-  const selectedPharmacy = pharmaciesQuery.data?.find((item) => String(item.id) === pharmacyId)
+  const selectedPharmacy = pharmaciesQuery.data?.find((item) => String(item.id) === activePharmacyId)
 
   const addToSale = async (product: POSProduct) => {
-    if (!pharmacyId || product.stock < 1) return
+    if (!activePharmacyId || product.stock < 1) return
     setCheckoutError(null)
     setCompletedSale(null)
     const existing = cart.find((line) => line.product.id === product.id)
@@ -160,7 +157,7 @@ export function Pos() {
     }
     try {
       const lots = await apiFetch<ProductLot[]>(
-        `/api/v1/pos/products/${product.id}/lots?pharmacy_id=${pharmacyId}`
+        `/api/v1/pos/products/${product.id}/lots?pharmacy_id=${activePharmacyId}`
       )
       setCart((current) => [...current, { product, quantity: 1, lots }])
     } catch (error) {
@@ -188,10 +185,10 @@ export function Pos() {
   }
 
   const completeCashSale = () => {
-    if (!pharmacyId || !cart.length || received < subtotal || checkoutMutation.isPending) return
+    if (!activePharmacyId || !cart.length || received < subtotal || checkoutMutation.isPending) return
     setCheckoutError(null)
     checkoutMutation.mutate({
-      pharmacy_id: Number(pharmacyId),
+      pharmacy_id: Number(activePharmacyId),
       idempotency_key: crypto.randomUUID(),
       items: cart.map((line) => ({ product_id: line.product.id, quantity: line.quantity })),
       discount_total: 0,
@@ -240,7 +237,7 @@ export function Pos() {
                 <span className='text-muted-foreground'>Location</span>
                 <select
                   aria-label='Select pharmacy'
-                  value={pharmacyId}
+                  value={activePharmacyId}
                   onChange={(event) => { setPharmacyId(event.target.value); setCart([]); setCompletedSale(null) }}
                   className='h-9 max-w-[240px] rounded-md border bg-background px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 >
@@ -276,7 +273,7 @@ export function Pos() {
                 </div>
                 <div className='flex items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground'>
                   <span>{debouncedSearch.length >= 2 ? `${visibleProducts.length} matching medicines` : 'Search the pharmacy medicine catalogue'}</span>
-                  <Button variant='ghost' size='sm' className='h-7 px-2' onClick={() => void productsQuery.refetch()} disabled={!pharmacyId || debouncedSearch.length < 2 || productsQuery.isFetching}><RefreshCw className={`mr-1.5 size-3.5 ${productsQuery.isFetching ? 'animate-spin' : ''}`} /> Refresh</Button>
+                  <Button variant='ghost' size='sm' className='h-7 px-2' onClick={() => void productsQuery.refetch()} disabled={!activePharmacyId || debouncedSearch.length < 2 || productsQuery.isFetching}><RefreshCw className={`mr-1.5 size-3.5 ${productsQuery.isFetching ? 'animate-spin' : ''}`} /> Refresh</Button>
                 </div>
 
                 {debouncedSearch.length < 2 ? (
