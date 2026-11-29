@@ -363,6 +363,7 @@ async def get_dashboard_summary(
     # turnover here because Product has no cost-of-goods field yet.
     demand_30d_query = (
         select(func.coalesce(func.sum(sale_packs), 0).label("packs_30d"))
+        .select_from(SaleItem)
         .join(Sale, Sale.id == SaleItem.sale_id)
         .join(Product, Product.id == SaleItem.product_id)
         .where(
@@ -464,6 +465,7 @@ async def get_dashboard_summary(
             SaleItem.product_id.label("product_id"),
             func.coalesce(func.sum(sale_packs), 0).label("recent_packs"),
         )
+        .select_from(SaleItem)
         .join(Sale, Sale.id == SaleItem.sale_id)
         .join(Product, Product.id == SaleItem.product_id)
         .where(
@@ -485,6 +487,7 @@ async def get_dashboard_summary(
             SaleItem.product_id.label("product_id"),
             func.coalesce(func.sum(sale_packs), 0).label("packs_30d"),
         )
+        .select_from(SaleItem)
         .join(Sale, Sale.id == SaleItem.sale_id)
         .join(Product, Product.id == SaleItem.product_id)
         .where(
