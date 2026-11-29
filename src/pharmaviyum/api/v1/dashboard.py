@@ -80,9 +80,6 @@ async def get_dashboard_summary(
     if scope is not None:
         patient_scope = patient_scope.where(Patient.pharmacy_id == scope)
 
-    purchase_base = select(PatientPurchase).join(
-        Patient, Patient.id == PatientPurchase.patient_id
-    )
     completed_sales_base = select(Sale).where(
         Sale.status == "completed",
         Sale.completed_at.is_not(None),
@@ -93,7 +90,6 @@ async def get_dashboard_summary(
     )
 
     if scope is not None:
-        purchase_base = purchase_base.where(Patient.pharmacy_id == scope)
         completed_sales_base = completed_sales_base.where(Sale.pharmacy_id == scope)
         order_base = order_base.where(Patient.pharmacy_id == scope)
         prescription_base = prescription_base.where(Patient.pharmacy_id == scope)
