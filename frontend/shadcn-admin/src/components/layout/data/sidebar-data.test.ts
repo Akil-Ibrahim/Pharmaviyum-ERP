@@ -82,37 +82,21 @@ describe('Pharmaviyum sidebar navigation', () => {
     ])
   })
 
-  it('nests Developer Overview and QA under Settings > Admin for developers', () => {
+  it('provides one Developer Workspace entry under Settings > Admin for developers', () => {
     const settings = item('Administration', 'Settings')
     const developerAdmin = settings?.items?.find(
       (entry) => entry.title === 'Admin for developers'
     )
+
     expect(settings?.items?.map((entry) => entry.title)).toEqual([
       'General Settings',
       'Admin for developers',
     ])
-    expect(developerAdmin?.items?.map((entry) => entry.title)).toEqual([
-      'Developer Overview',
-      'QA',
-    ])
-    expect(developerAdmin?.items?.find(
-      (entry) => entry.title === 'Developer Overview'
-    )?.url).toBe('/developer')
-
-    const qa = developerAdmin?.items?.find((entry) => entry.title === 'QA')
-    expect(qa?.items?.map((entry) => entry.title)).toEqual([
-      'QA Copilot',
-      'Agentic Testing',
-      'QA Intelligence',
-      'Test Runs & Evidence',
-      'System & Agent Logs',
-    ])
-    expect(qa?.items?.map((entry) => entry.url)).toEqual([
-      '/developer/qa-copilot',
-      '/developer/agentic-testing',
-      '/developer/qa-intelligence',
-      '/developer/test-runs',
-      '/developer/agent-logs',
+    expect(developerAdmin?.items).toEqual([
+      expect.objectContaining({
+        title: 'Developer Workspace',
+        url: '/developer',
+      }),
     ])
   })
 
