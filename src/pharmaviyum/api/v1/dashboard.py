@@ -688,7 +688,7 @@ async def get_dashboard_summary(
                 {
                     "category": row.category,
                     "lines": int(row.lines or 0),
-                    "packs": int(row.packs or 0),
+                    "packs": round(float(row.packs or 0), 1),
                     "revenue": round(float(row.revenue or 0), 2),
                 }
                 for row in sales_category
@@ -724,7 +724,7 @@ async def get_dashboard_summary(
                 "reorder_level": round(
                     float(row.reorder_level or 0) / float(row.units_per_pack or 1), 1
                 ),
-                "packs_30d": int(row.packs_30d or 0),
+                "packs_30d": round(float(row.packs_30d or 0), 1),
                 "days_on_hand": (
                     round(
                         (
@@ -753,7 +753,7 @@ async def get_dashboard_summary(
                 {
                     "id": row.id,
                     "name": row.name,
-                    "packs_90d": int(row.recent_packs or 0),
+                    "packs_90d": round(float(row.recent_packs or 0), 1),
                     "stock": int(row.stock or 0),
                     "stock_value": round(float(row.stock_value or 0), 2),
                 }
@@ -765,7 +765,7 @@ async def get_dashboard_summary(
             "items": int(inventory_kpi.items or 0),
             "low_stock": int(low_stock_count or 0),
             "days_on_hand": days_on_hand,
-            "demand_30d_packs": int(demand_30d),
+            "demand_30d_packs": round(float(demand_30d), 1),
             "expired_value": round(float(expired_value), 2),
             "expiry_tracked": int(expiry.tracked or 0),
             "missing_expiry": int(expiry.missing_expiry or 0),
