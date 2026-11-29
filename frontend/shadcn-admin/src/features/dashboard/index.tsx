@@ -8,9 +8,12 @@ import {
   ShoppingCart,
 } from 'lucide-react'
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
+  Cell,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -379,16 +382,69 @@ export function Dashboard() {
                 ) : (
                   <div className='h-48 w-full' role='img' aria-label='Daily realized revenue for the last 30 days'>
                     <ResponsiveContainer width='100%' height='100%'>
-                      <LineChart data={revenueTrend} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+                      <AreaChart data={revenueTrend} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray='3 3' vertical={false} className='stroke-border' />
                         <XAxis dataKey='day' tickLine={false} axisLine={false} fontSize={11} minTickGap={24} tickFormatter={formatBusinessDay} />
                         <YAxis tickLine={false} axisLine={false} width={64} fontSize={11} tickFormatter={amount} />
                         <Tooltip labelFormatter={(value) => formatBusinessDay(String(value))} formatter={(value) => amount(Number(value))} />
-                        <Line type='monotone' dataKey='revenue' stroke='var(--primary)' strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                      </LineChart>
+                        <defs>
+                          <linearGradient id='revenueFill' x1='0' y1='0' x2='0' y2='1'>
+                            <stop offset='0%' stopColor='var(--chart-2)' stopOpacity={0.28} />
+                            <stop offset='95%' stopColor='var(--chart-2)' stopOpacity={0.015} />
+                          </linearGradient>
+                        </defs>
+                        <Area type='monotone' dataKey='revenue' stroke='var(--chart-2)' strokeWidth={2.5} fill='url(#revenueFill)' dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
+                      </AreaChart>
                     </ResponsiveContainer>
                   </div>
                 )}
+              </div>
+
+              <div className='grid gap-4 border-t pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.85fr)]'>
+                <div className='min-w-0'>
+                  <div className='mb-2'>
+                    <h3 className='text-sm font-semibold'>Sales mix by category</h3>
+                    <p className='text-xs text-muted-foreground'>Completed POS revenue · trailing 30 days</p>
+                  </div>
+                  {isPending ? <Skeleton className='h-44 w-full' /> : !data?.sales.by_category.length ? (
+                    <EmptyState>No category-level sales data is available.</EmptyState>
+                  ) : (
+                    <div className='flex flex-wrap items-center gap-4'>
+                      <div className='h-44 w-44 shrink-0' role='img' aria-label='Revenue distribution by product category'>
+                        <ResponsiveContainer width='100%' height='100%'>
+                          <PieChart>
+                            <Pie data={data.sales.by_category} dataKey='revenue' nameKey='category' innerRadius='62%' outerRadius='88%' paddingAngle={2} stroke='var(--card)' strokeWidth={2}>
+                              {data.sales.by_category.map((entry, index) => (
+                                <Cell key={entry.category} fill={`var(--chart-${(index % 5) + 1})`} />
+                              ))}
+                            </Pie>
+                            <Tooltip formatter={(value) => amount(Number(value))} />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div className='min-w-0 flex-1 space-y-2'>
+                        {data.sales.by_category.slice(0, 6).map((entry, index) => (
+                          <div key={entry.category} className='flex items-center justify-between gap-3 text-xs'>
+                            <span className='flex min-w-0 items-center gap-2'>
+                              <span className='size-2.5 shrink-0 rounded-sm' style={{ background: `var(--chart-${(index % 5) + 1})` }} />
+                              <span className='truncate'>{entry.category}</span>
+                            </span>
+                            <span className='shrink-0 font-medium tabular-nums'>{amount(entry.revenue)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className='flex min-w-0 flex-col justify-center border-t pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0'>
+                  <p className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>Period comparison</p>
+                  <p className='mt-1 text-2xl font-semibold tabular-nums'>{isPending ? '—' : amount(data?.sales.previous_revenue_30d ?? 0)}</p>
+                  <p className='text-xs text-muted-foreground'>Previous 30-day realized revenue</p>
+                  <div className='mt-4 flex items-center gap-2'>
+                    <Badge variant={revenueGrowth == null ? 'outline' : revenueGrowth >= 0 ? 'secondary' : 'destructive'}>{revenueGrowth == null ? 'Unavailable' : `${revenueGrowth > 0 ? '+' : ''}${revenueGrowth}%`}</Badge>
+                    <span className='text-xs text-muted-foreground'>vs previous period</span>
+                  </div>
+                </div>
               </div>
             </section>
 
