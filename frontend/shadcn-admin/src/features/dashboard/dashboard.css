@@ -43,6 +43,17 @@
   overflow-wrap: anywhere;
 }
 
+.pharmaviyum-dashboard .dashboard-inline-kpi {
+  min-width: 0;
+  border-left: 1px solid var(--border);
+  padding-left: 0.9rem;
+}
+
+.pharmaviyum-dashboard .dashboard-inline-kpi:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
 .pharmaviyum-dashboard .dashboard-ring-metric {
   display: flex;
   min-width: 0;
