@@ -88,7 +88,9 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
       >
         {children}
         <div className='ms-auto flex min-w-0 items-center gap-1 sm:gap-2'>
-          <ThemeSwitch />
+          <div className='hidden sm:block'>
+            <ThemeSwitch />
+          </div>
           <ConfigDrawer />
           <Button
             type='button'
