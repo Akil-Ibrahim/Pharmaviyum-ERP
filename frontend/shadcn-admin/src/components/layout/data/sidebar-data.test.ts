@@ -131,6 +131,17 @@ describe('Pharmaviyum sidebar navigation', () => {
     for (const navGroup of sidebarData.navGroups) visit(navGroup.items)
   })
 
+  it('preserves complete sidebar labels without ellipsis characters', () => {
+    const visit = (entries: typeof sidebarData.navGroups[number]['items']) => {
+      for (const entry of entries) {
+        expect(entry.title).not.toMatch(/[.…]{3}|…/)
+        if (entry.items) visit(entry.items)
+      }
+    }
+
+    for (const navGroup of sidebarData.navGroups) visit(navGroup.items)
+  })
+
   it('keeps Dashboard and POS as the first two Operations destinations', () => {
     expect(item('Operations', 'Dashboard')?.url).toBe('/')
     expect(item('Operations', 'POS')?.url).toBe('/pos')
