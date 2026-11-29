@@ -76,6 +76,32 @@ def test_run_result_requires_timezone_aware_timestamps():
         )
 
 
+def test_run_result_rejects_duplicate_step_indexes():
+    now = datetime.now(timezone.utc)
+    with pytest.raises(ValidationError, match="unique, ordered, and contiguous"):
+        AgenticTestRunResult(
+            run_id="test-run-0004",
+            scenario_id="dashboard.login",
+            status="passed",
+            started_at=now,
+            finished_at=now,
+            steps=[step("passed"), step("passed", step_index=0)],
+        )
+
+
+def test_run_result_rejects_non_contiguous_step_indexes():
+    now = datetime.now(timezone.utc)
+    with pytest.raises(ValidationError, match="unique, ordered, and contiguous"):
+        AgenticTestRunResult(
+            run_id="test-run-0005",
+            scenario_id="dashboard.login",
+            status="passed",
+            started_at=now,
+            finished_at=now,
+            steps=[step("passed", step_index=1)],
+        )
+
+
 def test_run_result_rejects_more_than_eight_steps():
     now = datetime.now(timezone.utc)
     steps = [step("passed", step_index=index) for index in range(9)]
