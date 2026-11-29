@@ -228,7 +228,7 @@ function SalesMixRadialCard({
             <div
               className='relative h-64 w-full max-w-[260px] shrink-0'
               role='img'
-              aria-label={`Monthly sales mix: Rx ${rxShare.toFixed(1)} percent, OTC ${otcShare.toFixed(1)} percent. Total revenue ${amount(totalRevenue)}.`}
+              aria-label={`Monthly dispensing classification: Rx ${rxShare.toFixed(1)} percent, OTC ${otcShare.toFixed(1)} percent. Recorded dispensing value ${amount(totalRevenue)}.`}
             >
               <ResponsiveContainer width='100%' height='100%'>
                 <RadialBarChart
@@ -249,7 +249,7 @@ function SalesMixRadialCard({
                 <span className='text-2xl font-semibold tracking-tight tabular-nums'>
                   {amount(totalRevenue)}
                 </span>
-                <span className='text-xs text-muted-foreground'>Total revenue</span>
+                <span className='text-xs text-muted-foreground'>Recorded value</span>
               </div>
             </div>
             <div className='grid w-full gap-3 sm:max-w-44'>
