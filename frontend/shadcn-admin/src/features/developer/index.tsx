@@ -1,9 +1,11 @@
 import {
   Activity,
   ArrowRight,
+  Activity,
   Bot,
   Bug,
   CheckCircle2,
+  ClipboardCheck,
   CircleDashed,
   FlaskConical,
   GitBranch,
@@ -33,7 +35,7 @@ const capabilities = [
   {
     title: 'Agentic Testing',
     description:
-      'Inspect scenario validation and execution planning. Browser runs are not yet available from this workspace.',
+      'Validate scenarios and inspect deterministic execution plans. Workspace browser runs are not yet connected.',
     href: '/developer/agentic-testing',
     icon: FlaskConical,
     status: 'Foundation',
@@ -44,6 +46,22 @@ const capabilities = [
       'Triage findings, assess evidence quality, and prepare results for human review.',
     href: '/developer/qa-intelligence',
     icon: Bug,
+    status: 'Planned',
+  },
+  {
+    title: 'Test Runs & Evidence',
+    description:
+      'Review run history, execution steps, artifacts, and reproducible evidence.',
+    href: '/developer/test-runs',
+    icon: ClipboardCheck,
+    status: 'Planned',
+  },
+  {
+    title: 'System & Agent Logs',
+    description:
+      'Inspect workflow events, agent activity, diagnostics, and telemetry.',
+    href: '/developer/agent-logs',
+    icon: Activity,
     status: 'Planned',
   },
 ]
