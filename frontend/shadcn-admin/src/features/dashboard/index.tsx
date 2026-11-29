@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   AlertTriangle,
+  ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   Package,
@@ -196,6 +197,7 @@ function KpiCard({
                 }
               >
                 {trend > 0 ? <ArrowUpRight className='mr-0.5 inline size-3.5' /> : null}
+                {trend < 0 ? <ArrowDownRight className='mr-0.5 inline size-3.5' /> : null}
                 {trend > 0 ? '+' : ''}{decimal(trend)}%
               </span>
             )}
@@ -347,7 +349,7 @@ export function Dashboard() {
                 <KpiCard
                   label='Sales revenue'
                   value={amount(data.sales.revenue_30d)}
-                  detail='vs previous 30 days'
+                  detail={data.sales.revenue_growth_30d == null ? 'comparison unavailable' : 'vs previous 30 days'}
                   icon={ShoppingCart}
                   tone='green'
                   trend={data.sales.revenue_growth_30d}
