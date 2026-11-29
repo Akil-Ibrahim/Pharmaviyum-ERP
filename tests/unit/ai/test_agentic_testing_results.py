@@ -48,12 +48,17 @@ def test_blocked_run_takes_precedence_over_partial_steps():
 
 def test_failed_step_requires_an_error_description():
     with pytest.raises(ValidationError, match="failed steps must include"):
-        step("failed", error=None)
+        StepExecutionResult(
+            step_index=0,
+            action="goto",
+            status="failed",
+            duration_ms=12,
+        )
 
 
 def test_run_result_rejects_caller_supplied_verdict_override():
     now = datetime.now(timezone.utc)
-    with pytest.raises(ValidationError, match="must match derived status"):
+    with pytest.raises(ValidationError, match="must match deterministic step verdict"):
         AgenticTestRunResult(
             run_id="test-run-0001",
             scenario_id="dashboard.login",
