@@ -215,7 +215,7 @@ export function Dashboard() {
   const revenueGrowthLabel =
     revenueGrowth == null
       ? 'Comparison unavailable — no prior-period sales'
-      : `${revenueGrowth > 0 ? '+' : ''}${revenueGrowth}% vs previous 30 days · ${amount(data?.sales.previous_revenue_30d ?? 0)} prior revenue`
+      : `${revenueGrowth > 0 ? '▲ ' : revenueGrowth < 0 ? '▼ ' : '— '}${revenueGrowth > 0 ? '+' : ''}${revenueGrowth}% vs previous 30 days · ${amount(data?.sales.previous_revenue_30d ?? 0)} prior revenue`
   const expiryRows = [
     { label: 'Missing expiry date', value: data?.inventory.missing_expiry ?? 0, variant: 'destructive' as const },
     { label: 'Expired', value: data?.inventory.expired ?? 0, variant: 'destructive' as const },
