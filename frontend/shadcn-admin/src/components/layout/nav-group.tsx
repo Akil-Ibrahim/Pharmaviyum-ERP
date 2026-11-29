@@ -141,7 +141,7 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
         isActive={isActive}
         tooltip={item.title}
         className={[
-          'relative h-10 gap-2.5 rounded-xl px-3 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
+          'relative h-auto min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
           isActive
             ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-none hover:bg-sidebar-accent'
             : inactiveNavItemClassName,
@@ -296,7 +296,7 @@ function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
         ) : (
           <Link to={item.url!} onClick={() => setOpenMobile(false)}>
             <NavIcon icon={item.icon} size='sm' active={isActive} />
-            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-[#0F172A]'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-sidebar-foreground'>
               {item.title}
             </span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -344,7 +344,7 @@ function SidebarMenuCollapsedDropdown({
           sideOffset={8}
           className='min-w-56 rounded-xl p-1.5 shadow-lg'
         >
-          <DropdownMenuLabel className='px-2 py-1.5 text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase'>
+          <DropdownMenuLabel className='px-2 py-1.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase'>
             {item.title}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
