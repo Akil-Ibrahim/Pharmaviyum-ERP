@@ -188,9 +188,7 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert inventory_queries
     assert all("pharmacy_id = " in sql for sql in inventory_queries)
     top_products_sql = next(
-        sql
-        for sql in sql_statements
-        if "LIMIT" in sql and "sale_items.quantity" in sql
+        sql for sql in sql_statements if "LIMIT" in sql and "sale_items.quantity" in sql
     )
     assert "GROUP BY inventory.product_id" in top_products_sql
 
@@ -213,14 +211,10 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     # KPI aggregates are captured as execute() statements so multiple
     # metrics share one database round trip.
     assert any(
-        "sales.pharmacy_id" in sql
-        for sql in sql_statements
-        if "today_sales" in sql
+        "sales.pharmacy_id" in sql for sql in sql_statements if "today_sales" in sql
     )
     assert any(
-        "patients.pharmacy_id" in sql
-        for sql in sql_statements
-        if "month_orders" in sql
+        "patients.pharmacy_id" in sql for sql in sql_statements if "month_orders" in sql
     )
     assert any(
         "inventory.pharmacy_id" in sql
