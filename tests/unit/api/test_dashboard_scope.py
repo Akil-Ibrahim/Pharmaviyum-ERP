@@ -1,6 +1,6 @@
 """Regression tests for Dashboard tenant query scoping."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -49,12 +49,67 @@ class _Result:
 
 class _Session:
     def __init__(self):
-        self.scalar = AsyncMock(return_value=0)
+        self.scalar = AsyncMock(return_value="UTC")
         self.statements = []
 
     async def execute(self, statement):
         self.statements.append(statement)
         return _Result()
+
+
+@pytest.mark.asyncio
+async def test_dashboard_uses_pharmacy_timezone_for_local_day_and_dst_boundaries():
+    """Local business-day boundaries must be converted independently across DST."""
+    session = _Session()
+    session.scalar.return_value = "Europe/Kyiv"
+    user = SimpleNamespace(id=100, is_active=True, is_superuser=False)
+
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            instant = cls(2026, 3, 29, 0, 30, tzinfo=timezone.utc)
+            return instant if tz is None else instant.astimezone(tz)
+
+    with (
+        patch.object(dashboard, "datetime", FrozenDateTime),
+        patch.object(
+            dashboard,
+            "resolve_pharmacy_scope",
+            new=AsyncMock(return_value=42),
+        ),
+    ):
+        result = await dashboard.get_dashboard_summary(
+            current_user=user,
+            session=session,
+            pharmacy_id=42,
+        )
+
+    assert result["timezone"] == "Europe/Kyiv"
+    assert result["as_of"] == "2026-03-29T00:30:00+00:00"
+
+    today_sales_statement = next(
+        statement
+        for statement in session.statements
+        if "today_sales" in str(statement)
+    )
+    params = today_sales_statement.compile(
+        dialect=postgresql.dialect()
+    ).params
+    # Kyiv changes from UTC+2 to UTC+3 on this date. Local midnight and
+    # next local midnight therefore have different UTC offsets.
+    assert datetime(2026, 3, 28, 22, 0) in params.values()
+    assert datetime(2026, 3, 29, 21, 0) in params.values()
+
+    daily_revenue_statement = next(
+        statement
+        for statement in session.statements
+        if "date_trunc" in str(statement).lower()
+    )
+    daily_sql = str(
+        daily_revenue_statement.compile(dialect=postgresql.dialect())
+    )
+    assert "AT TIME ZONE" in daily_sql
+    assert "timezone" in daily_sql.lower()
 
 
 @pytest.mark.asyncio
