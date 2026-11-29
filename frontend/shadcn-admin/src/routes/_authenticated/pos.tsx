@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Pos } from '@/features/pos'
+import { PosWorkspace } from '@/features/pos/workspace'
 
 export const Route = createFileRoute('/_authenticated/pos')({
-  component: Pos,
+  component: PosWorkspace,
 })

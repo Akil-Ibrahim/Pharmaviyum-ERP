@@ -31,12 +31,12 @@ from src.pharmaviyum.schemas.pos_product import POSProductResponse
 from src.pharmaviyum.services.catalog_exclusions import (
     allowed_pharmacy_product_conditions,
 )
-from src.pharmaviyum.services.outbox import record_outbox_event
 from src.pharmaviyum.services.inventory_movements import (
     InventoryMovementConflict,
     apply_inventory_movement,
     movement_idempotency_key,
 )
+from src.pharmaviyum.services.outbox import record_outbox_event
 
 router = APIRouter(prefix="/api/v1/pos", tags=["Point of Sale"])
 CENT = Decimal("0.01")
@@ -73,13 +73,28 @@ async def _load_sale(db: SessionDep, sale_id: int) -> Sale:
 async def search_pos_products(
     db: SessionDep,
     user: CurrentUser,
-    q: str = Query(..., min_length=2, max_length=100),
+    q: str = Query("", max_length=100),
     pharmacy_id: int = Query(..., gt=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> list[POSProductResponse]:
     """Search pharmacy sellable products with authoritative, non-expired tenant stock."""
     await require_pharmacy_tenant(pharmacy_id, user, db)
     term = f"%{q.strip()}%"
+    search_filter = (
+        or_(
+            Product.name.ilike(term),
+            Product.sku.ilike(term),
+            Product.inn_name.ilike(term),
+            Product.manufacturer.ilike(term),
+            Product.regulatory_id.ilike(term),
+            Product.gtin.ilike(term),
+            Product.barcode.ilike(term),
+            Product.dosage_strength.ilike(term),
+            Product.dosage_form.ilike(term),
+        )
+        if q.strip()
+        else None
+    )
     now = datetime.utcnow()
     expiry_cutoff = now.replace(hour=0, minute=0, second=0, microsecond=0)
     inventory_join = (
@@ -98,17 +113,7 @@ async def search_pos_products(
         .where(
             Product.is_active.is_(True),
             *allowed_pharmacy_product_conditions(),
-            or_(
-                Product.name.ilike(term),
-                Product.sku.ilike(term),
-                Product.inn_name.ilike(term),
-                Product.manufacturer.ilike(term),
-                Product.regulatory_id.ilike(term),
-                Product.gtin.ilike(term),
-                Product.barcode.ilike(term),
-                Product.dosage_strength.ilike(term),
-                Product.dosage_form.ilike(term),
-            ),
+            *([search_filter] if search_filter is not None else []),
         )
         .group_by(Product.id)
         .order_by(Product.name.asc(), Product.id.asc())
@@ -188,7 +193,9 @@ async def receive_inventory(
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         lot = await db.get(Inventory, prior_receipt.inventory_id)
         if lot is None:
-            raise HTTPException(status_code=409, detail="Receipt lot history is unavailable")
+            raise HTTPException(
+                status_code=409, detail="Receipt lot history is unavailable"
+            )
         return InventoryReceiptResponse(
             inventory_id=lot.id,
             pharmacy_id=lot.pharmacy_id,
@@ -348,9 +355,7 @@ async def checkout(
     # existing sale. The transaction-level lock is released on commit/rollback.
     # This prevents a retry from observing "no sale" while the first request is
     # still allocating stock and committing the unique idempotency record.
-    lock_key = _pos_idempotency_lock_key(
-        payload.pharmacy_id, payload.idempotency_key
-    )
+    lock_key = _pos_idempotency_lock_key(payload.pharmacy_id, payload.idempotency_key)
     await db.execute(select(func.pg_advisory_xact_lock(lock_key)))
 
     existing_result = await db.execute(
@@ -480,7 +485,10 @@ async def checkout(
                 Inventory.product_id == product.id,
                 Inventory.pharmacy_id == payload.pharmacy_id,
                 Inventory.quantity > Inventory.reserved_quantity,
-                (Inventory.expires_at.is_(None) | (Inventory.expires_at >= expiry_cutoff)),
+                (
+                    Inventory.expires_at.is_(None)
+                    | (Inventory.expires_at >= expiry_cutoff)
+                ),
             )
             .order_by(Inventory.expires_at.asc().nulls_last(), Inventory.id.asc())
             .with_for_update()
@@ -765,7 +773,9 @@ async def payment_webhook(
                     if event_status == "succeeded"
                     else "payment_failure"
                 ),
-                quantity_delta=-allocation.quantity if event_status == "succeeded" else 0,
+                quantity_delta=(
+                    -allocation.quantity if event_status == "succeeded" else 0
+                ),
                 reserved_delta=-allocation.quantity,
                 actor_type="system",
                 actor_user_id=None,
