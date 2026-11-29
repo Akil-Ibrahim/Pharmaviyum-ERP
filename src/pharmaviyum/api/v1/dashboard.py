@@ -5,7 +5,7 @@ from statistics import median
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import case, func, select
+from sqlalchemy import Numeric, case, cast, func, select
 
 from src.pharmaviyum.models.inventory import Inventory
 from src.pharmaviyum.models.order import Order
@@ -236,7 +236,7 @@ async def get_dashboard_summary(
         select(
             Product.id,
             Product.name,
-            func.coalesce(func.sum(SaleItem.quantity), 0).label("packs"),
+            func.coalesce(func.sum(sale_packs), 0).label("packs"),
             func.coalesce(func.sum(SaleItem.line_total), 0).label("revenue"),
             func.coalesce(inventory_stock_subquery.c.stock, 0).label("stock"),
         )
@@ -252,11 +252,12 @@ async def get_dashboard_summary(
             inventory_stock_subquery.c.product_id == Product.id,
         )
         .group_by(Product.id, Product.name, inventory_stock_subquery.c.stock)
-        .order_by(func.sum(SaleItem.quantity).desc())
+        .order_by(func.sum(sale_packs).desc())
         .limit(10)
     )
 
     available_units = Inventory.quantity - Inventory.reserved_quantity
+    sale_packs = cast(SaleItem.quantity, Numeric(12, 2)) / Product.units_per_pack
     has_available_stock = available_units > 0
     expiry_query = select(
         func.count(Inventory.id)
@@ -352,8 +353,9 @@ async def get_dashboard_summary(
     # of completed POS demand. We intentionally do not calculate inventory
     # turnover here because Product has no cost-of-goods field yet.
     demand_30d_query = (
-        select(func.coalesce(func.sum(SaleItem.quantity), 0).label("packs_30d"))
+        select(func.coalesce(func.sum(sale_packs), 0).label("packs_30d"))
         .join(Sale, Sale.id == SaleItem.sale_id)
+        .join(Product, Product.id == SaleItem.product_id)
         .where(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
@@ -450,9 +452,10 @@ async def get_dashboard_summary(
     recent_sales_query = (
         select(
             SaleItem.product_id.label("product_id"),
-            func.coalesce(func.sum(SaleItem.quantity), 0).label("recent_packs"),
+            func.coalesce(func.sum(sale_packs), 0).label("recent_packs"),
         )
         .join(Sale, Sale.id == SaleItem.sale_id)
+        .join(Product, Product.id == SaleItem.product_id)
         .where(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
@@ -469,9 +472,10 @@ async def get_dashboard_summary(
     product_demand_30d_query = (
         select(
             SaleItem.product_id.label("product_id"),
-            func.coalesce(func.sum(SaleItem.quantity), 0).label("packs_30d"),
+            func.coalesce(func.sum(sale_packs), 0).label("packs_30d"),
         )
         .join(Sale, Sale.id == SaleItem.sale_id)
+        .join(Product, Product.id == SaleItem.product_id)
         .where(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
