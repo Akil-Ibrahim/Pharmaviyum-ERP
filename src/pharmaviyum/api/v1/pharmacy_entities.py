@@ -262,9 +262,8 @@ async def update_inventory(
     values = data.model_dump(exclude_unset=True)
 
     lot_identity_changed = (
-        ("lot_number" in values and values["lot_number"] != inventory.lot_number)
-        or ("expires_at" in values and values["expires_at"] != inventory.expires_at)
-    )
+        "lot_number" in values and values["lot_number"] != inventory.lot_number
+    ) or ("expires_at" in values and values["expires_at"] != inventory.expires_at)
     if lot_identity_changed:
         has_movements = await session.scalar(
             select(InventoryMovement.id)
