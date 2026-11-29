@@ -246,6 +246,7 @@ function ExpiryPipeline({
     { label: '91–365 days', value: data?.warning_expiry ?? 0, color: 'var(--chart-4)' },
     { label: '> 365 days', value: data?.expiry_green ?? 0, color: 'var(--chart-2)' },
   ]
+  // Missing-expiry lots are counted separately from expiry_tracked by the API.
   const total = buckets.reduce((sum, bucket) => sum + bucket.value, 0)
 
   return (
@@ -255,7 +256,7 @@ function ExpiryPipeline({
           <h3 className='text-sm font-semibold'>Expiry exposure</h3>
           <p className='text-xs text-muted-foreground'>Tracked inventory lots by expiry window</p>
         </div>
-        <Badge variant='outline'>{isPending ? '—' : number(data?.expiry_tracked ?? 0)} tracked lots</Badge>
+        <Badge variant='outline'>{isPending ? '—' : number((data?.expiry_tracked ?? 0) + (data?.missing_expiry ?? 0))} lots assessed</Badge>
       </div>
       {isPending ? (
         <Skeleton className='h-3 w-full' />
