@@ -400,7 +400,8 @@ async def get_dashboard_summary(
     # not mark a medicine out of stock when another unexpired lot is available.
     stockout_stock_expression = case(
         (
-            Inventory.expires_at.is_(None) | (Inventory.expires_at >= expiry_today_start),
+            Inventory.expires_at.is_(None)
+            | (Inventory.expires_at >= expiry_today_start),
             available_units,
         ),
         else_=0,
