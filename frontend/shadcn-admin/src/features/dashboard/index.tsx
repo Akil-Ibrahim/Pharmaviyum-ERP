@@ -104,6 +104,9 @@ type DashboardSummary = {
 const number = (value: number) =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value)
 
+const decimal = (value: number) =>
+  new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value)
+
 const amount = (value: number) =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value)
 
@@ -399,7 +402,7 @@ export function Dashboard() {
                       {data.top_products.slice(0, 5).map((product) => (
                         <TableRow key={product.id}>
                           <TableCell className='max-w-48 truncate font-medium'>{product.name}</TableCell>
-                          <TableCell className='text-right tabular-nums'>{number(product.packs)}</TableCell>
+                          <TableCell className='text-right tabular-nums'>{decimal(product.packs)}</TableCell>
                           <TableCell className='text-right tabular-nums'>{number(product.stock)}</TableCell>
                         </TableRow>
                       ))}
@@ -423,9 +426,9 @@ export function Dashboard() {
                       <div key={product.id} className='flex items-center justify-between gap-3 border-b pb-3 last:border-0 last:pb-0'>
                         <div className='min-w-0'>
                           <p className='truncate text-sm font-medium'>{product.name}</p>
-                          <p className='mt-1 text-xs text-muted-foreground'>Reorder at {number(product.reorder_level)} · 30-day demand {number(product.packs_30d)}</p>
+                          <p className='mt-1 text-xs text-muted-foreground'>Reorder at {decimal(product.reorder_level)} · 30-day demand {decimal(product.packs_30d)}</p>
                         </div>
-                        <Badge variant='secondary' className='shrink-0'>{number(product.available_packs)} left</Badge>
+                        <Badge variant='secondary' className='shrink-0'>{decimal(product.available_packs)} left</Badge>
                       </div>
                     ))}
                   </div>
