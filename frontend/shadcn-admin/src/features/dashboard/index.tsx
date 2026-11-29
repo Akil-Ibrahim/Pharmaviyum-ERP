@@ -498,7 +498,7 @@ export function Dashboard() {
                   <div className='rounded-lg bg-muted/50 p-3'>
                     <p className='text-xs text-muted-foreground'>Median Stock Cover</p>
                     <p className='mt-1 text-xl font-semibold tabular-nums'>{isPending || data?.inventory.days_on_hand == null ? '—' : `${number(data.inventory.days_on_hand)} days`}</p>
-                    <p className='mt-1 text-xs text-muted-foreground'>Median days on hand for in-stock SKUs using unexpired stock and 30-day dispensing</p>
+                    <p className='mt-1 text-xs text-muted-foreground'>Median days on hand for in-stock SKUs using unexpired stock and 30-day POS demand</p>
                   </div>
                 </div>
                 <div className='space-y-3'>
@@ -557,7 +557,7 @@ export function Dashboard() {
               <CardHeader className='flex flex-row items-start justify-between gap-3'>
                 <div>
                   <CardTitle>Top Selling Medicines</CardTitle>
-                  <CardDescription>Products ranked by dispensed packs</CardDescription>
+                  <CardDescription>Products ranked by completed POS packs</CardDescription>
                 </div>
                 <PackageSearch className='size-5 text-muted-foreground' aria-hidden='true' />
               </CardHeader>
