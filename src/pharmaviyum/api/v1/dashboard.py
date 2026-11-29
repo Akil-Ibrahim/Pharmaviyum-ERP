@@ -695,7 +695,7 @@ async def get_dashboard_summary(
             {
                 "id": row.id,
                 "name": row.name,
-                "packs": int(row.packs or 0),
+                "packs": round(float(row.packs or 0), 1),
                 "revenue": round(float(row.revenue or 0), 2),
                 "stock": int(row.stock or 0),
             }
