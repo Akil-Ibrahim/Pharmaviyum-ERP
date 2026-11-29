@@ -300,7 +300,7 @@ export function Dashboard() {
             </div>
             <div className='flex shrink-0 items-center gap-2'>
               <Badge variant='outline' className='h-9 rounded-lg px-3 font-medium'>
-                Last 30 days
+                Rolling 30 days
               </Badge>
               <Button
                 variant='outline'
