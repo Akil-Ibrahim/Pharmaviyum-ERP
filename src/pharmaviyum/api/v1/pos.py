@@ -73,13 +73,28 @@ async def _load_sale(db: SessionDep, sale_id: int) -> Sale:
 async def search_pos_products(
     db: SessionDep,
     user: CurrentUser,
-    q: str = Query(..., min_length=2, max_length=100),
+    q: str = Query("", max_length=100),
     pharmacy_id: int = Query(..., gt=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> list[POSProductResponse]:
     """Search pharmacy sellable products with authoritative, non-expired tenant stock."""
     await require_pharmacy_tenant(pharmacy_id, user, db)
     term = f"%{q.strip()}%"
+    search_filter = (
+        or_(
+            Product.name.ilike(term),
+            Product.sku.ilike(term),
+            Product.inn_name.ilike(term),
+            Product.manufacturer.ilike(term),
+            Product.regulatory_id.ilike(term),
+            Product.gtin.ilike(term),
+            Product.barcode.ilike(term),
+            Product.dosage_strength.ilike(term),
+            Product.dosage_form.ilike(term),
+        )
+        if q.strip()
+        else None
+    )
     now = datetime.utcnow()
     expiry_cutoff = now.replace(hour=0, minute=0, second=0, microsecond=0)
     inventory_join = (
@@ -98,17 +113,7 @@ async def search_pos_products(
         .where(
             Product.is_active.is_(True),
             *allowed_pharmacy_product_conditions(),
-            or_(
-                Product.name.ilike(term),
-                Product.sku.ilike(term),
-                Product.inn_name.ilike(term),
-                Product.manufacturer.ilike(term),
-                Product.regulatory_id.ilike(term),
-                Product.gtin.ilike(term),
-                Product.barcode.ilike(term),
-                Product.dosage_strength.ilike(term),
-                Product.dosage_form.ilike(term),
-            ),
+            *([search_filter] if search_filter is not None else []),
         )
         .group_by(Product.id)
         .order_by(Product.name.asc(), Product.id.asc())
