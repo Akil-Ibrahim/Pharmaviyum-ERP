@@ -66,10 +66,12 @@ async def get_dashboard_summary(
     today_start = local_midnight_utc_naive(local_today)
     tomorrow_start = local_midnight_utc_naive(local_today + timedelta(days=1))
     month_start = local_midnight_utc_naive(local_today.replace(day=1))
-    # Expiry buckets use the pharmacy's calendar date and exact 90/365-day
-    # windows. Converting each boundary independently preserves DST transitions.
-    red_cutoff = local_midnight_utc_naive(local_today + timedelta(days=90))
-    yellow_cutoff = local_midnight_utc_naive(local_today + timedelta(days=365))
+    # POS treats lot expiry as a UTC calendar-date boundary. Keep every
+    # dashboard sellability/expiry calculation on that same boundary; pharmacy
+    # local midnight remains reserved for business-day sales and reporting.
+    expiry_today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    red_cutoff = expiry_today_start + timedelta(days=90)
+    yellow_cutoff = expiry_today_start + timedelta(days=365)
     slow_moving_cutoff = now - timedelta(days=90)
 
     patient_scope = select(Patient.id)
@@ -227,7 +229,7 @@ async def get_dashboard_summary(
                 case(
                     (
                         Inventory.expires_at.is_(None)
-                        | (Inventory.expires_at >= today_start),
+                        | (Inventory.expires_at >= expiry_today_start),
                         Inventory.quantity - Inventory.reserved_quantity,
                     ),
                     else_=0,
@@ -277,14 +279,14 @@ async def get_dashboard_summary(
         func.count(Inventory.id)
         .filter(
             Inventory.expires_at.is_not(None)
-            & (Inventory.expires_at < today_start)
+            & (Inventory.expires_at < expiry_today_start)
             & has_available_stock
         )
         .label("expired"),
         func.count(Inventory.id)
         .filter(
             Inventory.expires_at.is_not(None)
-            & (Inventory.expires_at >= today_start)
+            & (Inventory.expires_at >= expiry_today_start)
             & (Inventory.expires_at <= red_cutoff)
             & has_available_stock
         )
@@ -331,7 +333,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             (Inventory.quantity - Inventory.reserved_quantity)
                             * Product.price,
                         ),
@@ -343,7 +345,7 @@ async def get_dashboard_summary(
             func.count(func.distinct(Inventory.product_id))
             .filter(
                 (Inventory.quantity - Inventory.reserved_quantity) > 0,
-                Inventory.expires_at.is_(None) | (Inventory.expires_at >= today_start),
+                Inventory.expires_at.is_(None) | (Inventory.expires_at >= expiry_today_start),
             )
             .label("items"),
         )
@@ -385,7 +387,7 @@ async def get_dashboard_summary(
         .join(Product, Product.id == Inventory.product_id)
         .where(
             Inventory.expires_at.is_not(None),
-            Inventory.expires_at < today_start,
+            Inventory.expires_at < expiry_today_start,
             (Inventory.quantity - Inventory.reserved_quantity) > 0,
         )
     )
@@ -397,7 +399,7 @@ async def get_dashboard_summary(
     # not mark a medicine out of stock when another unexpired lot is available.
     stockout_stock_expression = case(
         (
-            Inventory.expires_at.is_(None) | (Inventory.expires_at >= today_start),
+            Inventory.expires_at.is_(None) | (Inventory.expires_at >= expiry_today_start),
             available_units,
         ),
         else_=0,
@@ -437,7 +439,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_not(None)
-                            & (Inventory.expires_at >= today_start)
+                            & (Inventory.expires_at >= expiry_today_start)
                             & (Inventory.expires_at <= yellow_cutoff)
                             & has_available_stock,
                             available_units * Product.price,
@@ -499,7 +501,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             Inventory.quantity - Inventory.reserved_quantity,
                         ),
                         else_=0,
@@ -513,7 +515,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             (Inventory.quantity - Inventory.reserved_quantity)
                             * Product.price,
                         ),
@@ -557,7 +559,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             available_units * Product.price,
                         ),
                         else_=0,
@@ -602,7 +604,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             available_units,
                         ),
                         else_=0,
