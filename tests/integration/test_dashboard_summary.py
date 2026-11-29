@@ -3,13 +3,17 @@
 import pytest
 from httpx import AsyncClient
 
+from src.pharmaviyum.core.oauth2 import create_access_token
+from src.pharmaviyum.models.pharmacy_membership import PharmacyMembership
+from src.pharmaviyum.models.user import User
+
 
 @pytest.mark.integration
 @pytest.mark.asyncio
 async def test_authenticated_dashboard_summary_executes_against_postgres(
     authenticated_client: AsyncClient,
 ):
-    """Exercise auth, tenant resolution, SQL execution and response serialization."""
+    """Exercise the superuser HTTP route, SQL execution and response serialization."""
     response = await authenticated_client.get("/api/v1/dashboard/summary")
 
     assert response.status_code == 200, response.text
@@ -34,6 +38,47 @@ async def test_authenticated_dashboard_summary_executes_against_postgres(
     assert payload["reorder_attention"] == []
     assert "patient_purchases" not in payload
     assert "patient_medications" not in payload
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
+    client: AsyncClient,
+    test_db,
+    test_pharmacy,
+):
+    """Exercise the ordinary-member membership lookup and pharmacy timezone path."""
+    user = User(
+        id=1,
+        email="member@example.com",
+        username="test-pharmacy-member",
+        full_name="Test Pharmacy Member",
+        hashed_password="not-used-in-tests",
+        is_active=True,
+        is_superuser=False,
+    )
+    test_db.add(user)
+    await test_db.flush()
+    test_db.add(
+        PharmacyMembership(
+            user_id=user.id,
+            pharmacy_id=test_pharmacy.id,
+            is_active=True,
+        )
+    )
+    await test_db.flush()
+
+    token = create_access_token(str(user.id))
+    client.headers["Authorization"] = f"Bearer {token}"
+
+    response = await client.get("/api/v1/dashboard/summary")
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["timezone"] == "UTC"
+    assert payload["sales"]["daily_revenue"] == []
+    assert payload["top_products"] == []
+    assert payload["reorder_attention"] == []
 
 
 @pytest.mark.integration
