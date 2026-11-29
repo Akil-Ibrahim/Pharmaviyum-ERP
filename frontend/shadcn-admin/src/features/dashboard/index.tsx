@@ -141,7 +141,7 @@ function MetricCard({
   loading: boolean
 }) {
   return (
-    <Card className='min-w-0 gap-3 py-5'>
+    <Card className='dashboard-kpi min-w-0 gap-3 py-5'>
       <CardHeader className='flex flex-row items-center justify-between gap-3 px-5 pb-0'>
         <CardDescription className='font-medium'>{label}</CardDescription>
         <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary'>
@@ -644,7 +644,7 @@ export function Dashboard() {
           </Card>
 
           <div className='flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground'>
-            <span><Activity className='mr-1 inline size-3.5' />Operational metrics only. Patient-level purchase and medication history are not included.</span>
+            <span><Activity className='mr-1 inline size-3.5' />No patient-level records or medication histories are displayed. Gross margin is not estimated because acquisition cost is not yet tracked.</span>
             <span>{data?.as_of ? `Data timestamp: ${dateTime(data.as_of, data.timezone)}` : 'Live API data'}</span>
           </div>
         </div>
