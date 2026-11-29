@@ -403,14 +403,14 @@ export function Dashboard() {
               <div className='grid gap-4 border-t pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.85fr)]'>
                 <div className='min-w-0'>
                   <div className='mb-2'>
-                    <h3 className='text-sm font-semibold'>Sales mix by category</h3>
-                    <p className='text-xs text-muted-foreground'>Completed POS revenue · trailing 30 days</p>
+                    <h3 className='text-sm font-semibold'>Legacy dispensing value</h3>
+                    <p className='text-xs text-muted-foreground'>Patient purchase records · separate from POS receipts</p>
                   </div>
                   {isPending ? <Skeleton className='h-44 w-full' /> : !data?.sales.by_category.length ? (
-                    <EmptyState>No category-level sales data is available.</EmptyState>
+                    <EmptyState>No legacy patient purchase values are available for this classification.</EmptyState>
                   ) : (
                     <div className='flex flex-wrap items-center gap-4'>
-                      <div className='h-44 w-44 shrink-0' role='img' aria-label='Revenue distribution by product category'>
+                      <div className='h-44 w-44 shrink-0' role='img' aria-label='Legacy recorded value by Rx/OTC classification'>
                         <ResponsiveContainer width='100%' height='100%'>
                           <PieChart>
                             <Pie data={data.sales.by_category} dataKey='revenue' nameKey='category' innerRadius='62%' outerRadius='88%' paddingAngle={2} stroke='var(--card)' strokeWidth={2}>
@@ -418,7 +418,7 @@ export function Dashboard() {
                                 <Cell key={entry.category} fill={`var(--chart-${(index % 5) + 1})`} />
                               ))}
                             </Pie>
-                            <Tooltip formatter={(value) => amount(Number(value))} />
+                            <Tooltip formatter={(value) => [amount(Number(value)), 'Recorded value']} />
                           </PieChart>
                         </ResponsiveContainer>
                       </div>
@@ -556,7 +556,7 @@ export function Dashboard() {
         </Card>
 
         <footer className='flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-xs text-muted-foreground'>
-          <span>Sales and demand use completed POS receipts. Rx/OTC split is withheld until product-level classification is authoritative. Patient-level records are not displayed; gross margin requires acquisition cost.</span>
+          <span>Sales and demand use completed POS receipts. Legacy Rx/OTC values come from patient purchase records and are not POS revenue. Patient-level records are not displayed; gross margin requires acquisition cost.</span>
           <span>{data?.as_of ? `Data timestamp: ${dateTime(data.as_of, data.timezone)}` : 'Live API data'}</span>
         </footer>
       </div>
