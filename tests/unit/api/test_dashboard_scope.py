@@ -38,6 +38,7 @@ class _Result:
             active_patients=0,
             retail_value=0,
             items=0,
+            tracked_skus=0,
             low_stock=0,
             stockout_items=0,
             near_expiry_value=0,
@@ -156,6 +157,9 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert result["sales"]["orders_30d"] == 0
     assert result["sales"]["daily_revenue"] == []
     assert result["inventory"]["items"] == 0
+    assert result["inventory"]["tracked_skus"] == 0
+    assert result["inventory"]["stock_health_pct"] is None
+    assert result["inventory"]["expiry_health_pct"] is None
     assert "patient_purchases" not in result
     assert "patient_medications" not in result
 
