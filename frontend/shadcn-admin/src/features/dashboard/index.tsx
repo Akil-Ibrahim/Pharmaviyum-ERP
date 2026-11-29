@@ -52,6 +52,7 @@ import './dashboard.css'
 
 type DashboardSummary = {
   as_of: string
+  timezone: string
   patients: { active: number }
   sales: {
     today: number
@@ -110,11 +111,21 @@ const number = (value: number) =>
 const amount = (value: number) =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value)
 
-const dateTime = (value: string) =>
+const dateTime = (value: string, timeZone: string) =>
   new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
+    timeZone,
   }).format(new Date(value))
+
+const formatBusinessDay = (value: string) => {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day, 12)))
+}
 
 function MetricCard({
   label,
@@ -155,16 +166,25 @@ function MetricCard({
 
 function completeDailyRevenue(
   points: { day: string; revenue: number }[],
-  asOf: string
+  asOf: string,
+  timeZone: string
 ) {
   const revenueByDay = new Map(
     points.map((point) => [point.day.slice(0, 10), point.revenue])
   )
-  const end = new Date(asOf)
+  const dateParts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(asOf))
+  const parts = Object.fromEntries(
+    dateParts.map((part) => [part.type, part.value])
+  )
   const endUtc = Date.UTC(
-    end.getUTCFullYear(),
-    end.getUTCMonth(),
-    end.getUTCDate()
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day)
   )
 
   return Array.from({ length: 30 }, (_, index) => {
@@ -404,7 +424,7 @@ export function Dashboard() {
               </p>
               {data?.as_of && (
                 <p className='mt-3 text-xs text-muted-foreground'>
-                  Updated {dateTime(data.as_of)}
+                  Updated {dateTime(data.as_of, data.timezone)}
                 </p>
               )}
             </div>
@@ -452,9 +472,9 @@ export function Dashboard() {
                     <ResponsiveContainer width='100%' height='100%'>
                       <LineChart data={revenueTrend} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray='3 3' vertical={false} className='stroke-border' />
-                        <XAxis dataKey='day' tickLine={false} axisLine={false} fontSize={11} minTickGap={24} tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} />
+                        <XAxis dataKey='day' tickLine={false} axisLine={false} fontSize={11} minTickGap={24} tickFormatter={formatBusinessDay} />
                         <YAxis tickLine={false} axisLine={false} width={64} fontSize={11} tickFormatter={amount} />
-                        <Tooltip labelFormatter={(value) => new Date(String(value)).toLocaleDateString('en-US', { dateStyle: 'medium' })} formatter={(value) => amount(Number(value))} />
+                        <Tooltip labelFormatter={(value) => formatBusinessDay(String(value))} formatter={(value) => amount(Number(value))} />
                         <Line type='monotone' dataKey='revenue' stroke='var(--primary)' strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
                       </LineChart>
                     </ResponsiveContainer>
@@ -625,7 +645,7 @@ export function Dashboard() {
 
           <div className='flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground'>
             <span><Activity className='mr-1 inline size-3.5' />Operational metrics only. Patient-level purchase and medication history are not included.</span>
-            <span>{data?.as_of ? `Data timestamp: ${dateTime(data.as_of)}` : 'Live API data'}</span>
+            <span>{data?.as_of ? `Data timestamp: ${dateTime(data.as_of, data.timezone)}` : 'Live API data'}</span>
           </div>
         </div>
       </Main>
