@@ -1,6 +1,6 @@
 """Tenant-aware operational metrics for the pharmacy dashboard."""
 
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from statistics import median
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -56,7 +56,7 @@ async def get_dashboard_summary(
     now = now_utc.replace(tzinfo=None)
     local_today = now_utc.astimezone(business_timezone).date()
 
-    def local_midnight_utc_naive(day):
+    def local_midnight_utc_naive(day: date) -> datetime:
         return datetime.combine(day, time.min, tzinfo=business_timezone).astimezone(
             timezone.utc
         ).replace(tzinfo=None)
