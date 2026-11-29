@@ -162,8 +162,8 @@ function CircularMetric({
       : Math.max(0, Math.min(100, value))
   const colors = {
     primary: 'var(--primary)',
-    success: 'var(--chart-2)',
-    warning: 'var(--chart-3)',
+    success: 'var(--success)',
+    warning: 'var(--warning)',
     danger: 'var(--destructive)',
   }
   return (
@@ -208,9 +208,9 @@ function ExpiryPipeline({
   const buckets = [
     { label: 'Missing date', value: data?.missing_expiry ?? 0, color: 'var(--muted-foreground)' },
     { label: 'Expired', value: data?.expired ?? 0, color: 'var(--destructive)' },
-    { label: '≤ 90 days', value: data?.critical_expiry ?? 0, color: 'var(--chart-3)' },
-    { label: '91–365 days', value: data?.warning_expiry ?? 0, color: 'var(--chart-4)' },
-    { label: '> 365 days', value: data?.expiry_green ?? 0, color: 'var(--chart-2)' },
+    { label: '≤ 90 days', value: data?.critical_expiry ?? 0, color: 'var(--warning)' },
+    { label: '91–365 days', value: data?.warning_expiry ?? 0, color: 'var(--info)' },
+    { label: '> 365 days', value: data?.expiry_green ?? 0, color: 'var(--success)' },
   ]
   // Missing-expiry lots are counted separately from expiry_tracked by the API.
   const total = buckets.reduce((sum, bucket) => sum + bucket.value, 0)
