@@ -83,6 +83,7 @@ async def get_dashboard_summary(
     completed_sales_base = select(Sale).where(
         Sale.status == "completed",
         Sale.completed_at.is_not(None),
+        Sale.completed_at <= now,
     )
     order_base = select(Order).join(Patient, Patient.id == Order.patient_id)
     prescription_base = select(Prescription).join(
@@ -142,6 +143,7 @@ async def get_dashboard_summary(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
             Sale.completed_at >= period_30d_start,
+            Sale.completed_at <= now,
         )
         .group_by(local_sale_day)
         .order_by(local_sale_day)
@@ -169,16 +171,22 @@ async def get_dashboard_summary(
 
     order_kpi_query = order_base.with_only_columns(
         func.count(Order.id)
-        .filter(Order.created_at >= month_start)
+        .filter((Order.created_at >= month_start) & (Order.created_at <= now))
         .label("month_orders"),
         func.count(Order.id)
-        .filter((Order.created_at >= month_start) & (Order.status == "completed"))
+        .filter(
+            (Order.created_at >= month_start)
+            & (Order.created_at <= now)
+            & (Order.status == "completed")
+        )
         .label("month_completed_orders"),
     )
 
     prescription_kpi_query = prescription_base.with_only_columns(
         func.count(Prescription.id)
-        .filter(Prescription.created_at >= month_start)
+        .filter(
+            (Prescription.created_at >= month_start) & (Prescription.created_at <= now)
+        )
         .label("month_prescriptions")
     )
 
@@ -201,7 +209,10 @@ async def get_dashboard_summary(
             ).label("revenue"),
         )
         .join(Patient, Patient.id == PatientPurchase.patient_id)
-        .where(PatientPurchase.purchased_at >= month_start)
+        .where(
+            PatientPurchase.purchased_at >= month_start,
+            PatientPurchase.purchased_at <= now,
+        )
         .group_by(sales_category_expression)
     )
 
@@ -243,6 +254,7 @@ async def get_dashboard_summary(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
             Sale.completed_at >= month_start,
+            Sale.completed_at <= now,
         )
         .outerjoin(
             inventory_stock_subquery,
@@ -357,6 +369,7 @@ async def get_dashboard_summary(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
             Sale.completed_at >= now - timedelta(days=30),
+            Sale.completed_at <= now,
         )
     )
     if scope is not None:
@@ -457,6 +470,7 @@ async def get_dashboard_summary(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
             Sale.completed_at >= slow_moving_cutoff,
+            Sale.completed_at <= now,
         )
         .group_by(SaleItem.product_id)
     )
@@ -477,6 +491,7 @@ async def get_dashboard_summary(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
             Sale.completed_at >= now - timedelta(days=30),
+            Sale.completed_at <= now,
         )
         .group_by(SaleItem.product_id)
     )

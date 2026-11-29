@@ -176,6 +176,20 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert len(pos_queries) >= 7
     assert all("sales.pharmacy_id = " in sql for sql in pos_queries)
     assert all("sales.status =" in sql for sql in pos_queries)
+    # Every bounded POS period must also exclude future-dated completions.
+    assert all(
+        "sales.completed_at <= " in sql
+        for sql in pos_queries
+        if "sales.completed_at >=" in sql
+    )
+    order_month_sql = next(sql for sql in sql_statements if "month_orders" in sql)
+    assert "orders.created_at >=" in order_month_sql
+    assert "orders.created_at <=" in order_month_sql
+    prescription_month_sql = next(
+        sql for sql in sql_statements if "month_prescriptions" in sql
+    )
+    assert "prescriptions.created_at >=" in prescription_month_sql
+    assert "prescriptions.created_at <=" in prescription_month_sql
 
     sales_category_sql = next(
         sql
