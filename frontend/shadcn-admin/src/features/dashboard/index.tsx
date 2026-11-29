@@ -384,7 +384,7 @@ export function Dashboard() {
                   label='Stock availability'
                   value={data.inventory.stock_health_pct}
                   tone='green'
-                  detail={`${number(data.inventory.tracked_skus)} tracked SKUs · ${number(data.inventory.low_stock)} at or below reorder level`}
+                  detail={`${number(data.inventory.tracked_skus)} tracked SKUs in scope`}
                 />
                 <CircularMetric
                   label='Median stock cover'
