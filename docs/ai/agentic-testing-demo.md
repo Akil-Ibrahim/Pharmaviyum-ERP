@@ -198,8 +198,9 @@ tests, logs, screenshots, or CI configuration.
 
 ## Implemented orchestration foundation
 
-The feature branch now contains a deterministic LangGraph planning graph under
-`src/pharmaviyum/ai/agentic_testing/`:
+The deterministic LangGraph planning graph under
+`src/pharmaviyum/ai/agentic_testing/` was merged into main through PR #455
+(merge commit `a9c8dd020f141643337496057f3637cf5466f7d7`):
 
 - Pydantic contracts reject unknown fields and arbitrary browser actions.
 - Scenarios are limited to eight declarative steps.

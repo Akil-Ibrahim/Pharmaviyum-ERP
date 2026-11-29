@@ -48,12 +48,17 @@ def test_blocked_run_takes_precedence_over_partial_steps():
 
 def test_failed_step_requires_an_error_description():
     with pytest.raises(ValidationError, match="failed steps must include"):
-        step("failed", error=None)
+        StepExecutionResult(
+            step_index=0,
+            action="goto",
+            status="failed",
+            duration_ms=12,
+        )
 
 
 def test_run_result_rejects_caller_supplied_verdict_override():
     now = datetime.now(timezone.utc)
-    with pytest.raises(ValidationError, match="must match derived status"):
+    with pytest.raises(ValidationError, match="must match deterministic step verdict"):
         AgenticTestRunResult(
             run_id="test-run-0001",
             scenario_id="dashboard.login",
@@ -73,6 +78,32 @@ def test_run_result_requires_timezone_aware_timestamps():
             status="inconclusive",
             started_at=now,
             finished_at=now,
+        )
+
+
+def test_run_result_rejects_duplicate_step_indexes():
+    now = datetime.now(timezone.utc)
+    with pytest.raises(ValidationError, match="unique, ordered, and contiguous"):
+        AgenticTestRunResult(
+            run_id="test-run-0004",
+            scenario_id="dashboard.login",
+            status="passed",
+            started_at=now,
+            finished_at=now,
+            steps=[step("passed"), step("passed", step_index=0)],
+        )
+
+
+def test_run_result_rejects_non_contiguous_step_indexes():
+    now = datetime.now(timezone.utc)
+    with pytest.raises(ValidationError, match="unique, ordered, and contiguous"):
+        AgenticTestRunResult(
+            run_id="test-run-0005",
+            scenario_id="dashboard.login",
+            status="passed",
+            started_at=now,
+            finished_at=now,
+            steps=[step("passed", step_index=1)],
         )
 
 

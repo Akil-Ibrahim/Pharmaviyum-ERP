@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal, Sequence
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 StepStatus = Literal["passed", "failed", "skipped"]
 RunStatus = Literal["passed", "failed", "blocked", "inconclusive"]
@@ -44,10 +44,22 @@ class AgenticTestRunResult(BaseModel):
     steps: list[StepExecutionResult] = Field(max_length=8)
     blocked_reason: str | None = Field(default=None, max_length=1000)
 
+    @field_validator("steps")
+    @classmethod
+    def step_indexes_must_be_contiguous(
+        cls, steps: list[StepExecutionResult]
+    ) -> list[StepExecutionResult]:
+        indexes = [step.step_index for step in steps]
+        if indexes != list(range(len(steps))):
+            raise ValueError(
+                "step indexes must be unique, ordered, and contiguous from zero"
+            )
+        return steps
+
     @model_validator(mode="after")
     def validate_timestamps_and_verdict(self) -> AgenticTestRunResult:
         if self.started_at.tzinfo is None or self.finished_at.tzinfo is None:
-            raise ValueError("run timestamps must include timezone information")
+            raise ValueError("run timestamps must be timezone-aware")
         if self.finished_at < self.started_at:
             raise ValueError("finished_at must not precede started_at")
         expected_status = derive_run_status(
