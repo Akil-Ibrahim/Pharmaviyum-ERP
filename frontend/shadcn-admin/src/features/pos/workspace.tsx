@@ -83,7 +83,7 @@ export function PosWorkspace() {
       apiFetch<Product[]>(
         `/api/v1/pos/products/search?q=${encodeURIComponent(search.trim())}&pharmacy_id=${activePharmacyId}&limit=60`
       ),
-    enabled: Boolean(activePharmacyId) && (!search.trim() || search.trim().length >= 2),
+    enabled: Boolean(activePharmacyId),
     staleTime: 20_000,
   })
   const checkout = useMutation({
