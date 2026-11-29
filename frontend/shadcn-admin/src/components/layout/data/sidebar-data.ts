@@ -6,7 +6,7 @@ import {
   ClipboardList,
   Code2,
   FileText,
-undefined  LayoutDashboard,
+  LayoutDashboard,
   ListChecks,
   PackageCheck,
   ReceiptText,
