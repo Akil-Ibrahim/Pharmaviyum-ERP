@@ -1,0 +1,45 @@
+"""PostgreSQL-backed HTTP contract tests for the operational Dashboard."""
+
+import pytest
+from httpx import AsyncClient
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_authenticated_dashboard_summary_executes_against_postgres(
+    authenticated_client: AsyncClient,
+):
+    """Exercise auth, tenant resolution, SQL execution and response serialization."""
+    response = await authenticated_client.get("/api/v1/dashboard/summary")
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+
+    assert {
+        "as_of",
+        "timezone",
+        "patients",
+        "sales",
+        "top_products",
+        "revenue",
+        "orders",
+        "prescriptions",
+        "reorder_attention",
+        "attention",
+        "inventory",
+    } <= payload.keys()
+    assert payload["timezone"] == "UTC"
+    assert payload["sales"]["daily_revenue"] == []
+    assert payload["top_products"] == []
+    assert payload["reorder_attention"] == []
+    assert "patient_purchases" not in payload
+    assert "patient_medications" not in payload
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_dashboard_summary_rejects_anonymous_requests(client: AsyncClient):
+    """The Dashboard must not expose operational aggregates without a JWT."""
+    response = await client.get("/api/v1/dashboard/summary")
+
+    assert response.status_code == 401
