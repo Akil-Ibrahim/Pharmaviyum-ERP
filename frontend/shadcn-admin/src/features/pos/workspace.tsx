@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
@@ -67,6 +67,7 @@ export function PosWorkspace() {
   const queryClient = useQueryClient()
   const [pharmacyId, setPharmacyId] = useState('')
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [cart, setCart] = useState<CartLine[]>([])
   const [cashReceived, setCashReceived] = useState('')
@@ -79,11 +80,19 @@ export function PosWorkspace() {
     staleTime: 60_000,
   })
   const activePharmacyId = pharmacyId || String(pharmacies.data?.[0]?.id ?? '')
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setDebouncedSearch(search.trim())
+    }, 250)
+    return () => window.clearTimeout(timeout)
+  }, [search])
+
   const productsQuery = useQuery({
-    queryKey: ['pos', 'products', activePharmacyId, search.trim()],
+    queryKey: ['pos', 'products', activePharmacyId, debouncedSearch],
     queryFn: () =>
       apiFetch<Product[]>(
-        `/api/v1/pos/products/search?q=${encodeURIComponent(search.trim())}&pharmacy_id=${activePharmacyId}&limit=60`
+        `/api/v1/pos/products/search?q=${encodeURIComponent(debouncedSearch)}&pharmacy_id=${activePharmacyId}&limit=60`
       ),
     enabled: Boolean(activePharmacyId),
     staleTime: 20_000,
