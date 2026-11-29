@@ -4,8 +4,9 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-import pytest
 from pydantic import ValidationError
+
+import pytest
 from sqlalchemy.dialects import postgresql
 
 from src.pharmaviyum.api.v1 import dashboard
@@ -57,6 +58,7 @@ class _Session:
     async def execute(self, statement):
         self.statements.append(statement)
         return _Result()
+
 
 def test_pharmacy_timezone_requires_a_valid_iana_identifier():
     """Reject invalid timezones before they can be persisted for a pharmacy."""
