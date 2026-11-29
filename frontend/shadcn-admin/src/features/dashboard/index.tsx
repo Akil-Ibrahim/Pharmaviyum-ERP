@@ -205,7 +205,6 @@ export function Dashboard() {
     retry: 1,
   })
 
-  const categories = data?.sales.by_category ?? []
   const revenueTrend = data
     ? completeDailyRevenue(data.sales.daily_revenue, data.as_of, data.timezone)
     : []
