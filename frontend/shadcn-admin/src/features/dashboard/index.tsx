@@ -215,8 +215,8 @@ function SalesMixRadialCard({
   return (
     <Card className='min-w-0'>
       <CardHeader>
-        <CardTitle>Sales Mix</CardTitle>
-        <CardDescription>Rx and OTC share of realized monthly revenue</CardDescription>
+        <CardTitle>Dispensing Classification</CardTitle>
+        <CardDescription>Legacy Rx/OTC dispensing classification; not reconciled to POS receipts</CardDescription>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -420,7 +420,7 @@ export function Dashboard() {
                 Pharmacy Dashboard
               </h1>
               <p className='mt-2 max-w-2xl text-sm text-muted-foreground'>
-                A live overview of sales, stock health, expiry risk, and pharmacy activity.
+                A live overview of completed POS sales, stock health, expiry risk, and pharmacy activity.
               </p>
               {data?.as_of && (
                 <p className='mt-3 text-xs text-muted-foreground'>
@@ -644,7 +644,7 @@ export function Dashboard() {
           </Card>
 
           <div className='flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground'>
-            <span><Activity className='mr-1 inline size-3.5' />No patient-level records or medication histories are displayed. Gross margin is not estimated because acquisition cost is not yet tracked.</span>
+            <span><Activity className='mr-1 inline size-3.5' />Revenue and product demand use completed POS receipts. Rx/OTC classification remains a separate legacy dispensing metric. No patient-level records are displayed; gross margin is unavailable without acquisition cost.</span>
             <span>{data?.as_of ? `Data timestamp: ${dateTime(data.as_of, data.timezone)}` : 'Live API data'}</span>
           </div>
         </div>
