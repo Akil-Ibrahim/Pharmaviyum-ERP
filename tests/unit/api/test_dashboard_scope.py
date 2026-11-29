@@ -4,9 +4,8 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from pydantic import ValidationError
-
 import pytest
+from pydantic import ValidationError
 from sqlalchemy.dialects import postgresql
 
 from src.pharmaviyum.api.v1 import dashboard
