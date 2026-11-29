@@ -38,6 +38,7 @@ class _Result:
             active_patients=0,
             retail_value=0,
             items=0,
+            tracked_skus=0,
             low_stock=0,
             stockout_items=0,
             near_expiry_value=0,
@@ -156,6 +157,9 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert result["sales"]["orders_30d"] == 0
     assert result["sales"]["daily_revenue"] == []
     assert result["inventory"]["items"] == 0
+    assert result["inventory"]["tracked_skus"] == 0
+    assert result["inventory"]["stock_health_pct"] is None
+    assert result["inventory"]["expiry_health_pct"] is None
     assert "patient_purchases" not in result
     assert "patient_medications" not in result
 
@@ -164,19 +168,21 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
         for statement in session.statements
     ]
 
-    # Patient-backed aggregates must constrain the joined Patient table.
-    patient_queries = [sql for sql in sql_statements if "patient_purchases" in sql]
-    assert len(patient_queries) >= 4
-    assert all("patients.pharmacy_id = " in sql for sql in patient_queries)
+    # Transactional revenue and demand aggregates must use completed POS sales
+    # and carry the resolved pharmacy scope directly on the Sale row.
+    pos_queries = [
+        sql for sql in sql_statements if "sales." in sql or "sale_items." in sql
+    ]
+    assert len(pos_queries) >= 7
+    assert all("sales.pharmacy_id = " in sql for sql in pos_queries)
+    assert all("sales.status =" in sql for sql in pos_queries)
 
-    # PostgreSQL can resolve GROUP BY "category" to an underlying column
-    # instead of the SELECT alias. Group by the full CASE expression to keep
-    # prescription_required valid in the aggregate query.
     sales_category_sql = next(
         sql
-        for sql in patient_queries
+        for sql in sql_statements
         if "AS category" in sql and "prescription_required" in sql
     )
+    assert "patients.pharmacy_id = " in sales_category_sql
     assert "GROUP BY CASE WHEN" in sales_category_sql
     assert "GROUP BY category" not in sales_category_sql
 
@@ -186,20 +192,19 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert inventory_queries
     assert all("pharmacy_id = " in sql for sql in inventory_queries)
     top_products_sql = next(
-        sql
-        for sql in sql_statements
-        if "LIMIT" in sql and "patient_purchases.dispensed_packs" in sql
+        sql for sql in sql_statements if "LIMIT" in sql and "sale_items.quantity" in sql
     )
     assert "GROUP BY inventory.product_id" in top_products_sql
+    assert "products.units_per_pack" in top_products_sql
 
     # The resolved tenant value must be bound to the same SQL predicate rather
     # than merely mentioning a pharmacy column.
-    patient_params = [
+    pos_params = [
         statement.compile(dialect=postgresql.dialect()).params
         for statement in session.statements
-        if "patient_purchases" in str(statement.compile(dialect=postgresql.dialect()))
+        if "sales." in str(statement.compile(dialect=postgresql.dialect()))
     ]
-    assert all(42 in params.values() for params in patient_params)
+    assert all(42 in params.values() for params in pos_params)
 
     inventory_params = [
         statement.compile(dialect=postgresql.dialect()).params
@@ -211,9 +216,10 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     # KPI aggregates are captured as execute() statements so multiple
     # metrics share one database round trip.
     assert any(
-        "patients.pharmacy_id" in sql
-        for sql in sql_statements
-        if "today_sales" in sql or "month_orders" in sql
+        "sales.pharmacy_id" in sql for sql in sql_statements if "today_sales" in sql
+    )
+    assert any(
+        "patients.pharmacy_id" in sql for sql in sql_statements if "month_orders" in sql
     )
     assert any(
         "inventory.pharmacy_id" in sql
