@@ -88,9 +88,7 @@ async def test_dashboard_uses_pharmacy_timezone_for_local_day_and_dst_boundaries
     assert result["as_of"] == "2026-03-29T00:30:00+00:00"
 
     today_sales_statement = next(
-        statement
-        for statement in session.statements
-        if "today_sales" in str(statement)
+        statement for statement in session.statements if "today_sales" in str(statement)
     )
     params = today_sales_statement.compile(dialect=postgresql.dialect()).params
     # Kyiv changes from UTC+2 to UTC+3 on this date. Local midnight and
