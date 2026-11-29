@@ -26,10 +26,11 @@ async def get_dashboard_summary(
     session: SessionDep,
     pharmacy_id: int | None = Query(default=None, gt=0),
 ) -> dict:
-    """Return the minimum real operational metrics needed by the dashboard.
+    """Return tenant-scoped pharmacy operations metrics.
 
-    Revenue is sourced from PatientPurchase, the canonical realized-sales
-    ledger. Pending orders are deliberately excluded from revenue.
+    Realized revenue and product demand come from completed POS sales.
+    PatientPurchase remains a separate legacy dispensing-classification source
+    until product-level Rx/OTC metadata is authoritative.
     """
 
     scope = await resolve_pharmacy_scope(pharmacy_id, current_user, session)
@@ -97,8 +98,8 @@ async def get_dashboard_summary(
         order_base = order_base.where(Patient.pharmacy_id == scope)
         prescription_base = prescription_base.where(Patient.pharmacy_id == scope)
 
-    # A rolling 30-day comparison avoids partial-month bias. Receipts are
-    # counted distinctly because PatientPurchase stores one row per receipt line.
+    # A rolling 30-day comparison avoids partial-month bias. Sale is one row
+    # per completed receipt, so order counts do not need receipt-line de-duplication.
     period_30d_start = now - timedelta(days=30)
     previous_30d_start = now - timedelta(days=60)
     sales_period_query = completed_sales_base.with_only_columns(
@@ -126,7 +127,7 @@ async def get_dashboard_summary(
         .label("orders_30d"),
     )
 
-    # Purchases are stored as naive UTC timestamps. Convert them to the
+    # POS completion timestamps are stored as naive UTC. Convert them to the
     # pharmacy timezone before grouping so the chart follows local business days.
     local_sale_day = func.date_trunc(
         "day",
@@ -348,7 +349,7 @@ async def get_dashboard_summary(
     expiry = (await session.execute(expiry_query)).one()
 
     # Inventory runway: compare current available stock with the last 30 days
-    # of realized dispensing. We intentionally do not calculate inventory
+    # of completed POS demand. We intentionally do not calculate inventory
     # turnover here because Product has no cost-of-goods field yet.
     demand_30d_query = (
         select(func.coalesce(func.sum(SaleItem.quantity), 0).label("packs_30d"))
@@ -464,7 +465,7 @@ async def get_dashboard_summary(
     recent_sales = recent_sales_query.subquery()
 
     # Procurement attention: products approaching their configured reorder level.
-    # We use realized 30-day dispensing to estimate runway, without inventing supplier lead times.
+    # Completed POS quantities estimate runway; supplier lead times are not invented.
     product_demand_30d_query = (
         select(
             SaleItem.product_id.label("product_id"),
