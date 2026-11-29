@@ -127,7 +127,7 @@ export function Pos() {
     onError: (error: Error) => setCheckoutError(error.message),
   })
 
-  const products = productsQuery.data ?? []
+  const products = useMemo(() => productsQuery.data ?? [], [productsQuery.data])
   const categories = useMemo(
     () => ['All', ...Array.from(new Set(products.map((item) => item.dosage_form?.trim()).filter((value): value is string => Boolean(value)))).sort()],
     [products]
