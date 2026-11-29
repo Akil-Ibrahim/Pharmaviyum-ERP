@@ -1,7 +1,6 @@
 import {
   Activity,
   ArrowRight,
-  Activity,
   Bot,
   Bug,
   CheckCircle2,
