@@ -185,8 +185,7 @@ async def get_dashboard_summary(
     prescription_kpi_query = prescription_base.with_only_columns(
         func.count(Prescription.id)
         .filter(
-            (Prescription.created_at >= month_start)
-            & (Prescription.created_at <= now)
+            (Prescription.created_at >= month_start) & (Prescription.created_at <= now)
         )
         .label("month_prescriptions")
     )
