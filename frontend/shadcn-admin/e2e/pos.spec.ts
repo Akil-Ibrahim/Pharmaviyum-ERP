@@ -79,7 +79,7 @@ test.describe('Pharmacy POS workspace', () => {
     ).toBeVisible()
     await expect(page.getByText('Lot AMX-2026-01')).toBeVisible()
     await expect(page.getByText('Expiry not recorded')).toHaveCount(0)
-    await expect(page.getByText('8.25', { exact: true })).toBeVisible()
+    await expect(page.getByText('8.25', { exact: true }).first()).toBeVisible()
 
     await testInfo.attach('pos-catalogue-and-cart.png', {
       body: await page.screenshot({ fullPage: true }),
