@@ -57,9 +57,11 @@ async def get_dashboard_summary(
     local_today = now_utc.astimezone(business_timezone).date()
 
     def local_midnight_utc_naive(day: date) -> datetime:
-        return datetime.combine(day, time.min, tzinfo=business_timezone).astimezone(
-            timezone.utc
-        ).replace(tzinfo=None)
+        return (
+            datetime.combine(day, time.min, tzinfo=business_timezone)
+            .astimezone(timezone.utc)
+            .replace(tzinfo=None)
+        )
 
     today_start = local_midnight_utc_naive(local_today)
     tomorrow_start = local_midnight_utc_naive(local_today + timedelta(days=1))
