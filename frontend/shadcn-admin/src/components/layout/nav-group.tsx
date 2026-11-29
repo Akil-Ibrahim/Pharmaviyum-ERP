@@ -123,10 +123,10 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
           aria-label={`${item.title}. ${disabledReason}`}
           title={disabledReason}
           tooltip={item.title}
-          className='h-10 gap-2.5 rounded-xl px-3 opacity-60'
+          className='h-auto min-h-10 items-start gap-2.5 rounded-xl px-3 py-2 opacity-60'
         >
           <NavIcon icon={item.icon} />
-          <span className='min-w-0 truncate text-sm font-medium'>
+          <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium'>
             {item.title}
           </span>
         </SidebarMenuButton>
@@ -149,7 +149,7 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
       >
         <Link to={item.url!} onClick={() => setOpenMobile(false)}>
           <NavIcon icon={item.icon} active={isActive} />
-          <span className='min-w-0 truncate text-sm font-medium text-[#0F172A] group-data-[collapsible=icon]:hidden'>
+          <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium text-[#0F172A] group-data-[collapsible=icon]:hidden'>
             {item.title}
           </span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -183,18 +183,18 @@ function SidebarMenuCollapsible({
             tooltip={item.title}
             isActive={isActive}
             className={[
-              'h-10 gap-2.5 rounded-xl px-3 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
+              'h-auto min-h-10 items-start gap-2.5 rounded-xl px-3 py-2 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
               isActive
                 ? 'bg-transparent text-[#0F172A] hover:bg-transparent'
                 : inactiveNavItemClassName,
             ].join(' ')}
           >
             <NavIcon icon={item.icon} active={isActive} />
-            <span className='min-w-0 truncate text-sm font-medium text-[#0F172A] group-data-[collapsible=icon]:hidden'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium text-[#0F172A] group-data-[collapsible=icon]:hidden'>
               {item.title}
             </span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
-            <ChevronRight className='ms-auto size-4 text-muted-foreground/70 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 rtl:rotate-180' />
+            <ChevronRight className='ms-auto mt-1 size-4 shrink-0 text-muted-foreground/70 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 rtl:rotate-180' />
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent className='CollapsibleContent'>
@@ -231,18 +231,18 @@ function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
             <SidebarMenuSubButton
               isActive={isActive}
               className={[
-                'h-9 gap-2 rounded-lg px-2.5',
+                'h-auto min-h-9 items-start gap-2 rounded-lg px-2.5 py-1.5',
                 isActive
                   ? 'bg-transparent text-[#0F172A]'
                   : inactiveNavItemClassName,
               ].join(' ')}
             >
               <NavIcon icon={item.icon} size='sm' active={isActive} />
-              <span className='min-w-0 truncate text-sm font-medium'>
+              <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium'>
                 {item.title}
               </span>
               {item.badge && <NavBadge>{item.badge}</NavBadge>}
-              <ChevronRight className='ms-auto size-3.5 text-muted-foreground/70 transition-transform group-data-[state=open]/sub-collapsible:rotate-90' />
+              <ChevronRight className='ms-auto mt-1 size-3.5 shrink-0 text-muted-foreground/70 transition-transform group-data-[state=open]/sub-collapsible:rotate-90' />
             </SidebarMenuSubButton>
           </CollapsibleTrigger>
           <CollapsibleContent>
@@ -273,7 +273,7 @@ function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
         isActive={isActive}
         aria-disabled={isDisabled || undefined}
         className={[
-          'h-9 gap-2 rounded-lg px-2.5',
+          'h-auto min-h-9 items-start gap-2 rounded-lg px-2.5 py-1.5',
           isDisabled
             ? 'cursor-not-allowed opacity-60'
             : isActive
@@ -289,14 +289,14 @@ function SidebarSubItem({ item, href }: { item: NavItem; href: string }) {
             aria-label={`${item.title}. ${disabledReason}`}
           >
             <NavIcon icon={item.icon} size='sm' />
-            <span className='min-w-0 truncate text-sm font-medium'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium'>
               {item.title}
             </span>
           </button>
         ) : (
           <Link to={item.url!} onClick={() => setOpenMobile(false)}>
             <NavIcon icon={item.icon} size='sm' active={isActive} />
-            <span className='min-w-0 truncate text-sm font-medium text-[#0F172A]'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium text-[#0F172A]'>
               {item.title}
             </span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -324,14 +324,14 @@ function SidebarMenuCollapsedDropdown({
             tooltip={item.title}
             isActive={isActive}
             className={[
-              'h-10 gap-2.5 rounded-xl px-3 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
+              'h-auto min-h-10 items-start gap-2.5 rounded-xl px-3 py-2 transition-colors duration-150 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:min-h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!',
               isActive
                 ? 'bg-transparent text-[#0F172A] hover:bg-transparent'
                 : inactiveNavItemClassName,
             ].join(' ')}
           >
             <NavIcon icon={item.icon} active={isActive} />
-            <span className='min-w-0 truncate text-sm font-medium text-[#0F172A]'>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-snug font-medium text-[#0F172A]'>
               {item.title}
             </span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -362,7 +362,7 @@ function SidebarMenuCollapsedDropdown({
               >
                 <Link to={entry.url!} className='gap-2.5'>
                   <NavIcon icon={entry.icon} size='sm' active={active} />
-                  <span className='max-w-64 truncate text-sm font-medium'>
+                  <span className='max-w-64 whitespace-normal break-words text-sm leading-snug font-medium'>
                     {entry.breadcrumb}
                   </span>
                 </Link>

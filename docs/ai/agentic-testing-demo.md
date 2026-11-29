@@ -267,6 +267,11 @@ writes. Browser execution must remain restricted to explicitly configured test o
 and synthetic test data.
 
 
+### Sidebar navigation display contract
+
+All navigation labels must render in full. Do not abbreviate labels or replace their endings with an ellipsis. The expanded sidebar allows long labels to wrap onto additional lines; menu rows grow with their content rather than clipping it. The icon-only collapsed mode retains accessible tooltips and nested-navigation dropdowns. Sidebar regression tests protect the canonical label strings, while shared navigation components own wrapping and sizing behavior.
+
+
 ## Bounded Playwright execution adapter
 
 The frontend E2E harness now includes a small adapter that consumes the declarative
