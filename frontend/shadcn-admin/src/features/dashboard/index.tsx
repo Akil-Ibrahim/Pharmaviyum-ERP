@@ -186,43 +186,6 @@ function CircularMetric({
   )
 }
 
-function CircleCount({
-  label,
-  value,
-  denominator,
-  detail,
-  tone = 'warning',
-}: {
-  label: string
-  value: number
-  denominator: number
-  detail: string
-  tone?: 'warning' | 'danger'
-}) {
-  const ratio = denominator > 0 ? Math.min(100, (value / denominator) * 100) : null
-  const color = tone === 'danger' ? 'var(--destructive)' : 'var(--chart-3)'
-  return (
-    <div className='dashboard-ring-metric'>
-      <div
-        className='dashboard-ring dashboard-ring-count'
-        style={{
-          background:
-            ratio == null
-              ? 'var(--muted)'
-              : `conic-gradient(${color} ${ratio}%, var(--muted) 0)`,
-        }}
-        role='img'
-        aria-label={`${label}: ${number(value)}`}
-      >
-        <span>{number(value)}</span>
-      </div>
-      <div className='min-w-0'>
-        <p className='text-sm font-semibold'>{label}</p>
-        <p className='mt-1 text-xs text-muted-foreground'>{detail}</p>
-      </div>
-    </div>
-  )
-}
 
 function EmptyState({ children }: { children: string }) {
   return (
@@ -388,20 +351,16 @@ export function Dashboard() {
                   detail={`${number(data?.inventory.expiry_tracked ?? 0)} tracked lots · excludes missing dates`}
                   tone='warning'
                 />
-                <CircleCount
-                  label='Low stock'
-                  value={data?.inventory.low_stock ?? 0}
-                  denominator={data?.inventory.tracked_skus ?? 0}
-                  detail='At or below reorder level'
-                  tone='warning'
-                />
-                <CircleCount
-                  label='Out of stock'
-                  value={data?.attention.stockout_items ?? 0}
-                  denominator={data?.inventory.tracked_skus ?? 0}
-                  detail='No available units'
-                  tone='danger'
-                />
+                <div className='dashboard-inline-kpi'>
+                  <p className='text-2xl font-semibold tabular-nums'>{isPending ? '—' : number(data?.inventory.low_stock ?? 0)}</p>
+                  <p className='text-sm font-semibold'>Low stock</p>
+                  <p className='text-xs text-muted-foreground'>At or below reorder level</p>
+                </div>
+                <div className='dashboard-inline-kpi'>
+                  <p className='text-2xl font-semibold tabular-nums'>{isPending ? '—' : number(data?.attention.stockout_items ?? 0)}</p>
+                  <p className='text-sm font-semibold'>Out of stock</p>
+                  <p className='text-xs text-muted-foreground'>No available units</p>
+                </div>
               </div>
 
               <div className='space-y-3'>
