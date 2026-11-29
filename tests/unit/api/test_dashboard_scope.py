@@ -191,6 +191,7 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
         sql for sql in sql_statements if "LIMIT" in sql and "sale_items.quantity" in sql
     )
     assert "GROUP BY inventory.product_id" in top_products_sql
+    assert "products.units_per_pack" in top_products_sql
 
     # The resolved tenant value must be bound to the same SQL predicate rather
     # than merely mentioning a pharmacy column.
