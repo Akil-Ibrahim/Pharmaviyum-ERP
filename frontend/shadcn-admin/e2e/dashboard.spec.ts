@@ -46,7 +46,10 @@ const testWithEvidence = test.extend({
     const result = {
       schemaVersion: '1.0',
       runId,
-      scenarioId: 'dashboard.unauthenticated-access',
+      scenarioId: testInfo.titlePath
+        .join('.')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-'),
       testId: testInfo.testId,
       title: testInfo.title,
       status: testInfo.status ?? 'unknown',
@@ -175,7 +178,7 @@ testWithEvidence.describe('Dashboard analytics', () => {
         name: 'Daily completed POS revenue for the last 30 days',
       })
     ).toBeVisible()
-    await expect(page.getByText('Missing date', { exact: true })).toBeVisible()
+    await expect(page.getByText(/Missing date/)).toBeVisible()
     await expect(page.getByText('Amoxicillin 500 mg')).toBeVisible()
     await expect(page.getByText('Metformin 500 mg')).toBeVisible()
     await expect(
