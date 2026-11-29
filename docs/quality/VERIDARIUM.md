@@ -111,9 +111,21 @@ VERIDARIUM does not replace Pharmaviyum ERP, does not act as the pharmacist assi
 
 ## 8. Current implementation boundary
 
-The documented implementation foundation includes deterministic Playwright E2E execution, a bounded Playwright adapter, LangGraph-based planning, evidence collection, allowlisted origins, bounded retries, structured result contracts, and human review.
+The audited backend foundation currently consists of:
 
-This foundation must not be represented as a fully autonomous production browser agent or as proof that every platform area above is complete. Capabilities such as broad QA intelligence, complete lifecycle traceability, generalized integrations, and advanced workspace experiences must be marked according to their actual code, tests, CI results, and runtime evidence.
+- Strict Pydantic scenario and browser-step contracts with a deliberately small action allowlist and an eight-step limit.
+- Explicit origin-string allowlist validation.
+- A side-effect-free LangGraph graph that validates scenarios and builds declarative execution plans; it does not launch a browser, call an LLM, persist runs, or dispatch work.
+- Strict Pydantic step/run result contracts with deterministic verdict derivation.
+- Focused backend unit tests for the scenario contracts, planning graph, origin checks, and result semantics.
+
+A separate TypeScript Playwright adapter exists in the frontend E2E harness. It executes bounded plans against the local test application and attaches JSON results and failure evidence to CI artifacts. This is not a backend runner service, general network-egress control, persistent evidence registry, or durable run history.
+
+The following are **not implemented as backend VERIDARIUM services**: FastAPI Run API, durable run/attempt/step persistence, dedicated queue and worker, server-to-runner execution bridge, isolated browser runtime with enforced egress policy, persistent evidence registry, project-scoped QA RBAC, append-only human-review workflow, and complete run-lifecycle OpenTelemetry instrumentation. CI artifact retention must not be described as application-level evidence storage. Product principles and target architecture must not be described as implemented services.
+
+The Developer Workspace is currently an authenticated UI surface. QA-specific server authorization is not implemented; hiding navigation is not a security boundary. Do not expose sensitive project, run, log, or evidence data until every API and worker operation enforces server-side project permissions.
+
+See the [VERIDARIUM backend implementation audit](./VERIDARIUM_BACKEND_AUDIT_2026-11-29.md), [Run API architecture](./VERIDARIUM_RUN_API_ARCHITECTURE.md), and [Execution Acceptance Matrix](./VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.md) for verified status and delivery gates.
 
 A passing test run is evidence for the tested scope and environment; it is not blanket proof of system quality, clinical validity, security certification, or production readiness.
 
