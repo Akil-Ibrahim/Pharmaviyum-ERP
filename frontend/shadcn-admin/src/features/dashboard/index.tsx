@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
-  Boxes,
   CalendarClock,
   PackageSearch,
   RefreshCw,
@@ -119,43 +118,6 @@ const formatBusinessDay = (value: string) => {
     day: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(year, month - 1, day, 12)))
-}
-
-function MetricCard({
-  label,
-  value,
-  detail,
-  icon: Icon,
-  loading,
-}: {
-  label: string
-  value: string
-  detail: string
-  icon: typeof Activity
-  loading: boolean
-}) {
-  return (
-    <Card className='dashboard-kpi min-w-0 gap-3 py-5'>
-      <CardHeader className='flex flex-row items-center justify-between gap-3 px-5 pb-0'>
-        <CardDescription className='font-medium'>{label}</CardDescription>
-        <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary'>
-          <Icon className='size-4' aria-hidden='true' />
-        </span>
-      </CardHeader>
-      <CardContent className='px-5'>
-        {loading ? (
-          <Skeleton className='h-8 w-28' />
-        ) : (
-          <p className='text-2xl font-semibold tracking-tight tabular-nums'>
-            {value}
-          </p>
-        )}
-        <p className='mt-1 min-h-8 text-xs leading-5 text-muted-foreground'>
-          {detail}
-        </p>
-      </CardContent>
-    </Card>
-  )
 }
 
 function completeDailyRevenue(
