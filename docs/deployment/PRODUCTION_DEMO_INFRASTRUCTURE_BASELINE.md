@@ -5,7 +5,7 @@ This is the canonical deployment boundary for Pharmaviyum. It distinguishes the 
 | Concern | Public Demo | Production |
 |---|---|---|
 | Application hosting | FastAPI Cloud | Pharmacy server / Pharmacy Edge, deployed and configured with Ansible |
-| Application release | Manually approved GitHub Actions Demo workflow from `main` | Reviewed immutable application image/release deployed by the approved Ansible process |
+| Application release | Automatic after CI on `main`; additionally, the allowlisted `feat/agentic-testing-demo` PR can deploy its exact head commit to Demo after it is marked ready for review and its PR CI passes | Reviewed immutable application image/release deployed by the approved Ansible process |
 | Application runtime | FastAPI API and React frontend | Same application technology stack, packaged for the pharmacy-server runtime |
 | Data services | Dedicated isolated Demo PostgreSQL and required Demo cache/worker services | Local PostgreSQL and cache/worker services on the pharmacy server, as defined by the approved Compose/Ansible profile |
 | Secrets | Demo-only FastAPI Cloud variables and protected GitHub Environment secrets | Per-site credentials from Ansible Vault or an approved secret manager; never committed to Git |
@@ -15,6 +15,9 @@ This is the canonical deployment boundary for Pharmaviyum. It distinguishes the 
 ## Deployment and isolation rules
 
 - FastAPI Cloud is exclusively the public Demo host. No Production application, database, migration or release workflow may target FastAPI Cloud.
+- The pre-merge Demo path is restricted to the same-repository `feat/agentic-testing-demo` pull request. It runs only after the PR leaves Draft (and on subsequent updates), waits for the core CI and all required Ansible, frontend E2E, and environment-guard workflows on the exact PR head SHA, and targets only the `demo-pharmaviyum-erp` GitHub Environment. Fork PRs are excluded.
+- After the reviewed change is merged to `main`, the normal `main` deployment runs again and verifies the deployed `main` SHA. This is a second Demo rollout, not a Production deployment.
+- Demo deployment performs read-only schema compatibility checks. Alembic migrations remain a separate manual, explicitly approved operation; a schema mismatch blocks deployment rather than applying migrations.
 - Production application deployment is performed to the pharmacy server through Ansible. GitHub Actions may validate code, build and publish immutable artifacts, and test Ansible; it must not silently SSH to or deploy to a live pharmacy server.
 - Demo and Production must have separate database instances, credentials, cache endpoints/namespaces, signing keys, API credentials and runtime configuration. Demo must never connect to a Production pharmacy server or Production data store.
 - Demo is synthetic-data-only. Never place real patients, prescriptions, customers, pharmacy transactions or confidential business data in Demo.

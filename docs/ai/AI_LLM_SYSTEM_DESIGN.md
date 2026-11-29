@@ -3,9 +3,9 @@
 **Status:** Current implementation plus explicitly labeled design requirements.
 
 ## 1. System role
-Mortarium is a pharmacist-facing decision-support assistant embedded in Pharmaviyum. It helps staff retrieve information, summarize authorized context and navigate workflows.
+**Mortarium AI** is the AI capability integrated inside Pharmaviyum ERP for pharmacy operations and pharmacists. It provides pharmacist-facing decision support, helping staff retrieve information, summarize authorized context and navigate workflows.
 
-It is not a system of record, substitute for a licensed professional, authorization engine, deterministic pricing/inventory/payment/dispensing engine or proof that a medication is appropriate.
+Mortarium AI is not a system of record, substitute for a licensed professional, authorization engine, deterministic pricing/inventory/payment/dispensing engine or proof that a medication is appropriate. Pharmaviyum ERP remains authoritative for business records, identity, permissions, calculations, inventory, transactions and regulated workflows.
 
 Deterministic application code owns permissions, calculations, transactional changes and regulatory constraints. AI output is advisory and evidence-bounded.
 

@@ -6,7 +6,7 @@
 
 ## 1. Проверенная базовая конфигурация репозитория
 
-В текущей ветке `main` находятся следующие ресурсы:
+В проверенной базовой конфигурации репозитория присутствуют следующие ресурсы:
 - `ansible/inventory/production/hosts.yml` содержит один хост `pharmacy-server-01`.
 - `ansible/playbooks/deploy.yml` работает с группой `pharmacy_servers`, проверяет параметры release и Edge sync, проверяет Docker/Compose, развёртывает роли контролируемыми волнами и проверяет `/ready`.
 - `ansible/roles/app-backend/` формирует environment file, копирует Compose definition, загружает backend image, запускает PostgreSQL и Valkey, затем backend. Миграции БД выполняются отдельно и требуют явного approval.
@@ -20,7 +20,9 @@
 
 ## 0.1 Начальный rollout: 1–10 аптек
 
-Первая инженерная цель — сделать развёртывание одной Pharmacy Edge площадки безопасным и повторяемым, затем проверить 2–3 и в итоге 4–10 площадок. Активный лимит Ansible rollout намеренно равен 10; развёртывание выполняется последовательно (`serial: 1`) с fail-fast поведением. Это операционный лимит, а не архитектурный потолок.
+Первая инженерная цель — сделать развёртывание одной Pharmacy Edge площадки безопасным и повторяемым. Production rollout начинается ровно с одной пилотной аптеки. Последовательность расширения: 1 аптека → 2–3 → 4–10; только после прохождения этих gates можно рассматривать fleet-scale этапы на 20, 50 и 100 площадок. Жёсткий активный лимит starter playbook остаётся равным 10, развёртывание выполняется последовательно (`serial: 1`) с fail-fast поведением. Значение 100 — архитектурный предел, а не разрешённый размер rollout.
+
+В Ansible добавлен staged rollout guard: `rollout_stage` по умолчанию равен `pilot`, для которого разрешена только одна выбранная аптека. `wave_2` разрешает максимум 3, `wave_3` — максимум 10, при общем жёстком лимите в 10 площадок, зафиксированном в preflight. Оператор может перейти на следующий этап только после проверки evidence предыдущего этапа. Этот guard ограничивает общее число выбранных хостов; `serial: 1` отдельно гарантирует, что deployment одновременно выполняется только на одном хосте.
 
 Для каждой площадки используйте собственные неизменяемые `pharmacy_id`, `site_code`, Edge node ID, Edge token, SSH identity и PostgreSQL credential. Секреты площадки должны поступать из encrypted host variables или одобренного secret manager. Глобальные defaults для PostgreSQL password и Edge token намеренно пусты, чтобы предотвратить повторное использование credentials. Lab inventory читает только собственный тестовый пароль из `PHARMAVIYUM_LAB_POSTGRES_PASSWORD`. Production inventory не имеет fallback на localhost.
 
@@ -70,6 +72,10 @@ all:
 Это только схема структуры. Реальные hostnames, адреса, site IDs, SSH identities и secrets должны поступать из одобренного оператором inventory source. Не используйте `127.0.0.1` как production default.
 
 Каждый Edge host должен иметь явные несекретные metadata: неизменяемые `pharmacy_id`, `site_code`, `edge_node_id`, environment, hardware profile, storage paths, network/VPN profile и backup destination. До deployment проверяйте уникальность site и node identities.
+
+## 2.1 Контракт аппаратных профилей и attestation
+
+Предлагаемый реестр inventory/profile, controller-side enforcement, read-only hardware attestation и drift policy описаны в [ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md) · [English](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.md). Текущий fleet preflight пока не проверяет hardware profile IDs, approval evidence или пороги аппаратной ёмкости. Существующий fleet guard нельзя считать hardware compliance.
 
 ## 3. Границы Ansible roles
 
@@ -170,14 +176,14 @@ Production-профиль Ansible/on-premises намеренно отделён 
 
 Для полного fleet используйте dynamic inventory на основе CMDB. Держите Central и Edge в отдельных группах, а Edge разделяйте на явно одобренные canary/wave child groups. `ansible/inventory/examples/fleet-100.yml` — неисполняемый пример схемы.
 
-Пример возможной последовательности rollout:
-1. Одна изолированная lab Edge площадка.
-2. Пять pilot аптек.
-3. Двадцать аптек.
-4. Тридцать аптек.
-5. Оставшиеся сорок пять аптек.
+Используйте следующую последовательность с отдельными gates:
+1. Одна изолированная lab Edge-площадка (не входит в Production).
+2. Одна реальная Production pilot-аптека.
+3. Две–три Production-аптеки.
+4. Четыре–десять Production-аптек в пределах жёсткого лимита starter playbook.
+5. После отдельного архитектурного, capacity и operational review: 20, затем 50 и максимум 100 площадок с независимо утверждёнными лимитами fleet rollout.
 
-Lab площадка отделена от production. Волны 5 + 20 + 30 + 45 дают 100 production площадок; это планировочные примеры, а не включённые defaults. Корректируйте размер волн согласно одобренному inventory и никогда не предполагайте, что все площадки доступны.
+Текущий starter playbook не разрешает rollout на 20, 50 или 100 аптек. Для этого потребуется отдельное рассмотрение изменения жёсткого лимита, стратегии fleet inventory, подтверждённой ёмкости Central и процедур восстановления.
 
 Ansible `serial` ограничивает размер batch для play, но не заменяет release gates. После каждой волны:
 - проверяйте readiness приложения, а не только liveness процесса;

@@ -6,7 +6,7 @@
 
 ## 1. Verified repository baseline
 
-The current `main` branch contains:
+The repository baseline inspected for this rollout plan contains:
 
 - `ansible/inventory/production/hosts.yml` with one `pharmacy-server-01` host.
 - `ansible/playbooks/deploy.yml` targeting `pharmacy_servers`; it validates release and Edge sync settings, checks Docker/Compose, deploys roles in controlled waves and verifies `/ready`.
@@ -21,7 +21,9 @@ These are repository facts, not a claim that the playbooks have been executed su
 
 ## 0.1 Starter rollout: 1–10 pharmacies
 
-The first engineering objective is to make one pharmacy Edge deployment safe and repeatable, then validate 2–3 and finally 4–10 sites. The active Ansible rollout limit is deliberately set to 10 and deployment is serial (`serial: 1`) with fail-fast behavior. The limit is operational, not an architecture ceiling.
+The first engineering objective is to make one pharmacy Edge deployment safe and repeatable. The production rollout starts with exactly one pilot pharmacy. The reviewed progression is 1 site → 2–3 sites → 4–10 sites; only after those gates pass should fleet-scale stages (20, 50 and 100 sites) be considered. The hard active rollout ceiling remains 10 in the starter playbook, and deployment is serial (`serial: 1`) with fail-fast behavior. The 100-site value is an architecture ceiling, not an enabled rollout size.
+
+Ansible now has a staged rollout guard: `rollout_stage` defaults to `pilot`, whose ceiling is one selected pharmacy. `wave_2` permits at most 3 and `wave_3` at most 10, subject to the hard-coded 10-site ceiling. The operator must deliberately advance the stage only after reviewing the previous stage's acceptance evidence. This guard limits the total selected host set; `serial: 1` separately ensures only one host is actively deployed at a time.
 
 For each site, use its own immutable `pharmacy_id`, `site_code`, Edge node ID, Edge token, SSH identity and PostgreSQL credential. Per-site secrets must come from encrypted host variables or an approved secret manager. Global defaults for the PostgreSQL password and Edge token are intentionally empty, preventing accidental credential reuse. The lab inventory reads only its own test password from `PHARMAVIYUM_LAB_POSTGRES_PASSWORD`. The production inventory has no localhost fallback.
 
@@ -71,6 +73,10 @@ all:
 The example is a schema sketch only. Real hostnames, addresses, site IDs, SSH identities and secrets must come from the operator's approved inventory source. Do not use `127.0.0.1` as a production default.
 
 Every Edge host must have explicit non-secret metadata: immutable `pharmacy_id`, `site_code`, `edge_node_id`, environment, hardware profile, storage paths, network/VPN profile and backup destination. Validate uniqueness of site and node identities before deployment.
+
+## 2.1 Hardware profile and attestation contract
+
+The proposed inventory/profile registry, controller-side enforcement, read-only hardware attestation and drift policy are specified in [ANSIBLE_HARDWARE_PROFILE_CONTRACT.md](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.md) · [Russian](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md). The current fleet preflight does not yet validate hardware profile IDs, approval evidence or host capacity thresholds. Do not treat the existing fleet guard as hardware compliance.
 
 ## 3. Role boundaries
 
@@ -172,19 +178,19 @@ Keep inventory selection explicit on every operator command. Production playbook
 
 ## 5. Target capacity: up to 100 pharmacies
 
-The target architecture supports up to 100 independent Edge sites through stable site identity, per-site secrets, isolated local databases, Central/Edge inventory groups and versioned sync contracts. The starter playbook currently enforces a maximum of 10 hosts; the 100-site profile is not enabled until the starter quality gates and later fleet-scale tests pass.
+The target architecture supports up to 100 independent Edge sites through stable site identity, per-site secrets, isolated local databases, Central/Edge inventory groups and versioned sync contracts. The starter playbook enforces a hard maximum of 10 selected hosts and defaults to the one-pharmacy `pilot` stage. The 100-site architecture target is not enabled for deployment until the starter quality gates and later fleet-scale tests pass.
 
 Use a CMDB-backed dynamic inventory for the full fleet. Keep Central and Edge in separate groups and divide Edge hosts into explicitly approved canary/wave child groups. `ansible/inventory/examples/fleet-100.yml` is a non-runnable schema example.
 
-A candidate rollout sequence is:
+Use the following gated progression:
 
-1. One isolated lab Edge site.
-2. Five pilot pharmacies.
-3. Twenty pharmacies.
-4. Thirty pharmacies.
-5. The remaining forty-five pharmacies.
+1. One isolated lab Edge site (not counted as a production pharmacy).
+2. One real production pilot pharmacy.
+3. Two to three production pharmacies.
+4. Four to ten production pharmacies, within the starter playbook's hard active rollout ceiling.
+5. After a separate architecture, capacity and operational review: 20, then 50, then up to 100 sites using a fleet rollout design with independently approved wave limits.
 
-The lab site is separate from production. The 5 + 20 + 30 + 45 production waves total 100; these are planning examples, not enabled defaults. Adjust wave sizes to the approved inventory and never assume every site is reachable.
+The current starter playbook does not authorize a 20-, 50- or 100-site rollout. Reaching those stages requires a separately reviewed change to the hard rollout ceiling, fleet inventory strategy, central capacity evidence and recovery procedures.
 
 Ansible `serial` can limit each play to a batch, but it is not a substitute for release gates. After every batch:
 

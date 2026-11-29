@@ -44,7 +44,7 @@ GitHub Actions — CI quality gate, а вручную запускаемый Fas
 
 Текущие k6 thresholds — начальные инженерные gates, не финальные SLO. Перекалибруйте их после репрезентативных измерений.
 
-**Критерий выхода:** воспроизводимый набор нагрузочных тестов и документированная capacity baseline. Бизнес-допущения и контракт доказательств benchmark описаны в [Engineering Benchmark Requirements](./ENGINEERING_BENCHMARK_REQUIREMENTS.ru.md). Ступени конкурентности — стресс-профили, не прогноз трафика.
+**Критерий выхода:** воспроизводимый набор нагрузочных тестов и документированная capacity baseline. Бизнес-допущения и контракт доказательств benchmark описаны в [Engineering Benchmark Requirements](./ENGINEERING_BENCHMARK_REQUIREMENTS.ru.md). Перевод этих требований в аппаратные профили Central, Edge, Mortarium AI и VERIDARIUM описан в [Production Hardware Sizing](./PRODUCTION_HARDWARE_SIZING.ru.md) · [English](./PRODUCTION_HARDWARE_SIZING.md). Ступени конкурентности — стресс-профили, не прогноз трафика.
 
 ### Этап 2 — Observability
 
@@ -58,7 +58,7 @@ SLI/SLO определяются после измерений этапа 1, а 
 
 ### Benchmark и quality gates
 
-Канонический контракт метрик для API, PostgreSQL/pgvector, Redis, RAG, аптечного AI, agents/MCP, security, OpenTelemetry, frontend E2E и scalability находится в [Engineering Benchmark Requirements](./ENGINEERING_BENCHMARK_REQUIREMENTS.ru.md).
+Канонический контракт метрик для API, PostgreSQL/pgvector, Redis, RAG, аптечного AI, agents/MCP, security, OpenTelemetry, frontend E2E и scalability находится в [Engineering Benchmark Requirements](./ENGINEERING_BENCHMARK_REQUIREMENTS.ru.md). Аппаратные профили и правила расчёта ресурсов вынесены в [Production Hardware Sizing](./PRODUCTION_HARDWARE_SIZING.ru.md).
 
 Сохраняйте независимые gates для backend performance, data services, retrieval, качества ответов/citations, клинической безопасности, agent/tool correctness, tenant isolation, observability, frontend workflows и recovery. Не объединяйте их в единый средний балл. Подтверждённая утечка между tenant, несанкционированный protected tool execution, раскрытие чувствительной telemetry или критическая клиническая ошибка блокируют релиз.
 
@@ -216,6 +216,9 @@ Kubernetes намеренно не входит в обязательные пе
 ## Связанные документы
 
 - [Инженерные benchmarks и требования к качеству](./ENGINEERING_BENCHMARK_REQUIREMENTS.ru.md) — канонический контракт метрик.
+- [Аппаратные профили Production](./PRODUCTION_HARDWARE_SIZING.ru.md) · [English](./PRODUCTION_HARDWARE_SIZING.md) — Central/Edge sizing и отдельные capacity domains Mortarium AI и VERIDARIUM.
+- [Контракт аппаратных профилей Ansible](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.ru.md) · [English](./ANSIBLE_HARDWARE_PROFILE_CONTRACT.md) — будущие inventory checks, profile registry, preflight и hardware attestation.
+- [План Ansible rollout Pharmacy Edge](./PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md) · [English](./PHARMACY_EDGE_ANSIBLE_ROLLOUT.md) — поэтапное внедрение: одна Production pilot-аптека, затем 2–3 и 4–10; дальнейшее fleet expansion требует отдельного approval.
 - [Инженерная дорожная карта](./ENGINEERING_ROADMAP.ru.md) · [English](./ENGINEERING_ROADMAP.md) — этапы, владельцы, доказательства и критерии выхода.
 - [Stage 1 Load Testing](./STAGE_1_LOAD_TESTING.md) — процедура нагрузочного тестирования; пока только английская версия.
 - [Руководство Ansible для Pharmacy Edge](./ANSIBLE_PHARMACY_EDGE_GUIDE.ru.md) · [Ansible Pharmacy Edge Guide](./ANSIBLE_PHARMACY_EDGE_GUIDE.md) — подготовка хостов, безопасность и deployment.

@@ -1,14 +1,16 @@
-# Veraxium — Engineering the Flow of Quality.
+# VERIDARIUM — Engineering the Flow of Quality.
 
 ## Product positioning
 
-**Veraxium** is the standalone AI-powered Quality Engineering & Agentic Testing Platform within the Pharmaviyum ecosystem.
+**VERIDARIUM** is the standalone AI-powered Quality Engineering & Agentic Testing Platform within the Pharmaviyum ecosystem.
 
 **Brand promise:** Engineering the Flow of Quality.
 
+**Brand philosophy:** From Detection to Truth. VERIDARIUM is a coined name: VERI evokes *veritas* (truth and reliability), D is the mnemonic **DISCERNERE** (to distinguish and discern), and -ARIUM evokes an environment for investigation and engineering evidence. This is a conceptual interpretation, not a literal Latin translation. See the [VERIDARIUM brand philosophy](./VERIDARIUM_BRAND_PHILOSOPHY.md) for the full rationale and linguistic notes.
+
 The platform connects the quality lifecycle into a continuous, evidence-driven engineering flow: requirements, risk analysis, scenario design, execution planning, controlled test execution, evidence collection, result evaluation, and human review. It helps QA Engineers and developers investigate software quality without replacing deterministic assertions or transferring release authority to an AI system.
 
-**Product boundaries:** Pharmaviyum remains the parent pharmacy ERP/CRM platform. Mortarium AI serves pharmacy professionals. Veraxium is the developer-facing quality engineering platform.
+**Product boundaries:** Pharmaviyum ERP is the primary pharmacy product. Mortarium AI is the AI capability integrated inside ERP for pharmacists and pharmacy operations. VERIDARIUM is a separate Quality Engineering & Agentic Testing platform used to engineer and validate the quality of Pharmaviyum ERP, including Mortarium AI and end-to-end AI workflows, and can also be applied to other software systems.
 
 The product has three complementary operating modes:
 
@@ -244,22 +246,20 @@ implemented and tested.
 
 ## Developer Workspace UI
 
-The authenticated frontend exposes a dedicated **Developer** navigation group for the
-Veraxium Developer Workspace. Its initial routes are:
+The authenticated Pharmaviyum frontend exposes the VERIDARIUM Developer Workspace in the
+application sidebar under Administration → Settings → Admin for developers. It is a distinct
+engineering workspace, separate from pharmacy-operational navigation; it is not a fourth
+product and does not change ERP ownership of business data. Its initial routes are:
 
 - Developer Overview: implementation status and platform safety boundaries.
-- QA Copilot: requirement analysis, risk assessment, and scenario design.
-- Agentic Testing: scenario validation and controlled browser-test execution.
-- QA Intelligence: evidence-based triage and quality evaluation.
-- Test Runs & Evidence: run history and traceable artifacts.
-- System & Agent Logs: workflow diagnostics and observability.
+- QA (nested menu): QA Copilot, Agentic Testing, QA Intelligence, Test Runs & Evidence, and System & Agent Logs.
 
 The initial UI distinguishes implemented foundations from in-progress and planned
 capabilities. It must not display fabricated run counts, success rates, or live agent
 health. Until execution services and artifact storage are connected, these screens are
 status/workspace surfaces rather than operational controls.
 
-All Developer routes remain behind the existing authenticated application layout.
+All Developer routes remain behind the existing authenticated application layout. The current frontend route guard checks for an access token and redirects unauthenticated users; this is not a substitute for server-side authorization. Any future run, artifact, or project API must enforce permissions and scope independently on every request. The workspace consumes project and test context; it does not become an alternate system of record for pharmacy transactions.
 The current agentic-testing graph remains side-effect-free: it validates and plans
 scenarios only, with no browser execution, LLM invocation, or pharmacy business-data
 writes. Browser execution must remain restricted to explicitly configured test origins
@@ -280,7 +280,9 @@ are marked skipped rather than reported as passed. E2E tests attach a JSON run r
 and a failure screenshot where applicable.
 
 This is currently an isolated Playwright E2E adapter and contract-level integration
-with planner output. It is not yet a production execution API, queue worker, or
+with planner output. Its reports, screenshots, traces, and JSON evidence are attached to
+CI test artifacts; they are not yet stored in a persistent VERIDARIUM run-history service.
+It is not a production execution API, queue worker, or
 direct Python-to-TypeScript service bridge. No public run endpoint is exposed, and
 the adapter must only run against explicitly allowlisted test origins with synthetic
 test data.
@@ -298,3 +300,8 @@ The successful-plan E2E scenario is exercised against the local Vite preview's
 `/sign-in` route. URL assertions compare the requested path and only enforce query
 parameters when the planned path explicitly includes them, so application-added
 query parameters do not cause false negatives.
+
+
+## Next backend architecture increment
+
+The proposed backend contract, persistence model, authorization boundary, queue lifecycle, isolated Playwright runner, evidence storage, and acceptance gates are specified in the [VERIDARIUM Run API & Evidence architecture](../quality/VERIDARIUM_RUN_API_ARCHITECTURE.md). This is a design proposal only; do not treat it as implemented functionality. The Russian companion is available [here](../quality/VERIDARIUM_RUN_API_ARCHITECTURE.ru.md).

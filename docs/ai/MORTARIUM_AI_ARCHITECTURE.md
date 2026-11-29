@@ -1,12 +1,12 @@
 # Mortarium AI Architecture & Glossary
 
-**Purpose:** Define the role, boundaries and terminology of the Pharmaviyum AI layer. This document distinguishes current repository behavior from target capabilities; a term appearing here does not by itself prove that a feature is deployed or production-validated.
+**Purpose:** Define the architecture, boundaries and terminology of **Mortarium AI**, the AI capability integrated inside Pharmaviyum ERP for pharmacists and pharmacy operations. Mortarium AI is not a separate umbrella product. This document distinguishes current repository behavior from target capabilities; a term appearing here does not by itself prove that a feature is deployed or production-validated.
 
 ## 1. Official definition
 
-**Mortarium AI is the secure, context-aware, agentic pharmaceutical intelligence layer integrated into Pharmaviyum ERP/CRM.** It combines language-model reasoning, LangGraph orchestration, retrieval-augmented generation (RAG), pharmaceutical document processing, scoped memory, and controlled tool integrations to provide traceable, evidence-grounded assistance to pharmacy professionals. Its design includes patient- and pharmacy-aware authorization, evaluation, and observability.
+**Mortarium AI is the integrated, pharmacy-focused AI capability inside Pharmaviyum ERP.** It combines language-model reasoning, LangGraph orchestration, retrieval-augmented generation (RAG), pharmaceutical document processing, scoped memory, and controlled tool integrations to provide traceable, evidence-grounded assistance to pharmacy professionals. Its design includes patient- and pharmacy-aware authorization, evaluation, and observability.
 
-Mortarium is a decision-support subsystem, not a system of record, clinical authority, autonomous prescriber, dispensing authorization engine, or replacement for a qualified pharmacist. Deterministic application services remain authoritative for identity, permissions, calculations, inventory, transactions, and regulated workflows.
+Mortarium AI is a decision-support capability, not a system of record, clinical authority, autonomous prescriber, dispensing authorization engine, or replacement for a qualified pharmacist. Pharmaviyum ERP remains authoritative for business records, identity, permissions, calculations, inventory, transactions, and regulated workflows. Mortarium AI may access only the data and tools authorized by ERP policy.
 
 ## 2. Conceptual architecture
 
@@ -46,7 +46,7 @@ This is a logical component view, not a claim that every box is a separate servi
 ## 3. Core concepts
 
 ### AI layer
-An application architectural layer that brings together models, retrieval, agents, tools, memory, security controls, evaluation and telemetry. In Pharmaviyum, Mortarium is this layer.
+An application capability that brings together models, retrieval, agents, tools, memory, security controls, evaluation and telemetry within Pharmaviyum ERP. Mortarium AI is the named pharmacist-facing AI capability; it is not a separate ERP or a separate umbrella product.
 
 ### LLM — Large Language Model
 A model trained to understand and generate natural language. It interprets pharmacist questions and drafts responses. An LLM can produce plausible but unsupported statements; it must be grounded in trusted evidence and constrained by deterministic application policy.

@@ -1,6 +1,6 @@
 import React from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { ArrowRight, ChevronRight, Laptop, Moon, Sun } from 'lucide-react'
+import { ArrowRight, Laptop, Moon, Sun } from 'lucide-react'
 import { useSearch } from '@/context/search-provider'
 import { useTheme } from '@/context/theme-provider'
 import {
@@ -13,7 +13,7 @@ import {
   CommandSeparator,
 } from '@/components/ui/command'
 import { sidebarData } from './layout/data/sidebar-data'
-import { ScrollArea } from './ui/scroll-area'
+import { type NavItem } from './layout/types'
 
 export function CommandMenu() {
   const navigate = useNavigate()
@@ -32,47 +32,28 @@ export function CommandMenu() {
     <CommandDialog modal open={open} onOpenChange={setOpen}>
       <CommandInput placeholder='Type a command or search...' />
       <CommandList>
-        <ScrollArea type='hover' className='h-72 pe-1'>
           <CommandEmpty>No results found.</CommandEmpty>
           {sidebarData.navGroups.map((group) => (
             <CommandGroup key={group.title} heading={group.title}>
-              {group.items.flatMap((navItem, i) => {
-                if (navItem.url) {
-                  if (navItem.disabled) return []
-
-                  return [
-                    <CommandItem
-                      key={`${navItem.url}-${i}`}
-                      value={navItem.title}
-                      onSelect={() => {
-                        runCommand(() => navigate({ to: navItem.url }))
-                      }}
-                    >
-                      <div className='flex size-4 items-center justify-center'>
-                        <ArrowRight className='size-2 text-muted-foreground/80' />
-                      </div>
-                      {navItem.title}
-                    </CommandItem>,
-                  ]
-                }
-
-                return (navItem.items ?? [])
-                  .filter((subItem) => subItem.url && !subItem.disabled)
-                  .map((subItem, subItemIndex) => (
-                    <CommandItem
-                      key={`${navItem.title}-${subItem.url}-${subItemIndex}`}
-                      value={`${navItem.title} ${subItem.title}`}
-                      onSelect={() => {
-                        runCommand(() => navigate({ to: subItem.url }))
-                      }}
-                    >
-                      <div className='flex size-4 items-center justify-center'>
-                        <ArrowRight className='size-2 text-muted-foreground/80' />
-                      </div>
-                      {navItem.title} <ChevronRight /> {subItem.title}
-                    </CommandItem>
-                  ))
-              })}
+              {group.items.flatMap((navItem) =>
+                flattenCommandItems(
+                  navItem,
+                  group.title === 'Operations' ? [] : [group.title]
+                ).map((entry) => (
+                  <CommandItem
+                    key={entry.url}
+                    value={entry.label.split(' / ').join(' ')}
+                    onSelect={() => {
+                      runCommand(() => navigate({ to: entry.url }))
+                    }}
+                  >
+                    <div className='flex size-4 items-center justify-center'>
+                      <ArrowRight className='size-2 text-muted-foreground/80' />
+                    </div>
+                    {entry.label}
+                  </CommandItem>
+                ))
+              )}
             </CommandGroup>
           ))}
           <CommandSeparator />
@@ -89,8 +70,25 @@ export function CommandMenu() {
               <span>System</span>
             </CommandItem>
           </CommandGroup>
-        </ScrollArea>
       </CommandList>
     </CommandDialog>
   )
+}
+
+function flattenCommandItems(
+  item: NavItem,
+  parents: string[] = []
+): { url: string; label: string }[] {
+  if (item.disabled) return []
+  const path = [...parents, item.title]
+  if (item.items) {
+    return item.items.flatMap((child) => flattenCommandItems(child, path))
+  }
+  if (!item.url) return []
+  return [
+    {
+      url: item.url,
+      label: path.join(' / '),
+    },
+  ]
 }

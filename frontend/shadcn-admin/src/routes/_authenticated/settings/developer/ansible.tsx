@@ -34,12 +34,13 @@ const sections: DocumentationSection[] = [
   },
   {
     id: 'rollout',
-    title: 'Initial rollout: 1–10 pharmacies',
+    title: 'Staged rollout: one to ten pharmacies',
     bullets: [
-      'Start with one isolated lab pharmacy and validate the complete lifecycle.',
-      'Expand to 2–3 pilot sites only after lab acceptance.',
-      'Increase gradually, never exceeding ten active pharmacy hosts in this profile.',
-      'Use serial deployment with one host per wave; any failed host or readiness check stops progression.',
+      'The production default is rollout_stage: pilot, which permits exactly one selected pharmacy after the isolated lab gate.',
+      'Advance to wave_2 (up to 3 pharmacies) only after the one-site pilot acceptance evidence is reviewed.',
+      'Advance to wave_3 (up to 10 pharmacies) only after the 2–3-site stage is accepted.',
+      'The starter playbooks enforce a hard ten-site active ceiling. Deployment remains serial with one host at a time; any failed host or readiness check stops progression.',
+      'The full inventory architecture ceiling is 100 pharmacies, but the starter playbooks do not authorize 20-, 50- or 100-site deployment.',
       'Every pharmacy must have unique site identity, database credentials, Edge sync identity, backup namespace, and operational owner.',
     ],
   },
@@ -48,13 +49,14 @@ const sections: DocumentationSection[] = [
     title: 'Future scale: up to 100 pharmacies',
     paragraphs: [
       'The target architecture is designed to accommodate up to 100 independent Pharmacy Edge sites. This is a future capacity objective, not the current active rollout size and not evidence that a 100-site fleet has been load-tested or accepted.',
-      'The Ansible configuration separates max_supported_pharmacy_sites: 100 from active_rollout_limit: 10. The starter deployment and migration playbooks must continue to reject inventories larger than ten until a separate capacity, security, resilience, and operational review authorizes expansion.',
+      'The Ansible configuration separates max_supported_pharmacy_sites: 100 (full inventory ceiling) from the hard ten-site active rollout ceiling. The default pilot stage selects one production pharmacy; wave_2 and wave_3 are explicit operator-selected stages with ceilings of three and ten. A 100-site fleet requires a separate reviewed fleet-deployment design and is not enabled by the starter playbooks.',
     ],
     bullets: [
       'Use a CMDB-backed dynamic inventory; keep Central hosts separate from Pharmacy Edge hosts.',
       'Divide Edge sites into explicit canary and rollout-wave groups. Preserve unique pharmacy ID, site code, Edge identity, PostgreSQL credentials, and backup namespace for every site.',
       'Keep the initial rollout serial and fail-fast. Any future batch size must be justified by measured controller, network, registry, database, and site-health capacity.',
-      'Before increasing the active limit, complete fleet load and failure tests, backup/restore drills, sync backlog and replay validation, monitoring and alerting, and documented RPO/RTO.',
+      'Before advancing a rollout stage, review site acceptance, readiness, local database checks, POS/WAN-outage behavior, sync backlog/replay, backup integrity and recovery evidence.',
+      'Before increasing the hard active limit above ten, complete separate fleet load/failure tests, Central capacity review, backup/restore drills, monitoring/alerting, and documented RPO/RTO; do not change it as part of the starter rollout.',
       'Treat ansible/inventory/examples/fleet-100.yml as a non-runnable schema example, never as a production inventory.',
       'The 100-site profile is an architecture provision only. Do not change the active ten-site guardrail as part of the current rollout.',
     ],
@@ -124,7 +126,7 @@ const sections: DocumentationSection[] = [
     title: 'Deployment workflow',
     bullets: [
       'Review the target commit and playbook diff.',
-      'Confirm only approved pharmacy hosts are selected and the fleet is within the ten-site cap.',
+      'Confirm the selected host count matches the explicit stage ceiling (pilot: 1; wave_2: 3; wave_3: 10) and never exceeds the hard ten-site cap.',
       'Pass YAML syntax, Ansible lint, role, and CI checks.',
       'Test in an isolated lab before any pharmacy pilot.',
       'Verify immutable image digest, unique credentials, and change approval.',
@@ -222,12 +224,13 @@ function AnsibleDocumentationPage() {
           <CardDescription>Current Ansible rollout boundary</CardDescription>
         </CardHeader>
         <CardContent className='space-y-2'>
-          <p className='text-2xl font-semibold tabular-nums'>1–10 pharmacies</p>
+          <p className='text-2xl font-semibold tabular-nums'>1 pharmacy</p>
           <p className='text-sm text-muted-foreground'>
-            Begin with one lab site, then a small pilot, and expand gradually.
-            Deployment is serial (one pharmacy at a time) and stops on a failed
-            readiness check. The limit is an operational guardrail, not proof
-            that ten production sites have been accepted.
+            Production starts with one selected pharmacy in the pilot stage.
+            After acceptance review, advance to wave_2 (up to 3), then wave_3
+            (up to 10). The hard active cap remains 10, while the 100-site
+            inventory ceiling is an architecture target only. Deployment is
+            serial and stops on a failed readiness check.
           </p>
         </CardContent>
       </Card>
@@ -266,12 +269,12 @@ function AnsibleDocumentationPage() {
             </section>
           ))}
           <p className='border-t pt-4 text-sm leading-6 text-muted-foreground'>
-            This guide describes the intended process and the initial ten-site
-            boundary. It does not claim that the production acceptance checklist
-            is complete. Lab evidence is still required for full Edge lifecycle,
-            off-site recovery, offline POS, UPS monitoring, and end-to-end
-            synchronization. Do not deploy to real pharmacy hosts until the
-            relevant changes are approved and lab and pilot gates have passed.
+            This guide describes the staged rollout policy, not a completed
+            production acceptance. Lab and pilot evidence is still required for
+            the full Edge lifecycle, off-site recovery, offline POS, UPS
+            monitoring, and end-to-end synchronization. Do not deploy to real
+            pharmacy hosts until the relevant changes are approved and the
+            applicable stage gates have passed.
           </p>
         </article>
 

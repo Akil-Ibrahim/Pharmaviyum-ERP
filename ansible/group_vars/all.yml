@@ -40,6 +40,15 @@ backup_retention_days: 7
 max_supported_pharmacy_sites: 100
 active_rollout_limit: 10
 
+# Initial production stage is deliberately a one-pharmacy pilot.
+# Advance this only after the previous stage's acceptance evidence is reviewed.
+rollout_stage: pilot
+rollout_stage_limits:
+  lab: 1
+  pilot: 1
+  wave_2: 3
+  wave_3: 10
+
 # Per-pharmacy Edge sync identity. Supply the token from the Ansible controller's
 # protected environment or override it with an encrypted Ansible Vault variable.
 pharmaviyum_edge_node_id: ""

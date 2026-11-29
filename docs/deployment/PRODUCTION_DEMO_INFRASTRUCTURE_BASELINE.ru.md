@@ -5,7 +5,7 @@
 | Область | Публичная Demo | Production |
 |---|---|---|
 | Размещение приложения | FastAPI Cloud | Аптечный сервер / Pharmacy Edge; конфигурация и развёртывание через Ansible |
-| Выпуск приложения | Вручную одобряемый GitHub Actions Demo workflow из `main` | Проверенный immutable image/release, развёртываемый утверждённой процедурой Ansible |
+| Выпуск приложения | Автоматически после CI на `main`; дополнительно разрешённый PR `feat/agentic-testing-demo` может развернуть точный head commit в Demo после выхода из Draft и успешного PR CI | Проверенный immutable image/release, развёртываемый утверждённой процедурой Ansible |
 | Runtime приложения | FastAPI API и React frontend | Тот же технологический стек приложения, упакованный для runtime аптечного сервера |
 | Сервисы данных | Отдельная изолированная Demo PostgreSQL и необходимые Demo cache/worker services | Локальные PostgreSQL и cache/worker services на аптечном сервере согласно утверждённому Compose/Ansible profile |
 | Секреты | Только Demo-переменные FastAPI Cloud и secrets защищённого GitHub Environment | Per-site credentials из Ansible Vault или утверждённого secret manager; никогда не хранить в Git |
@@ -15,6 +15,9 @@
 ## Правила deployment и изоляции
 
 - FastAPI Cloud используется исключительно для публичной Demo. Ни одно Production-приложение, БД, миграция или release workflow не должны быть направлены на FastAPI Cloud.
+- Предварительный Demo deployment до merge ограничен pull request `feat/agentic-testing-demo` в этом же репозитории. Он запускается только после выхода PR из Draft (и при последующих обновлениях), ожидает core CI и все обязательные Ansible, frontend E2E и environment-guard workflows именно для head SHA PR и использует только GitHub Environment `demo-pharmaviyum-erp`. PR из fork исключены.
+- После проверенного слияния изменения в `main` обычный deployment из `main` запускается повторно и проверяет SHA развёрнутого `main`. Это второй Demo rollout, а не Production deployment.
+- Demo deployment выполняет только read-only проверку совместимости схемы. Alembic migrations остаются отдельной ручной, явно одобряемой операцией; несовпадение схемы блокирует deployment, а не запускает миграции автоматически.
 - Production-приложение развёртывается на аптечном сервере через Ansible. GitHub Actions может проверять код, собирать и публиковать immutable artifacts и тестировать Ansible, но не должен незаметно подключаться по SSH к действующему аптечному серверу или развёртывать там релиз.
 - Demo и Production обязаны иметь отдельные экземпляры БД, credentials, cache endpoints/namespaces, signing keys, API credentials и runtime-конфигурацию. Demo никогда не подключается к Production аптечному серверу или Production data store.
 - В Demo допускаются только синтетические данные. Запрещено помещать туда реальные сведения о пациентах, рецептах, клиентах, аптечных транзакциях или конфиденциальную бизнес-информацию.

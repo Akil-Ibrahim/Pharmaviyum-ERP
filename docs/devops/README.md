@@ -53,7 +53,7 @@ Establish a measurable baseline before changing infrastructure.
 
 The current k6 thresholds are initial engineering gates, not final SLOs. Recalibrate them after representative measurements.
 
-**Exit criteria:** a reproducible load-test suite and documented capacity baseline. Business sizing assumptions and the benchmark evidence contract are defined in [`ENGINEERING_BENCHMARK_REQUIREMENTS.md`](./ENGINEERING_BENCHMARK_REQUIREMENTS.md). Suggested concurrency steps are stress-test profiles, not traffic forecasts.
+**Exit criteria:** a reproducible load-test suite and documented capacity baseline. Business sizing assumptions and the benchmark evidence contract are defined in [`ENGINEERING_BENCHMARK_REQUIREMENTS.md`](./ENGINEERING_BENCHMARK_REQUIREMENTS.md). The translation from that workload into Central, Edge, Mortarium AI and VERIDARIUM hardware profiles is defined in [`PRODUCTION_HARDWARE_SIZING.md`](./PRODUCTION_HARDWARE_SIZING.md) · [Russian](./PRODUCTION_HARDWARE_SIZING.ru.md). Suggested concurrency steps are stress-test profiles, not traffic forecasts.
 
 See `docs/devops/STAGE_1_LOAD_TESTING.md` for execution, variables, measurement requirements and exit criteria.
 
@@ -355,6 +355,9 @@ See [Engineering Roadmap and Delivery Stages](./ENGINEERING_ROADMAP.md) for the 
 
 - `docs/devops/STAGE_1_LOAD_TESTING.md` — Stage 1 load-test procedure.
 - `docs/devops/ENGINEERING_BENCHMARK_REQUIREMENTS.md` — canonical engineering, RAG, clinical AI, agent, security, observability and scalability metrics.
+- `docs/devops/PRODUCTION_HARDWARE_SIZING.md` — Central/Edge hardware sizing policy and independent AI/VERIDARIUM capacity profiles; configurations remain unapproved until measured.
+- `docs/devops/ANSIBLE_HARDWARE_PROFILE_CONTRACT.md` — proposed inventory metadata, profile registry, controller preflight, hardware attestation and drift enforcement contract.
+- `docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md` — staged Edge rollout: one-pharmacy production pilot, then 2–3 and 4–10 sites; fleet expansion requires separate approval.
 - [Off-site backup architecture](./OFFSITE_BACKUP_ARCHITECTURE.md) · [Russian](./OFFSITE_BACKUP_ARCHITECTURE.ru.md) — Restic upload slice, remaining remote-restore work and disaster-recovery acceptance gates.
 - [Restic off-site upload runbook](../../ansible/OFFSITE_BACKUP.md) — protected inputs, explicit approval and verification boundary for the first upload implementation; not a DR acceptance record.
 - `docs/ai_architecture.md` — AI, RAG, memory, guardrails and MCP architecture.

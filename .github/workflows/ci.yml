@@ -158,7 +158,14 @@ jobs:
         run: bun run test:browser:install
       - name: ESLint for sidebar navigation changes
         working-directory: frontend/shadcn-admin
-        run: bunx eslint src/components/layout/data/sidebar-data.ts src/components/layout/data/sidebar-data.test.ts
+        run: |
+          bunx eslint \
+            src/components/layout/types.ts \
+            src/components/layout/nav-group.tsx \
+            src/components/layout/data/sidebar-data.ts \
+            src/components/layout/data/sidebar-data.test.ts \
+            src/components/command-menu.tsx \
+            src/context/search-provider.test.tsx
       - name: Frontend build, generated routes and TypeScript
         working-directory: frontend/shadcn-admin
         run: |
