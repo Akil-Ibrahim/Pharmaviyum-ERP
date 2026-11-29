@@ -63,7 +63,10 @@ type DashboardSummary = {
   inventory: {
     retail_value: number
     items: number
+    tracked_skus: number
     low_stock: number
+    stock_health_pct: number | null
+    expiry_health_pct: number | null
     days_on_hand: number | null
     expiry_tracked: number
     missing_expiry: number
@@ -150,6 +153,44 @@ function completeDailyRevenue(
   })
 }
 
+
+function CircularMetric({
+  label,
+  value,
+  detail,
+}: {
+  label: string
+  value: number | null | undefined
+  detail: string
+}) {
+  const safeValue =
+    value == null || !Number.isFinite(value)
+      ? null
+      : Math.max(0, Math.min(100, value))
+  return (
+    <div className='flex min-w-0 items-center gap-3'>
+      <div
+        className='dashboard-circular-metric'
+        style={{
+          background:
+            safeValue == null
+              ? 'var(--muted)'
+              : `conic-gradient(var(--primary) ${safeValue}%, var(--muted) 0)`,
+        }}
+        role='img'
+        aria-label={safeValue == null ? `${label}: unavailable` : `${label}: ${safeValue}%`}
+      >
+        <div className='dashboard-circular-metric__inner'>
+          <span>{safeValue == null ? '—' : `${Math.round(safeValue)}%`}</span>
+        </div>
+      </div>
+      <div className='min-w-0'>
+        <p className='text-sm font-semibold'>{label}</p>
+        <p className='mt-1 text-xs text-muted-foreground'>{detail}</p>
+      </div>
+    </div>
+  )
+}
 
 function EmptyState({ children }: { children: string }) {
   return (
@@ -240,6 +281,18 @@ export function Dashboard() {
                   <p className='mt-2 text-2xl font-semibold tabular-nums'>{isPending ? '—' : amount(data?.sales.average_order_value_30d ?? 0)}</p>
                   <p className='mt-1 text-xs text-muted-foreground'>{number(data?.sales.orders_30d ?? 0)} completed receipts in 30 days</p>
                 </div>
+              </div>
+              <div className='grid gap-4 border-t py-4 sm:grid-cols-2'>
+                <CircularMetric
+                  label='Stock health'
+                  value={data?.inventory.stock_health_pct}
+                  detail={`${number(data?.inventory.tracked_skus ?? 0)} tracked SKUs · ${number(data?.inventory.low_stock ?? 0)} at or below reorder level`}
+                />
+                <CircularMetric
+                  label='Expiry health'
+                  value={data?.inventory.expiry_health_pct}
+                  detail={`${number(data?.inventory.expiry_tracked ?? 0)} tracked lots · excludes missing expiry dates`}
+                />
               </div>
               <div className='border-t pt-4'>
                 <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
