@@ -1,14 +1,16 @@
 """Tenant-aware operational metrics for the pharmacy dashboard."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from statistics import median
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import case, func, select
 
 from src.pharmaviyum.models.inventory import Inventory
 from src.pharmaviyum.models.order import Order
 from src.pharmaviyum.models.patients import Patient, PatientPurchase
+from src.pharmaviyum.models.pharmacy import Pharmacy
 from src.pharmaviyum.models.prescription import Prescription
 from src.pharmaviyum.models.product import Product
 from src.pharmaviyum.modules.auth.deps import CurrentUser, SessionDep
@@ -30,15 +32,46 @@ async def get_dashboard_summary(
     """
 
     scope = await resolve_pharmacy_scope(pharmacy_id, current_user, session)
-    now = datetime.utcnow()
-    today = now.date()
-    today_start = datetime.combine(today, datetime.min.time())
-    tomorrow_start = today_start + timedelta(days=1)
-    month_start = today_start.replace(day=1)
-    # Expiry buckets use exact operational windows rather than calendar-month
-    # rounding: expired, 0-90 days, 91-365 days, and more than 365 days.
-    red_cutoff = today_start + timedelta(days=90)
-    yellow_cutoff = today_start + timedelta(days=365)
+    pharmacy_timezone = "UTC"
+    if scope is not None:
+        configured_timezone = await session.scalar(
+            select(Pharmacy.timezone).where(Pharmacy.id == scope)
+        )
+        if not configured_timezone:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="The selected pharmacy has no configured timezone",
+            )
+        pharmacy_timezone = configured_timezone
+
+    try:
+        business_timezone = ZoneInfo(pharmacy_timezone)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The selected pharmacy has an invalid IANA timezone",
+        ) from exc
+
+    now_utc = datetime.now(timezone.utc)
+    now = now_utc.replace(tzinfo=None)
+    local_today = now_utc.astimezone(business_timezone).date()
+
+    def local_midnight_utc_naive(day: date) -> datetime:
+        return (
+            datetime.combine(day, time.min, tzinfo=business_timezone)
+            .astimezone(timezone.utc)
+            .replace(tzinfo=None)
+        )
+
+    today_start = local_midnight_utc_naive(local_today)
+    tomorrow_start = local_midnight_utc_naive(local_today + timedelta(days=1))
+    month_start = local_midnight_utc_naive(local_today.replace(day=1))
+    # POS treats lot expiry as a UTC calendar-date boundary. Keep every
+    # dashboard sellability/expiry calculation on that same boundary; pharmacy
+    # local midnight remains reserved for business-day sales and reporting.
+    expiry_today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    red_cutoff = expiry_today_start + timedelta(days=90)
+    yellow_cutoff = expiry_today_start + timedelta(days=365)
     slow_moving_cutoff = now - timedelta(days=90)
 
     patient_scope = select(Patient.id)
@@ -101,17 +134,26 @@ async def get_dashboard_summary(
         ).label("orders_30d"),
     )
 
+    # Purchases are stored as naive UTC timestamps. Convert them to the
+    # pharmacy timezone before grouping so the chart follows local business days.
+    local_purchase_day = func.date_trunc(
+        "day",
+        func.timezone(
+            pharmacy_timezone,
+            PatientPurchase.purchased_at.op("AT TIME ZONE")("UTC"),
+        ),
+    )
     daily_revenue_query = (
         select(
-            func.date_trunc("day", PatientPurchase.purchased_at).label("day"),
+            local_purchase_day.label("day"),
             func.coalesce(
                 func.sum(PatientPurchase.quantity * PatientPurchase.unit_price), 0
             ).label("revenue"),
         )
         .join(Patient, Patient.id == PatientPurchase.patient_id)
         .where(PatientPurchase.purchased_at >= period_30d_start)
-        .group_by(func.date_trunc("day", PatientPurchase.purchased_at))
-        .order_by(func.date_trunc("day", PatientPurchase.purchased_at))
+        .group_by(local_purchase_day)
+        .order_by(local_purchase_day)
     )
 
     sales_kpi_query = purchase_base.with_only_columns(
@@ -187,7 +229,7 @@ async def get_dashboard_summary(
                 case(
                     (
                         Inventory.expires_at.is_(None)
-                        | (Inventory.expires_at >= today_start),
+                        | (Inventory.expires_at >= expiry_today_start),
                         Inventory.quantity - Inventory.reserved_quantity,
                     ),
                     else_=0,
@@ -237,14 +279,14 @@ async def get_dashboard_summary(
         func.count(Inventory.id)
         .filter(
             Inventory.expires_at.is_not(None)
-            & (Inventory.expires_at < today_start)
+            & (Inventory.expires_at < expiry_today_start)
             & has_available_stock
         )
         .label("expired"),
         func.count(Inventory.id)
         .filter(
             Inventory.expires_at.is_not(None)
-            & (Inventory.expires_at >= today_start)
+            & (Inventory.expires_at >= expiry_today_start)
             & (Inventory.expires_at <= red_cutoff)
             & has_available_stock
         )
@@ -291,7 +333,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             (Inventory.quantity - Inventory.reserved_quantity)
                             * Product.price,
                         ),
@@ -303,7 +345,8 @@ async def get_dashboard_summary(
             func.count(func.distinct(Inventory.product_id))
             .filter(
                 (Inventory.quantity - Inventory.reserved_quantity) > 0,
-                Inventory.expires_at.is_(None) | (Inventory.expires_at >= today_start),
+                Inventory.expires_at.is_(None)
+                | (Inventory.expires_at >= expiry_today_start),
             )
             .label("items"),
         )
@@ -345,7 +388,7 @@ async def get_dashboard_summary(
         .join(Product, Product.id == Inventory.product_id)
         .where(
             Inventory.expires_at.is_not(None),
-            Inventory.expires_at < today_start,
+            Inventory.expires_at < expiry_today_start,
             (Inventory.quantity - Inventory.reserved_quantity) > 0,
         )
     )
@@ -357,7 +400,8 @@ async def get_dashboard_summary(
     # not mark a medicine out of stock when another unexpired lot is available.
     stockout_stock_expression = case(
         (
-            Inventory.expires_at.is_(None) | (Inventory.expires_at >= today_start),
+            Inventory.expires_at.is_(None)
+            | (Inventory.expires_at >= expiry_today_start),
             available_units,
         ),
         else_=0,
@@ -397,7 +441,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_not(None)
-                            & (Inventory.expires_at >= today_start)
+                            & (Inventory.expires_at >= expiry_today_start)
                             & (Inventory.expires_at <= yellow_cutoff)
                             & has_available_stock,
                             available_units * Product.price,
@@ -459,7 +503,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             Inventory.quantity - Inventory.reserved_quantity,
                         ),
                         else_=0,
@@ -473,7 +517,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             (Inventory.quantity - Inventory.reserved_quantity)
                             * Product.price,
                         ),
@@ -517,7 +561,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             available_units * Product.price,
                         ),
                         else_=0,
@@ -562,7 +606,7 @@ async def get_dashboard_summary(
                     case(
                         (
                             Inventory.expires_at.is_(None)
-                            | (Inventory.expires_at >= today_start),
+                            | (Inventory.expires_at >= expiry_today_start),
                             available_units,
                         ),
                         else_=0,
@@ -602,7 +646,8 @@ async def get_dashboard_summary(
     slow_moving = (await session.execute(slow_moving_query)).all()
 
     return {
-        "as_of": f"{now.isoformat()}Z",
+        "as_of": now_utc.isoformat(),
+        "timezone": pharmacy_timezone,
         "patients": {
             "active": int(patient_kpi.active_patients or 0),
         },

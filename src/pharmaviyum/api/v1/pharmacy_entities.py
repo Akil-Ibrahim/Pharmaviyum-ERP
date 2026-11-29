@@ -2,9 +2,10 @@
 
 from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, status
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,6 +36,16 @@ class PharmacyIn(BaseModel):
     code: str = Field(min_length=1, max_length=64)
     address: str | None = None
     timezone: str = "UTC"
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: str) -> str:
+        value = value.strip()
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError("timezone must be a valid IANA time zone") from exc
+        return value
 
 
 class SupplierIn(BaseModel):
@@ -251,9 +262,8 @@ async def update_inventory(
     values = data.model_dump(exclude_unset=True)
 
     lot_identity_changed = (
-        ("lot_number" in values and values["lot_number"] != inventory.lot_number)
-        or ("expires_at" in values and values["expires_at"] != inventory.expires_at)
-    )
+        "lot_number" in values and values["lot_number"] != inventory.lot_number
+    ) or ("expires_at" in values and values["expires_at"] != inventory.expires_at)
     if lot_identity_changed:
         has_movements = await session.scalar(
             select(InventoryMovement.id)
