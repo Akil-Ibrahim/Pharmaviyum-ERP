@@ -105,7 +105,12 @@ testWithEvidence.describe('Dashboard placeholder', () => {
       page.getByRole('heading', { name: 'Dashboard', exact: true })
     ).toBeVisible()
     await expect(
-      page.getByText('Dashboard content will appear here.', { exact: true })
+      page.getByRole('heading', { name: 'No dashboard widgets yet' })
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        'Dashboard insights will appear here when widgets are enabled. Use the sidebar to continue with pharmacy operations.'
+      )
     ).toBeVisible()
     await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
     await expect(page.getByText('Sales revenue', { exact: true })).toHaveCount(0)
