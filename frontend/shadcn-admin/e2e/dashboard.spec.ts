@@ -68,7 +68,7 @@ testWithEvidence.describe('Dashboard access control', () => {
 })
 
 testWithEvidence.describe('Dashboard placeholder', () => {
-  testWithEvidence('renders the empty Dashboard without requesting analytics', async ({ page }) => {
+  testWithEvidence('renders the empty Dashboard without requesting analytics', async ({ page }, testInfo) => {
     await page.addInitScript(() => {
       document.cookie =
         'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
@@ -90,7 +90,9 @@ testWithEvidence.describe('Dashboard placeholder', () => {
     await expect(page.getByText(
       'Dashboard insights will appear here when widgets are enabled. Use the sidebar to continue with pharmacy operations.'
     )).toBeVisible()
-    await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
+    if (testInfo.project.name === 'mobile-chromium') {
+      await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
+    }
     await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
     await expect(page.getByText('Sales revenue', { exact: true })).toHaveCount(0)
     await expect(page.getByText('Active patients', { exact: true })).toHaveCount(0)
