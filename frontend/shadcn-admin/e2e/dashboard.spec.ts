@@ -40,7 +40,7 @@ const testWithEvidence = test.extend({
       process.env.GITHUB_RUN_ID ?? 'local',
       testInfo.project.name,
       testInfo.testId,
-      `retry-${testInfo.retry}`,
+      \`retry-\${testInfo.retry}\`,
     ].join(':')
 
     const result = {
@@ -73,7 +73,7 @@ testWithEvidence.describe('Dashboard access control', () => {
   }) => {
     await page.goto('/')
 
-    await expect(page).toHaveURL(/\\/sign-in(?:\\?.*)?$/)
+    await expect(page).toHaveURL(/\/sign-in(?:\?.*)?$/)
     await expect(page.getByText('Sign in to Pharmaviyum')).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Login' })).toBeVisible()
     await expect(page.getByLabel('Password')).toBeVisible()
@@ -109,7 +109,9 @@ testWithEvidence.describe('Dashboard placeholder', () => {
     ).toBeVisible()
     await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
     await expect(page.getByText('Sales revenue', { exact: true })).toHaveCount(0)
-    await expect(page.getByText('Active patients', { exact: true })).toHaveCount(0)
+    await expect(
+      page.getByText('Active patients', { exact: true })
+    ).toHaveCount(0)
     expect(summaryRequests).toBe(0)
   })
 })
