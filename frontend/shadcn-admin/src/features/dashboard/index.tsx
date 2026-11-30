@@ -1,11 +1,9 @@
 import { LayoutDashboard } from 'lucide-react'
-import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 
 export function Dashboard() {
   return (
     <>
-      <Header />
       <Main>
         <div className='space-y-2'>
           <h1 className='text-2xl font-semibold tracking-tight'>Dashboard</h1>
