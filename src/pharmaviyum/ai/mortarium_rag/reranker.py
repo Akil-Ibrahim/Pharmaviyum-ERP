@@ -78,10 +78,11 @@ class TextEmbeddingsInferenceReranker(RerankerPort):
                 raise ValueError("TEI reranker returned an invalid result index")
             if index < 0 or index >= len(results) or index in scores_by_index:
                 raise ValueError("TEI reranker returned a duplicate or unknown index")
-            try:
-                score = float(score_value)
-            except (TypeError, ValueError) as exc:
-                raise ValueError("TEI reranker returned a non-numeric score") from exc
+            if isinstance(score_value, bool) or not isinstance(
+                score_value, (int, float)
+            ):
+                raise ValueError("TEI reranker returned a non-numeric score")
+            score = float(score_value)
             if not math.isfinite(score):
                 raise ValueError("TEI reranker returned a non-finite score")
             scores_by_index[index] = score
