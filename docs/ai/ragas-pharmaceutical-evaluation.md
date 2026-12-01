@@ -115,11 +115,14 @@ uv run python scripts/evaluate_rag_retrieval.py \
   --output artifacts/rag-retrieval-bilingual.json
 ```
 
-The bilingual slice pins the local FastEmbed model
-`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384 dimensions); it rejects the configured
-provider mode rather than silently assuming an arbitrary configured embedding
-model is multilingual. The full English benchmark continues to use
-`BAAI/bge-small-en-v1.5`.
+The project targets CPython 3.15, where the optional FastEmbed helper is not
+installed. Therefore the bilingual slice requires the configured embedding
+provider and an explicitly multilingual model: `text-embedding-3-small`,
+`text-embedding-3-large`, or `gemini-embedding-001`. Arbitrary configured
+models are rejected rather than silently assumed to be multilingual. The
+historical full English benchmark continues to use local
+`BAAI/bge-small-en-v1.5` when run in an environment that has FastEmbed
+available; otherwise use the configured provider.
 
 The JSON report records the dataset SHA-256, runner SHA-256, code revision,
 model, per-language query counts, and Recall@k, Precision@k, MRR and nDCG
