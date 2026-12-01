@@ -15,7 +15,7 @@ The architecture has meaningful fail-closed controls: authenticated pharmacy con
 
 **Production readiness remains unproven.** The staged end-to-end release gate must still alternate Patient A → Patient B → no patient using one client session in both streaming and non-streaming paths, with actual Redis memory and PostgreSQL checkpoint persistence. Legacy plaintext RAG checkpoint records are not automatically migrated or deleted; their retention/deletion plan and rollback behavior require approval before rollout. This static review did not execute tests or inspect production state.
 
-Other material gaps remain: Russian language/OCR/embedding quality needs measured RU/EN benchmarks; the runtime does not inject a dedicated reranker; several declared RAG settings are not wired into the runtime; and the separate `IngestionOrchestrator` is not the API's active ingestion path.
+Other material gaps remain: Russian language/OCR/embedding quality needs measured RU/EN benchmarks; the optional TEI reranker is wired but disabled until a trusted endpoint is configured; several ingestion settings are not wired into the runtime; and the separate `IngestionOrchestrator` is not the API's active ingestion path.
 
 ## Runtime map
 
@@ -25,7 +25,7 @@ Other material gaps remain: Russian language/OCR/embedding quality needs measure
 | Agent orchestration | `PharmacistAgent` LangGraph graph: router → knowledge retrieval → planner/executor loop → structured reviewer | Implemented; iteration limit is 5 |
 | Agent Harness | `AgentHarness`: memory → input guardrail → cache → model router → agent → output guardrail → memory | Implemented |
 | RAG orchestration | `LangGraphRAG` compiled `StateGraph` with explicit PostgreSQL checkpointer | Implemented |
-| Retrieval | PostgreSQL/pgvector vector search + PostgreSQL full-text search + reciprocal-rank fusion | Implemented; optional reranker is not wired |
+| Retrieval | PostgreSQL/pgvector vector search + PostgreSQL full-text search + reciprocal-rank fusion + optional TEI cross-encoder | RRF active; reranker wired behind explicit opt-in; patient-scoped requests bypass remote reranking |
 | Ingestion | API dispatches tenant-authorized Celery tasks; worker loads, preprocesses, stamps tenant metadata, chunks, embeds and persists | Active API path is implemented |
 | Operational tools | Single internal MCP registry/server with role filtering and trusted request-scoped context | Implemented; current pharmacy operations tools are read-only |
 | Evaluation | Project retrieval metrics, pharmaceutical-specific evaluators, lazy Ragas 0.4.3 adapter | Offline framework implemented; measured clinical quality is not established |
@@ -82,13 +82,13 @@ BM25 uses PostgreSQL's `simple` text-search configuration for non-English langua
 | `RAG_MAX_QUERY_VARIATIONS` | `RAGSettings.max_query_variations` | Passed into `LangGraphRAG`; active |
 | `RAG_ENABLE_MULTI_QUERY` | `RAGSettings.enable_multi_query` | Passed into graph; active |
 | `RAG_ENABLE_HYDE` | `RAGSettings.enable_hyde` | Passed into graph; active |
-| `RAG_RERANK_TOP_N` | Settings/template | Not consumed; no active reranker is injected |
+| `RAG_RERANK_TOP_N` | `RAGSettings.rerank_top_n` | Passed to `PgVectorStore`; applied when the optional TEI reranker is enabled |
 | `RAG_RRF_K` | `RAGSettings.rrf_k` | Passed through `AIComponents` into `LangGraphRAG` and `PgVectorStore.hybrid_search`; active and validated (`>= 1`) |
 | `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | `RAGSettings.enable_contextual_compression` | Passed into `LangGraphRAG`; when false, original evidence is retained without LLM sentence scoring |
 | `RAG_MAX_CHUNK_TOKENS`, `RAG_CHUNK_OVERLAP` | Settings/template | Celery ingestion task reads per-job config with hard-coded defaults, not these settings |
 | `RAG_DEFAULT_LANGUAGES` | Settings class | Ingestion paths use their own language defaults; no runtime consumption found |
 
-**Remediation:** continue wiring the remaining unused knobs through the active construction path and add configuration contract tests. `RAG_RRF_K` is now wired and covered by runtime-propagation and validation tests in the current PR.
+**Remediation:** benchmark the optional TEI reranker on labelled RU/EN pharmaceutical queries before enabling it in production. Keep the endpoint inside the trusted data boundary; patient-scoped retrieval bypasses remote reranking. Continue wiring the remaining ingestion settings and add contract tests.
 
 ### P1 — Ingestion has two paths with different guarantees
 
@@ -165,7 +165,7 @@ The previous synthetic benchmark dated 2026-10-15 used deterministic test double
 3. **P1:** Reconcile ingestion to one canonical path with identical tenant stamping and lifecycle guarantees.
 4. **P1:** Wire or remove ineffective RAG settings; add tests proving environment overrides affect runtime.
 5. **P1:** Decide and validate Russian language/OCR/embedding support; run separate RU and EN retrieval benchmarks.
-6. **P1:** Implement and inject a concrete reranker only if a labelled benchmark shows measurable benefit; otherwise remove the misleading rerank setting.
+6. **P1:** Run a labelled RU/EN pharmaceutical retrieval benchmark against the optional TEI reranker before enabling it in production.
 7. **P2:** Separate heuristic API confidence/safety fields from calibrated evaluation outputs.
 8. **P2:** Add claim-level citation/clinical-claim evaluation against pharmacist-reviewed gold labels.
 9. **P2:** Complete PHI checkpoint/memory retention, deletion, backup and restore operational policy.
