@@ -63,33 +63,15 @@ type Kpi = {
 const kpis: Kpi[] = [
   {
     label: "Today's Revenue",
-    description: 'Net sales for the selected period',
+    description: 'Net sales for today',
     icon: DollarSign,
     tone: 'blue',
-  },
-  {
-    label: 'Gross Profit',
-    description: 'Unavailable until reliable cost-of-goods data is exposed',
-    icon: TrendingUp,
-    tone: 'green',
   },
   {
     label: 'Transactions',
     description: 'Completed POS transactions',
     icon: ShoppingBag,
     tone: 'violet',
-  },
-  {
-    label: 'Average Basket',
-    description: 'Average value per completed sale',
-    icon: Wallet,
-    tone: 'orange',
-  },
-  {
-    label: 'Inventory Value',
-    description: 'Current on-hand stock at retail value',
-    icon: Package,
-    tone: 'purple',
   },
   {
     label: 'Low Stock Items',
@@ -102,12 +84,6 @@ const kpis: Kpi[] = [
     description: 'Batches inside the expiry alert window',
     icon: CalendarClock,
     tone: 'amber',
-  },
-  {
-    label: 'Stock Health',
-    description: 'Share of tracked SKUs not below reorder level',
-    icon: Activity,
-    tone: 'cyan',
   },
 ]
 
@@ -359,12 +335,12 @@ function SectionHeading({
   description: string
 }) {
   return (
-    <div className='space-y-1'>
-      <p className='text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase'>
+    <div className='space-y-0.5'>
+      <p className='text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase'>
         {eyebrow}
       </p>
-      <h2 className='text-xl font-semibold tracking-tight'>{title}</h2>
-      <p className='text-sm text-muted-foreground'>{description}</p>
+      <h2 className='text-lg font-semibold tracking-tight'>{title}</h2>
+      <p className='text-xs text-muted-foreground'>{description}</p>
     </div>
   )
 }
@@ -385,23 +361,23 @@ function EmptyMetric({
 }: Kpi & { value: string | null; loading: boolean; error: boolean }) {
   return (
     <Card className={`dashboard-kpi-card border-t-2 ${toneClasses[tone].border}`}>
-      <CardContent className='flex min-h-36 flex-col justify-between gap-4 p-4'>
+      <CardContent className='flex min-h-28 flex-col justify-between gap-2 p-3'>
         <div className='flex items-start justify-between gap-3'>
           <div className='min-w-0 space-y-1'>
-            <p className='text-sm font-medium'>{label}</p>
-            <p className='text-xs leading-relaxed text-muted-foreground'>
+            <p className='text-xs font-semibold'>{label}</p>
+            <p className='text-[11px] leading-snug text-muted-foreground'>
               {description}
             </p>
           </div>
           <span className={`dashboard-kpi-icon ${toneClasses[tone].icon}`}>
-            <Icon className='size-5' aria-hidden='true' />
+            <Icon className='size-4' aria-hidden='true' />
           </span>
         </div>
         <div className='flex items-end justify-between gap-2'>
-          <span className={`text-2xl font-semibold tracking-tight tabular-nums ${value ? '' : 'text-muted-foreground'}`}>
+          <span className={`text-xl font-semibold tracking-tight tabular-nums ${value ? '' : 'text-muted-foreground'}`}>
             {loading ? '…' : value ?? '—'}
           </span>
-          <Badge variant='outline' className='text-[10px] font-medium'>
+          <Badge variant='outline' className='text-[9px] font-medium'>
             {loading ? 'Loading' : error ? 'Unavailable' : value ? 'Live data' : 'Not available'}
           </Badge>
         </div>
@@ -427,7 +403,7 @@ function DataPanel({
     <Card className='dashboard-section-card h-full'>
       <CardHeader>
         <div className='flex items-center gap-2'>
-          <span className={`grid size-9 place-items-center rounded-lg ${toneClasses[tone].icon}`}>
+          <span className={`grid size-8 place-items-center rounded-lg ${toneClasses[tone].icon}`}>
             <Icon className='size-4' aria-hidden='true' />
           </span>
           <div className='min-w-0'>
@@ -438,7 +414,7 @@ function DataPanel({
       </CardHeader>
       <CardContent>
         {details?.length ? (
-          <ul className='space-y-3'>
+          <ul className='space-y-2'>
             {details.map((item) => (
               <li key={item.label} className='flex items-center justify-between gap-3 border-b border-dashed pb-2 text-sm last:border-0 last:pb-0'>
                 <span className='text-muted-foreground'>{item.label}</span>
@@ -447,7 +423,7 @@ function DataPanel({
             ))}
           </ul>
         ) : (
-          <div className='flex min-h-44 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-6 text-center'>
+          <div className='flex min-h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-6 text-center'>
             <div className={`mb-3 grid size-10 place-items-center rounded-full ${toneClasses[tone].icon}`}>
               <Icon className='size-5' aria-hidden='true' />
             </div>
@@ -476,7 +452,7 @@ function RevenueTrendPanel({
       </CardHeader>
       <CardContent>
         {rows.length ? (
-          <div className='h-56 w-full'>
+          <div className='h-44 w-full'>
             <ResponsiveContainer width='100%' height='100%'>
               <AreaChart data={rows} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                 <defs>
@@ -518,7 +494,7 @@ function CategoryPanel({
       <CardContent>
         {rows.length ? (
           <>
-            <div className='h-44'>
+            <div className='h-36'>
               <ResponsiveContainer width='100%' height='100%'>
                 <PieChart>
                   <Pie data={rows} dataKey='revenue' nameKey='category' innerRadius={48} outerRadius={72} paddingAngle={3}>
@@ -561,19 +537,15 @@ export function Dashboard() {
   const summary = dashboardQuery.data
   const kpiValues = [
     formatMetric(summary?.sales.today),
-    null,
     formatMetric(summary?.sales.orders_30d),
-    formatMetric(summary?.sales.average_order_value_30d),
-    formatMetric(summary?.inventory.retail_value),
     formatMetric(summary?.inventory.low_stock),
     formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)),
-    formatMetric(summary?.inventory.stock_health_pct, '%'),
   ]
 
 
   return (
     <Main>
-      <div className='pharmaviyum-dashboard space-y-7'>
+      <div className='pharmaviyum-dashboard space-y-4'>
         <header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
           <div className='space-y-1'>
             <div className='flex flex-wrap items-center gap-2'>
@@ -600,14 +572,14 @@ export function Dashboard() {
           </div>
         </header>
 
-        <section aria-labelledby='kpi-heading' className='space-y-3'>
+        <section aria-labelledby='kpi-heading' className='space-y-2'>
           <SectionHeading
             eyebrow='Executive overview'
             title='Pharmacy performance'
             description='Live tenant-scoped sales and inventory indicators. Unsupported metrics remain unavailable until their source data is reliable.'
           />
           <h2 id='kpi-heading' className='sr-only'>Key performance indicators</h2>
-          <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
+          <div className='grid gap-2 sm:grid-cols-2 xl:grid-cols-4'>
             {kpis.map((kpi, index) => (
               <EmptyMetric
                 key={kpi.label}
@@ -620,14 +592,14 @@ export function Dashboard() {
           </div>
         </section>
 
-        <section className='space-y-3' aria-labelledby='analytics-heading'>
+        <section className='space-y-2' aria-labelledby='analytics-heading'>
           <SectionHeading
             eyebrow='Business intelligence'
             title='Sales & financial analytics'
             description='Revenue, profitability, basket trends and category mix.'
           />
           <h2 id='analytics-heading' className='sr-only'>Sales and financial analytics</h2>
-          <div className='grid gap-4 xl:grid-cols-5'>
+          <div className='grid gap-3 xl:grid-cols-5'>
             <div className='xl:col-span-3'>
               <RevenueTrendPanel rows={summary?.sales.daily_revenue ?? []} />
             </div>
@@ -667,7 +639,7 @@ export function Dashboard() {
           />
           <h2 id='action-center-heading' className='sr-only'>Pharmacy action center</h2>
           <Card className='dashboard-section-card'>
-            <CardContent className='grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4'>
+            <CardContent className='grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-4'>
               {[
                 { label: 'Stockout items', icon: AlertCircle, tone: 'red' as Tone, value: formatMetric(summary?.attention.stockout_items) },
                 { label: 'Expiring batches to review', icon: CalendarClock, tone: 'amber' as Tone, value: formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)) },
@@ -678,8 +650,8 @@ export function Dashboard() {
                 { label: 'Purchase orders awaiting action', icon: ShoppingCart, tone: 'blue' as Tone, value: null },
                 { label: 'AI recommendations awaiting approval', icon: BrainCircuit, tone: 'pink' as Tone, value: null },
               ].map((item) => (
-                <div key={item.label} className='flex items-center gap-3 rounded-lg border bg-card p-3'>
-                  <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${toneClasses[item.tone].icon}`}>
+                <div key={item.label} className='flex items-center gap-3 rounded-md border bg-card p-2'>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${toneClasses[item.tone].icon}`}>
                     <item.icon className='size-4' aria-hidden='true' />
                   </span>
                   <div className='min-w-0 flex-1'>
@@ -700,7 +672,7 @@ export function Dashboard() {
             description='Six connected workflows for a single pharmacy, from the first event to completion.'
           />
           <h2 id='workflow-heading' className='sr-only'>Workflow operations center</h2>
-          <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
+          <div className='grid gap-2 md:grid-cols-2 xl:grid-cols-3'>
             {workflows.map((workflow) => (
               <Card key={workflow.title} className={`dashboard-section-card border-t-2 ${toneClasses[workflow.tone].border}`}>
                 <CardHeader className='pb-3'>
@@ -720,7 +692,7 @@ export function Dashboard() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <ol className='space-y-2.5'>
+                  <ol className='space-y-1.5'>
                     {workflow.steps.map((step, index) => (
                       <li key={step} className='flex items-start gap-2.5 text-sm'>
                         <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${toneClasses[workflow.tone].icon}`}>
@@ -730,7 +702,7 @@ export function Dashboard() {
                       </li>
                     ))}
                   </ol>
-                  <div className='mt-4 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground'>
+                  <div className='mt-2 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground'>
                     <span>Active items</span>
                     <span className='font-semibold tabular-nums'>—</span>
                   </div>
@@ -747,7 +719,7 @@ export function Dashboard() {
             description='Availability, replenishment, turnover, FEFO and expiry exposure.'
           />
           <h2 id='inventory-heading' className='sr-only'>Inventory and expiry health</h2>
-          <div className='grid gap-4 lg:grid-cols-3'>
+          <div className='grid gap-3 lg:grid-cols-3'>
             <DataPanel
               title='Inventory Health'
               description='Current availability and reorder exposure'
@@ -809,9 +781,9 @@ export function Dashboard() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <ul className='grid gap-2'>
+                  <ul className='grid gap-1.5'>
                     {group.metrics.map((metric) => (
-                      <li key={metric} className='flex items-center justify-between gap-2 border-b border-dashed pb-2 text-xs last:border-0 last:pb-0'>
+                      <li key={metric} className='flex items-center justify-between gap-2 border-b border-dashed pb-1.5 text-[11px] last:border-0 last:pb-0'>
                         <span className='text-muted-foreground'>{metric}</span>
                         <span className='font-medium text-muted-foreground tabular-nums'>—</span>
                       </li>
@@ -845,15 +817,15 @@ export function Dashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
+              <div className='grid gap-2 sm:grid-cols-2 xl:grid-cols-3'>
                 {aiQualityMetrics.map((metric) => (
-                  <div key={metric} className='flex items-center justify-between gap-2 rounded-lg border bg-muted/20 p-3'>
+                  <div key={metric} className='flex items-center justify-between gap-2 rounded-md border bg-muted/20 p-2'>
                     <span className='text-sm font-medium'>{metric}</span>
                     <Badge variant='outline'>Not evaluated</Badge>
                   </div>
                 ))}
               </div>
-              <div className='mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200'>
+              <div className='mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200'>
                 <AlertTriangle className='mt-0.5 size-4 shrink-0' aria-hidden='true' />
                 <p>
                   Clinical evaluation must use approved test datasets and controlled evaluators.
@@ -864,7 +836,7 @@ export function Dashboard() {
           </Card>
         </section>
 
-        <section className='grid gap-4 lg:grid-cols-2' aria-label='Pharmacy health and recent activity'>
+        <section className='grid gap-3 lg:grid-cols-2' aria-label='Pharmacy health and recent activity'>
           <Card className='dashboard-section-card'>
             <CardHeader>
               <div className='flex items-center gap-2'>
@@ -884,7 +856,7 @@ export function Dashboard() {
                 { label: 'Operations Health', icon: Workflow },
                 { label: 'Compliance Health', icon: FileText },
               ].map((item) => (
-                <div key={item.label} className='flex items-center justify-between rounded-lg border p-3'>
+                <div key={item.label} className='flex items-center justify-between rounded-md border p-2'>
                   <span className='flex items-center gap-2 text-sm font-medium'>
                     <item.icon className='size-4 text-muted-foreground' />
                     {item.label}
