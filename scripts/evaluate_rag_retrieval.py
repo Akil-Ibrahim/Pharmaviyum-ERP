@@ -43,7 +43,7 @@ from scripts.rag_retrieval_eval_expansion import (
 DATASET_NAMESPACE = UUID("44384428-4c71-4acd-8657-08a934cb38aa")
 FASTEMBED_MODEL = "BAAI/bge-small-en-v1.5"
 FASTEMBED_DIMENSIONS = 384
-MULTILINGUAL_FASTEMBED_MODEL = "intfloat/multilingual-e5-small"
+MULTILINGUAL_FASTEMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 MULTILINGUAL_FASTEMBED_DIMENSIONS = 384
 
 
