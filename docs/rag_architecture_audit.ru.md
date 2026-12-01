@@ -83,7 +83,7 @@ BM25 использует конфигурацию полнотекстовог�
 | `RAG_ENABLE_HYDE` | `RAGSettings.enable_hyde` | Передаётся в граф; активна |
 | `RAG_RERANK_TOP_N` | Settings/template | Не используется; активный reranker не внедрён |
 | `RAG_RRF_K` | `RAGSettings.rrf_k` | Передаётся через `AIComponents` в `LangGraphRAG` и `PgVectorStore.hybrid_search`; активна и валидируется (`>= 1`) |
-| `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | Settings/template | Не передаётся в граф; compression node всегда присутствует в графе |
+| `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | `RAGSettings.enable_contextual_compression` | Передаётся в `LangGraphRAG`; при `false` исходные фрагменты сохраняются без LLM-оценки предложений |
 | `RAG_MAX_CHUNK_TOKENS`, `RAG_CHUNK_OVERLAP` | Settings/template | Celery ingestion task читает конфигурацию конкретной задачи с жёстко заданными defaults, а не эти настройки |
 | `RAG_DEFAULT_LANGUAGES` | Settings class | Пути ingestion используют собственные defaults; использование этой настройки в runtime не найдено |
 
