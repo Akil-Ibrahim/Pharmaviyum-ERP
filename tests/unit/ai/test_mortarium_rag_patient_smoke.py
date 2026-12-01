@@ -37,7 +37,7 @@ class _PatientOnlyRetriever:
         self.filters_seen: list[dict] = []
 
     async def hybrid_search(
-        self, *, query, query_embedding, top_k, filters
+        self, *, query, query_embedding, top_k, filters, rrf_k=60
     ) -> list[RetrievalResult]:
         self.filters_seen.append(dict(filters))
         # Simulate a patient-scoped knowledge record: it must never be returned

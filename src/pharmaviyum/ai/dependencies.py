@@ -38,6 +38,7 @@ from src.pharmaviyum.ai.mortarium_rag.ingestion.orchestrator import (
     IngestionOrchestrator,
 )
 from src.pharmaviyum.ai.mortarium_rag.ports import LLMPort, RetrieverPort
+from src.pharmaviyum.ai.mortarium_rag.reranker import TextEmbeddingsInferenceReranker
 from src.pharmaviyum.ai.mortarium_rag.vector_store import PgVectorStore
 from src.pharmaviyum.ai.observability.tracer import ObservabilityTracer, tracer
 from src.pharmaviyum.ai.optimization.token_budget import (
@@ -205,10 +206,30 @@ class AIComponents:
             if self._initialized:
                 return
             logger.info("Initializing AI components...")
+            reranker = None
+            if settings.rag.reranker_enabled:
+                endpoint = settings.rag.reranker_endpoint
+                if endpoint is None:
+                    raise RuntimeError(
+                        "RAG_RERANKER_ENDPOINT is required when reranking is enabled"
+                    )
+                api_key = (
+                    settings.rag.reranker_api_key.get_secret_value()
+                    if settings.rag.reranker_api_key
+                    else None
+                )
+                reranker = TextEmbeddingsInferenceReranker(
+                    endpoint=endpoint,
+                    api_key=api_key,
+                    timeout_seconds=settings.rag.reranker_timeout_seconds,
+                )
+
             vector_store = PgVectorStore(
                 session_factory=db_session_factory,
                 table_name=settings.pgvector.table_name,
                 dimensions=settings.pgvector.vector_dimensions,
+                reranker=reranker,
+                rerank_top_n=settings.rag.rerank_top_n,
             )
             try:
                 await vector_store.initialize()
@@ -277,11 +298,13 @@ class AIComponents:
                 guardrails=guardrails,
                 checkpointer=self.checkpoint_saver,
                 retrieval_top_k=settings.rag.top_k,
+                rrf_k=settings.rag.rrf_k,
                 max_context_docs=settings.rag.max_context_docs,
                 max_rewrites=settings.rag.max_rewrites,
                 max_query_variations=settings.rag.max_query_variations,
                 enable_multi_query=settings.rag.enable_multi_query,
                 enable_hyde=settings.rag.enable_hyde,
+                enable_contextual_compression=settings.rag.enable_contextual_compression,
                 token_budget_manager=TokenBudgetManager(
                     budget=TokenBudget(
                         max_input_tokens=settings.token_budget.max_input_tokens,

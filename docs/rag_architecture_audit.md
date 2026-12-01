@@ -15,7 +15,7 @@ The architecture has meaningful fail-closed controls: authenticated pharmacy con
 
 **Production readiness remains unproven.** The staged end-to-end release gate must still alternate Patient A → Patient B → no patient using one client session in both streaming and non-streaming paths, with actual Redis memory and PostgreSQL checkpoint persistence. Legacy plaintext RAG checkpoint records are not automatically migrated or deleted; their retention/deletion plan and rollback behavior require approval before rollout. This static review did not execute tests or inspect production state.
 
-Other material gaps remain: Russian language/OCR/embedding quality needs measured RU/EN benchmarks; the runtime does not inject a dedicated reranker; several declared RAG settings are not wired into the runtime; and the separate `IngestionOrchestrator` is not the API's active ingestion path.
+Other material gaps remain: Russian language/OCR/embedding quality needs measured RU/EN benchmarks; the optional TEI reranker is wired but disabled until a trusted endpoint is configured; several ingestion settings are not wired into the runtime; and the separate `IngestionOrchestrator` is not the API's active ingestion path.
 
 ## Runtime map
 
@@ -25,7 +25,7 @@ Other material gaps remain: Russian language/OCR/embedding quality needs measure
 | Agent orchestration | `PharmacistAgent` LangGraph graph: router → knowledge retrieval → planner/executor loop → structured reviewer | Implemented; iteration limit is 5 |
 | Agent Harness | `AgentHarness`: memory → input guardrail → cache → model router → agent → output guardrail → memory | Implemented |
 | RAG orchestration | `LangGraphRAG` compiled `StateGraph` with explicit PostgreSQL checkpointer | Implemented |
-| Retrieval | PostgreSQL/pgvector vector search + PostgreSQL full-text search + reciprocal-rank fusion | Implemented; optional reranker is not wired |
+| Retrieval | PostgreSQL/pgvector vector search + PostgreSQL full-text search + reciprocal-rank fusion + optional TEI cross-encoder | RRF active; reranker wired behind explicit opt-in; patient-scoped requests bypass remote reranking |
 | Ingestion | API dispatches tenant-authorized Celery tasks; worker loads, preprocesses, stamps tenant metadata, chunks, embeds and persists | Active API path is implemented |
 | Operational tools | Single internal MCP registry/server with role filtering and trusted request-scoped context | Implemented; current pharmacy operations tools are read-only |
 | Evaluation | Project retrieval metrics, pharmaceutical-specific evaluators, lazy Ragas 0.4.3 adapter | Offline framework implemented; measured clinical quality is not established |
@@ -66,11 +66,11 @@ BM25 uses PostgreSQL's `simple` text-search configuration for non-English langua
 
 **Remediation:** add Russian consistently to supported API, loader, OCR, ingestion and routing configuration only after choosing/validating the embedding and OCR profile; then run a balanced, labelled RU/EN retrieval benchmark and report scores separately.
 
-### P1 — Reranking is an extension point, not an active runtime stage
+### P1 — Optional cross-encoder reranking is wired but disabled by default
 
-`PgVectorStore` accepts an optional `RerankerPort`, but `AIComponents.initialize()` constructs it without a reranker. No concrete reranker factory or runtime injection was found in the audited path. `RAG_RERANK_TOP_N` is declared in settings/template but is not consumed by runtime construction. RRF currently uses the `hybrid_search()` default `rrf_k=60`.
+`AIComponents.initialize()` now injects a `TextEmbeddingsInferenceReranker` when `RAG_RERANKER_ENABLED=true` and a trusted TEI endpoint is configured. `RAG_RERANK_TOP_N` controls the reranked result count. The adapter validates the full TEI ranking response, preserves original chunk/citation data, and does not truncate clinical evidence. Reranking failures fall back to the original RRF order. Patient-scoped retrieval is never sent to the remote reranker; it remains on the tenant-scoped RRF path.
 
-**Assessment:** hybrid vector + keyword retrieval and RRF are active; a cross-encoder or other dedicated reranker is not established as active.
+**Assessment:** cross-encoder integration is implemented as an opt-in infrastructure stage. It is not active until an operator configures a trusted endpoint; do not point it at a public third-party service unless privacy, residency, and contractual requirements have been approved.
 
 ### P1 — Several declared RAG settings are not effective runtime controls
 
@@ -82,13 +82,13 @@ BM25 uses PostgreSQL's `simple` text-search configuration for non-English langua
 | `RAG_MAX_QUERY_VARIATIONS` | `RAGSettings.max_query_variations` | Passed into `LangGraphRAG`; active |
 | `RAG_ENABLE_MULTI_QUERY` | `RAGSettings.enable_multi_query` | Passed into graph; active |
 | `RAG_ENABLE_HYDE` | `RAGSettings.enable_hyde` | Passed into graph; active |
-| `RAG_RERANK_TOP_N` | Settings/template | Not consumed; no active reranker is injected |
-| `RAG_RRF_K` | Settings class | Not passed to runtime; hybrid search uses its method default |
-| `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | Settings/template | Not passed to graph; compression node is always in the graph |
+| `RAG_RERANK_TOP_N` | `RAGSettings.rerank_top_n` | Passed to `PgVectorStore`; applied when the optional TEI reranker is enabled |
+| `RAG_RRF_K` | `RAGSettings.rrf_k` | Passed through `AIComponents` into `LangGraphRAG` and `PgVectorStore.hybrid_search`; active and validated (`>= 1`) |
+| `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | `RAGSettings.enable_contextual_compression` | Passed into `LangGraphRAG`; when false, original evidence is retained without LLM sentence scoring |
 | `RAG_MAX_CHUNK_TOKENS`, `RAG_CHUNK_OVERLAP` | Settings/template | Celery ingestion task reads per-job config with hard-coded defaults, not these settings |
 | `RAG_DEFAULT_LANGUAGES` | Settings class | Ingestion paths use their own language defaults; no runtime consumption found |
 
-**Remediation:** remove unused knobs or wire them through the active construction path, then add configuration contract tests that prove changing each supported environment variable changes runtime behavior.
+**Remediation:** benchmark the optional TEI reranker on labelled RU/EN pharmaceutical queries before enabling it in production. Keep the endpoint inside the trusted data boundary; patient-scoped retrieval bypasses remote reranking. Continue wiring the remaining ingestion settings and add contract tests.
 
 ### P1 — Ingestion has two paths with different guarantees
 
@@ -165,7 +165,7 @@ The previous synthetic benchmark dated 2026-10-15 used deterministic test double
 3. **P1:** Reconcile ingestion to one canonical path with identical tenant stamping and lifecycle guarantees.
 4. **P1:** Wire or remove ineffective RAG settings; add tests proving environment overrides affect runtime.
 5. **P1:** Decide and validate Russian language/OCR/embedding support; run separate RU and EN retrieval benchmarks.
-6. **P1:** Implement and inject a concrete reranker only if a labelled benchmark shows measurable benefit; otherwise remove the misleading rerank setting.
+6. **P1:** Run a labelled RU/EN pharmaceutical retrieval benchmark against the optional TEI reranker before enabling it in production.
 7. **P2:** Separate heuristic API confidence/safety fields from calibrated evaluation outputs.
 8. **P2:** Add claim-level citation/clinical-claim evaluation against pharmacist-reviewed gold labels.
 9. **P2:** Complete PHI checkpoint/memory retention, deletion, backup and restore operational policy.

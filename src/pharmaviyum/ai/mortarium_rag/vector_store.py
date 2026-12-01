@@ -28,15 +28,19 @@ class PgVectorStore:
         table_name: str = "document_chunks",
         dimensions: int = 1024,
         reranker: RerankerPort | None = None,
+        rerank_top_n: int = 5,
     ) -> None:
         if not self._IDENTIFIER_RE.fullmatch(table_name):
             raise ValueError("table_name must be a simple SQL identifier")
         if dimensions <= 0:
             raise ValueError("dimensions must be positive")
+        if rerank_top_n <= 0:
+            raise ValueError("rerank_top_n must be positive")
         self.session_factory = session_factory
         self.table_name = table_name
         self.dimensions = dimensions
         self.reranker = reranker
+        self.rerank_top_n = rerank_top_n
 
     async def initialize(self) -> None:
         """Verify the Alembic-managed pgvector schema without issuing DDL."""
@@ -247,15 +251,22 @@ class PgVectorStore:
         fused = self._reciprocal_rank_fusion([vector_results, bm25_results], k=rrf_k)
         active_reranker = reranker or self.reranker
         if active_reranker and fused:
-            try:
-                fused = await active_reranker.rerank(
-                    query=query, results=fused[: top_k * 3], top_k=top_k
-                )
-            except Exception as exc:
-                logger.warning(
-                    "Reranking failed; using fused retrieval results",
-                    extra={"error_type": type(exc).__name__},
-                )
+            # Patient-scoped queries may contain PHI. Never send them to a remote
+            # reranker; retain the tenant-scoped RRF result instead.
+            if metadata_filters.get("patient_id") is not None:
+                logger.info("Skipping remote reranking for patient-scoped retrieval")
+            else:
+                try:
+                    fused = await active_reranker.rerank(
+                        query=query,
+                        results=fused[: top_k * 3],
+                        top_k=min(top_k, self.rerank_top_n),
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "Reranking failed; using fused retrieval results",
+                        extra={"error_type": type(exc).__name__},
+                    )
         return fused[:top_k]
 
     def _reciprocal_rank_fusion(

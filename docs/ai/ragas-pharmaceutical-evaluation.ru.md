@@ -69,3 +69,64 @@ Production-установка не выбирает группу `eval`, поэ�
 ## Конфиденциальность
 
 Датасеты оценки не должны содержать идентифицируемые данные пациентов. Не передавайте идентификаторы пациентов, текст рецептов, prompts, найденные записи пациентов или PHI сторонним judge-моделям. Храните агрегированные оценки и обезличенные ID кейсов; подробные артефакты оценки должны быть защищены контролем доступа и политикой хранения.
+
+
+## Воспроизводимый двуязычный retrieval benchmark
+
+Существующий набор из 300 запросов на английском остаётся режимом по умолчанию.
+Отдельный сбалансированный синтетический SOP-набор содержит 30 запросов на
+английском и 30 на русском по шести парным документам-источникам:
+
+```bash
+uv run python scripts/evaluate_rag_retrieval.py \
+  --dataset-scope bilingual \
+  --embedding-provider configured \
+  --top-k 5 \
+  --concurrency 1 \
+  --output artifacts/rag-retrieval-bilingual.json
+```
+
+Проект работает на CPython 3.15, где optional FastEmbed helper не
+устанавливается. Поэтому двуязычный набор требует настроенного embedding
+provider (с `USE_CLOUD_LLM=true` и одним из вариантов: `CLOUD_LLM_PROVIDER=gemini` + `GEMINI_API_KEY`, либо `CLOUD_LLM_PROVIDER=groq` / `qwencloud` + `OPENAI_API_KEY` для OpenAI embeddings) и явно мультиязычной модели: `text-embedding-3-small`,
+`text-embedding-3-large` или `gemini-embedding-001`. Произвольные модели
+отклоняются: нельзя без проверки считать их мультиязычными. Исторический
+англоязычный benchmark продолжает использовать локальную
+`BAAI/bge-small-en-v1.5` в среде, где FastEmbed установлен; иначе используйте
+configured provider.
+
+JSON-отчёт сохраняет SHA-256 датасета и runner, revision кода, модель,
+количество запросов по языкам и отдельные Recall@k, Precision@k, MRR и nDCG
+для `en` и `ru`. В каждой группе языка запроса 18 gold-меток относятся к
+тому же языку, а 12 — к другому. Метрики cross-language retrieval также
+считаются отдельно: например, русские запросы могут иметь английские документы
+в качестве эталонных источников и наоборот. Корпус и запросы — синтетические примеры операционных SOP,
+а не доказательство качества клинического поиска лекарств. Запускайте тест
+на отдельной disposable PostgreSQL базе с pgvector; укажите `PGVECTOR_DATABASE_URL`. Production database и
+данные пациентов не нужны. Сравнивайте отчёты только при одинаковых модели,
+hash датасета, top-k и retrieval-конфигурации.
+
+Runner поддерживает контролируемое сравнение RRF и RRF + reranker через
+`RAG_RERANKER_ENABLED`. Сравнение нельзя считать завершённым, пока оба запуска
+не выполнены с одинаковыми dataset hash, embedding model, порядком запросов,
+top-k и эквивалентным содержимым disposable database. В отчёте нужны парные
+изменения по каждому запросу и агрегированные метрики.
+
+
+### Сравнение RRF и RRF + reranker
+
+Runner использует `RAG_RRF_K` из конфигурации и подключает TEI reranker,
+если `RAG_RERANKER_ENABLED=true`. Для честного сравнения запустите два
+отдельных процесса на одном и том же revision, dataset hash, модели, top-k и
+базе с одинаковым составом данных:
+
+```bash
+RAG_RERANKER_ENABLED=false uv run python scripts/evaluate_rag_retrieval.py --dataset-scope bilingual --embedding-provider configured --output artifacts/rag-rrf.json
+RAG_RERANKER_ENABLED=true RAG_RERANKER_ENDPOINT=https://<trusted-private-tei-endpoint> uv run python scripts/evaluate_rag_retrieval.py --dataset-scope bilingual --embedding-provider configured --output artifacts/rag-reranked.json
+```
+
+Для второго запуска endpoint должен быть доступен и доверен, а при необходимости
+укажите `RAG_RERANKER_API_KEY`. Отчёт фиксирует `rrf_k`, состояние reranker и
+`rerank_top_n`; сопоставьте per-query результаты и метрики, а не только
+агрегат. Не включайте удалённый reranker для production patient data без
+отдельного security/privacy review.

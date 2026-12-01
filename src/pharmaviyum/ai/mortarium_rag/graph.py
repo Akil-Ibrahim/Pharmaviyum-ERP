@@ -61,6 +61,7 @@ class LangGraphRAG:
         guardrails: GuardrailsPort | None = None,
         checkpointer: Any | None = None,
         retrieval_top_k: int = RETRIEVAL_TOP_K,
+        rrf_k: int = 60,
         max_context_docs: int = MAX_CONTEXT_DOCS,
         max_rewrites: int = MAX_REWRITES,
         max_query_variations: int = 2,
@@ -70,6 +71,7 @@ class LangGraphRAG:
         max_retrieval_concurrency: int = MAX_RETRIEVAL_CONCURRENCY,
         max_grading_concurrency: int = MAX_GRADING_CONCURRENCY,
         execution_timeout_seconds: float = 90.0,
+        enable_contextual_compression: bool = True,
     ) -> None:
         if checkpointer is None:
             raise ValueError(
@@ -83,6 +85,8 @@ class LangGraphRAG:
         self.guardrails = guardrails
         if retrieval_top_k < 1 or max_context_docs < 1:
             raise ValueError("RAG retrieval and context limits must be positive")
+        if rrf_k < 1:
+            raise ValueError("RAG reciprocal-rank fusion k must be positive")
         if max_rewrites < 0 or max_query_variations < 1:
             raise ValueError("RAG rewrite/query variation limits are invalid")
         if max_retrieval_concurrency < 1 or max_grading_concurrency < 1:
@@ -90,6 +94,7 @@ class LangGraphRAG:
         if execution_timeout_seconds <= 0:
             raise ValueError("RAG execution timeout must be positive")
         self.retrieval_top_k = retrieval_top_k
+        self.rrf_k = rrf_k
         self.max_context_docs = max_context_docs
         self.max_rewrites = max_rewrites
         self.max_query_variations = max_query_variations
@@ -98,6 +103,7 @@ class LangGraphRAG:
         self.execution_timeout_seconds = execution_timeout_seconds
         self.enable_multi_query = enable_multi_query
         self.enable_hyde = enable_hyde
+        self.enable_contextual_compression = enable_contextual_compression
         self.token_budget_manager = token_budget_manager or TokenBudgetManager()
         self.transformer = QueryTransformer(llm=self.fast_llm)
         self.compressor = ContextualCompressor(llm=self.fast_llm)
@@ -296,6 +302,7 @@ class LangGraphRAG:
             query_embedding=query_embedding,
             top_k=self.retrieval_top_k,
             filters=filters,
+            rrf_k=self.rrf_k,
         )
 
     async def retrieve_node(self, state: RAGState) -> dict[str, Any]:
@@ -458,6 +465,13 @@ class LangGraphRAG:
         started = time.perf_counter()
         success = False
         try:
+            if not self.enable_contextual_compression:
+                original_context = ContextualCompressor._build_compressed_text(
+                    [(result, result.chunk.content) for result in state["graded"]]
+                )
+                success = True
+                return {"compressed_context": original_context}
+
             ctx = state["context"]
             compressed = await self.compressor.compress(
                 query=state["question"],

@@ -238,7 +238,7 @@ async def test_retrieval_fanout_respects_concurrency_limit(rag: LangGraphRAG):
             self.active = 0
             self.max_active = 0
 
-        async def hybrid_search(self, query, query_embedding, top_k, filters):
+        async def hybrid_search(self, query, query_embedding, top_k, filters, rrf_k=60):
             self.active += 1
             self.max_active = max(self.max_active, self.active)
             try:
@@ -252,6 +252,7 @@ async def test_retrieval_fanout_respects_concurrency_limit(rag: LangGraphRAG):
     rag.vector_store = store
     rag.max_retrieval_concurrency = 2
     rag.retrieval_top_k = 5
+    rag.rrf_k = 60
     rag.max_context_docs = 10
     context = QueryContext(user_id="user-1", pharmacy_id=7)
 
@@ -277,7 +278,7 @@ async def test_retrieval_propagates_task_cancellation(rag: LangGraphRAG):
             return [0.1, 0.2]
 
     class _Store:
-        async def hybrid_search(self, query, query_embedding, top_k, filters):
+        async def hybrid_search(self, query, query_embedding, top_k, filters, rrf_k=60):
             raise asyncio.CancelledError()
 
     rag.embeddings = _Embeddings()
@@ -447,3 +448,106 @@ def test_rag_checkpoint_thread_id_rejects_invalid_explicit_ids(
             thread_id,
             QueryContext(user_id="user-1", pharmacy_id=7),
         )
+
+
+@pytest.mark.asyncio
+async def test_retrieve_one_passes_configured_rrf_k(rag: LangGraphRAG) -> None:
+    class _Embeddings:
+        async def embed(self, query):
+            return [0.1, 0.2]
+
+    class _Store:
+        def __init__(self):
+            self.received = None
+
+        async def hybrid_search(self, query, query_embedding, top_k, filters, rrf_k=60):
+            self.received = {
+                "query": query,
+                "query_embedding": query_embedding,
+                "top_k": top_k,
+                "filters": filters,
+                "rrf_k": rrf_k,
+            }
+            return []
+
+    store = _Store()
+    rag.embeddings = _Embeddings()
+    rag.vector_store = store
+    rag.retrieval_top_k = 7
+    rag.rrf_k = 23
+    filters = {"pharmacy_id": 7, "access_level": "pharmacy"}
+
+    result = await rag._retrieve_one("medicine query", filters)
+
+    assert result == []
+    assert store.received == {
+        "query": "medicine query",
+        "query_embedding": [0.1, 0.2],
+        "top_k": 7,
+        "filters": filters,
+        "rrf_k": 23,
+    }
+
+
+def test_rag_rrf_k_must_be_positive() -> None:
+    from unittest.mock import MagicMock
+
+    with pytest.raises(ValueError, match="reciprocal-rank fusion"):
+        LangGraphRAG(
+            vector_store=MagicMock(),
+            embeddings=MagicMock(),
+            llm=MagicMock(),
+            checkpointer=MagicMock(),
+            rrf_k=0,
+        )
+
+
+@pytest.mark.asyncio
+async def test_compress_node_preserves_original_citations_when_compression_disabled(
+    rag: LangGraphRAG,
+) -> None:
+    rag.enable_contextual_compression = False
+    rag.compressor = AsyncMock()
+    chunk = SimpleNamespace(
+        id=123,
+        metadata={"source": "drug-label.pdf", "version": "2026-01"},
+        chunk_type="clinical_reference",
+        content="Omeprazole is supplied as delayed-release capsules.",
+    )
+    result = SimpleNamespace(chunk=chunk, score=0.9)
+    state = {
+        "question": "What is the dosage form?",
+        "context": SimpleNamespace(language="en", country="US"),
+        "graded": [result],
+    }
+
+    output = await rag.compress_node(state)
+
+    assert "[src-123]" in output["compressed_context"]
+    assert (
+        "Omeprazole is supplied as delayed-release capsules."
+        in output["compressed_context"]
+    )
+    rag.compressor.compress.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_compress_node_uses_compressor_when_enabled(rag: LangGraphRAG) -> None:
+    rag.enable_contextual_compression = True
+    rag.compressor = SimpleNamespace(
+        compress=AsyncMock(return_value=SimpleNamespace(compressed_text="[src-1] kept"))
+    )
+    state = {
+        "question": "Question",
+        "context": SimpleNamespace(language="ru", country="UA"),
+        "graded": [],
+    }
+
+    output = await rag.compress_node(state)
+
+    assert output["compressed_context"] == "[src-1] kept"
+    rag.compressor.compress.assert_awaited_once_with(
+        query="Question",
+        retrieved=[],
+        context={"language": "ru", "country": "UA"},
+    )

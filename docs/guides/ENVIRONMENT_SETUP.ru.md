@@ -145,16 +145,16 @@ Mortarium использует LangGraph для оркестрации pharmacis
 - `RAG_MAX_QUERY_VARIATIONS`
 - `RAG_ENABLE_HYDE`
 - `RAG_ENABLE_MULTI_QUERY`
+- `RAG_RRF_K` — константа reciprocal-rank fusion (по умолчанию 60, значение должно быть >= 1)
 
-Некоторые переменные объявлены в settings или `.env.example`, но пока не являются эффективными runtime controls:
+`RAG_RERANK_TOP_N` активен при включённом опциональном TEI reranker. Настройте `RAG_RERANKER_ENABLED=true`, `RAG_RERANKER_ENDPOINT` и при необходимости `RAG_RERANKER_API_KEY`; endpoint должен находиться внутри доверенного контура обработки данных. Patient-scoped retrieval обходит удалённый reranking. TEI-сервис загружает cross-encoder модель при собственном развёртывании; приложение принимает базовый URL сервиса или полный URL `/rerank`. Для RU/EN можно оценить мультиязычную TEI-совместимую модель `Alibaba-NLP/gte-multilingual-reranker-base`.
 
-- `RAG_RERANK_TOP_N` — reranker не внедрён;
-- `RAG_RRF_K` — hybrid search использует значение метода по умолчанию;
-- `RAG_ENABLE_CONTEXTUAL_COMPRESSION` — compression node всегда включён;
+Следующие параметры всё ещё требуют подключения к ingestion runtime:
+
 - `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` — Celery worker использует defaults конфигурации задачи;
 - `RAG_DEFAULT_LANGUAGES` — ingestion loaders имеют отдельные defaults.
 
-Перед использованием этих параметров изучите [аудит архитектуры Mortarium/RAG](../rag_architecture_audit.ru.md).
+`RAG_RRF_K` и `RAG_ENABLE_CONTEXTUAL_COMPRESSION` уже являются активными параметрами LangGraph RAG pipeline. См. [аудит архитектуры Mortarium/RAG](../rag_architecture_audit.ru.md).
 
 Настройки агента включают лимиты итераций/истории и checkpoint configuration. Наличие HITL/safety settings не доказывает, что полный approval workflow включён. MCP-инструменты фильтруются по ролям и требуют доверенного tenant context. Запись запрещена, пока не настроен trusted approval verifier. Права инструментов должны быть минимальными; память диалога и checkpoints необходимо связывать с тем же patient scope, что и запрос.
 

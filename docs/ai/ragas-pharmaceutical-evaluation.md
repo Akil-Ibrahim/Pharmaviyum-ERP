@@ -99,3 +99,63 @@ Evaluation datasets must not contain identifiable patient information. Do not
 send patient identifiers, prescription text, prompts, retrieved patient records
 or PHI to third-party judges. Store aggregate scores and sanitized case IDs;
 apply access control and retention to detailed evaluation artifacts.
+
+## Reproducible bilingual retrieval slice
+
+The retrieval runner keeps the historical 300-query English benchmark as its
+default. A separate, balanced synthetic SOP slice contains 30 English and 30
+Russian queries over six paired source documents:
+
+```bash
+uv run python scripts/evaluate_rag_retrieval.py \
+  --dataset-scope bilingual \
+  --embedding-provider configured \
+  --top-k 5 \
+  --concurrency 1 \
+  --output artifacts/rag-retrieval-bilingual.json
+```
+
+The project targets CPython 3.15, where the optional FastEmbed helper is not
+installed. Therefore the bilingual slice requires the configured embedding
+provider (set `USE_CLOUD_LLM=true` and either `CLOUD_LLM_PROVIDER=gemini` with `GEMINI_API_KEY`, or `CLOUD_LLM_PROVIDER=groq` / `qwencloud` with `OPENAI_API_KEY` for the separately configured OpenAI embedding provider) and an explicitly multilingual model: `text-embedding-3-small`,
+`text-embedding-3-large`, or `gemini-embedding-001`. Arbitrary configured
+models are rejected rather than silently assumed to be multilingual. The
+historical full English benchmark continues to use local
+`BAAI/bge-small-en-v1.5` when run in an environment that has FastEmbed
+available; otherwise use the configured provider.
+
+The JSON report records the dataset SHA-256, runner SHA-256, code revision,
+model, per-language query counts, and separate Recall@k, Precision@k, MRR and
+nDCG for `en` and `ru`. Each query-language group includes 18 same-language
+and 12 cross-language gold labels; cross-language metrics are also reported
+separately. For example, Russian queries can be labeled against English source
+chunks and vice versa. The corpus and queries are synthetic operational
+SOP examples; they do not establish clinical medication retrieval quality.
+Set `PGVECTOR_DATABASE_URL` and run against a disposable PostgreSQL database with pgvector. No production
+database or patient data is required. Compare reports only when model,
+dataset hash, top-k and retrieval configuration are held constant.
+
+The runner supports a controlled RRF-versus-RRF-plus-reranker comparison through
+`RAG_RERANKER_ENABLED`. The comparison is not considered complete until both
+runs have actually executed against the same dataset hash, embedding model,
+query order, top-k and equivalent disposable database contents; report paired
+per-query deltas as well as aggregate metrics.
+
+
+### Comparing RRF with RRF + reranker
+
+The runner uses configured `RAG_RRF_K` and attaches the TEI reranker when
+`RAG_RERANKER_ENABLED=true`. For a controlled comparison, run two separate
+processes on the same code revision, dataset hash, embedding model, top-k, and
+equivalent disposable database contents:
+
+```bash
+RAG_RERANKER_ENABLED=false uv run python scripts/evaluate_rag_retrieval.py --dataset-scope bilingual --embedding-provider configured --output artifacts/rag-rrf.json
+RAG_RERANKER_ENABLED=true RAG_RERANKER_ENDPOINT=https://<trusted-private-tei-endpoint> uv run python scripts/evaluate_rag_retrieval.py --dataset-scope bilingual --embedding-provider configured --output artifacts/rag-reranked.json
+```
+
+For the second run, the endpoint must be reachable and trusted; set
+`RAG_RERANKER_API_KEY` if required. The report records `rrf_k`, reranker
+enabled state, and `rerank_top_n`. Compare per-query outcomes as well as
+aggregate metrics. Do not enable a remote reranker for production patient data
+without a separate security and privacy review.
