@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Literal
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -153,13 +153,28 @@ class RAGSettings(BaseSettings):
     max_context_docs: int = 12
     max_rewrites: int = 2
     max_query_variations: int = 2
-    rerank_top_n: int = 5
+    rerank_top_n: int = Field(default=5, ge=1)
+    reranker_enabled: bool = False
+    reranker_endpoint: str | None = None
+    reranker_api_key: SecretStr | None = None
+    reranker_timeout_seconds: float = Field(default=10.0, gt=0)
     rrf_k: int = Field(default=60, ge=1)
     similarity_threshold: float = 0.70
     enable_hyde: bool = True
     enable_multi_query: bool = True
     enable_contextual_compression: bool = True
     default_languages: list[str] = ["vi", "en", "ru", "ar", "th", "id"]
+
+    @model_validator(mode="after")
+    def validate_reranker_configuration(self) -> "RAGSettings":
+        if self.reranker_enabled:
+            if not self.reranker_endpoint:
+                raise ValueError(
+                    "RAG_RERANKER_ENDPOINT is required when reranking is enabled"
+                )
+            if not self.reranker_endpoint.startswith(("http://", "https://")):
+                raise ValueError("RAG_RERANKER_ENDPOINT must use HTTP or HTTPS")
+        return self
 
 
 class TokenBudgetSettings(BaseSettings):
