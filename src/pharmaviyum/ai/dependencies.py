@@ -38,6 +38,7 @@ from src.pharmaviyum.ai.mortarium_rag.ingestion.orchestrator import (
     IngestionOrchestrator,
 )
 from src.pharmaviyum.ai.mortarium_rag.ports import LLMPort, RetrieverPort
+from src.pharmaviyum.ai.mortarium_rag.reranker import TextEmbeddingsInferenceReranker
 from src.pharmaviyum.ai.mortarium_rag.vector_store import PgVectorStore
 from src.pharmaviyum.ai.observability.tracer import ObservabilityTracer, tracer
 from src.pharmaviyum.ai.optimization.token_budget import (
@@ -205,10 +206,30 @@ class AIComponents:
             if self._initialized:
                 return
             logger.info("Initializing AI components...")
+            reranker = None
+            if settings.rag.reranker_enabled:
+                endpoint = settings.rag.reranker_endpoint
+                if endpoint is None:
+                    raise RuntimeError(
+                        "RAG_RERANKER_ENDPOINT is required when reranking is enabled"
+                    )
+                api_key = (
+                    settings.rag.reranker_api_key.get_secret_value()
+                    if settings.rag.reranker_api_key
+                    else None
+                )
+                reranker = TextEmbeddingsInferenceReranker(
+                    endpoint=endpoint,
+                    api_key=api_key,
+                    timeout_seconds=settings.rag.reranker_timeout_seconds,
+                )
+
             vector_store = PgVectorStore(
                 session_factory=db_session_factory,
                 table_name=settings.pgvector.table_name,
                 dimensions=settings.pgvector.vector_dimensions,
+                reranker=reranker,
+                rerank_top_n=settings.rag.rerank_top_n,
             )
             try:
                 await vector_store.initialize()
