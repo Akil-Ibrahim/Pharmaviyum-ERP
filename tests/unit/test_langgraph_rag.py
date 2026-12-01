@@ -278,7 +278,7 @@ async def test_retrieval_propagates_task_cancellation(rag: LangGraphRAG):
             return [0.1, 0.2]
 
     class _Store:
-        async def hybrid_search(self, query, query_embedding, top_k, filters):
+        async def hybrid_search(self, query, query_embedding, top_k, filters, rrf_k=60):
             raise asyncio.CancelledError()
 
     rag.embeddings = _Embeddings()
