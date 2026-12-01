@@ -80,9 +80,7 @@ async def test_tei_reranker_rejects_incomplete_response():
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=[{"index": 0, "score": 0.8}])
 
-    async with httpx.AsyncClient(
-        transport=httpx.MockTransport(handler)
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         reranker = TextEmbeddingsInferenceReranker(
             endpoint="http://tei.internal/rerank",
             client=client,
