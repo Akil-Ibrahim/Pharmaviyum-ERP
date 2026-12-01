@@ -99,3 +99,38 @@ Evaluation datasets must not contain identifiable patient information. Do not
 send patient identifiers, prescription text, prompts, retrieved patient records
 or PHI to third-party judges. Store aggregate scores and sanitized case IDs;
 apply access control and retention to detailed evaluation artifacts.
+
+## Reproducible bilingual retrieval slice
+
+The retrieval runner keeps the historical 300-query English benchmark as its
+default. A separate, balanced synthetic SOP slice contains 30 English and 30
+Russian queries over six paired source documents:
+
+```bash
+uv run python scripts/evaluate_rag_retrieval.py \
+  --dataset-scope bilingual \
+  --embedding-provider fastembed \
+  --top-k 5 \
+  --concurrency 1 \
+  --output artifacts/rag-retrieval-bilingual.json
+```
+
+The bilingual slice pins the local FastEmbed model
+`intfloat/multilingual-e5-small` (384 dimensions); it rejects the configured
+provider mode rather than silently assuming an arbitrary configured embedding
+model is multilingual. The full English benchmark continues to use
+`BAAI/bge-small-en-v1.5`.
+
+The JSON report records the dataset SHA-256, runner SHA-256, code revision,
+model, per-language query counts, and Recall@k, Precision@k, MRR and nDCG
+separately for `en` and `ru`. The corpus and queries are synthetic operational
+SOP examples; they do not establish clinical medication retrieval quality.
+Run against a disposable PostgreSQL database with pgvector. No production
+database or patient data is required. Compare reports only when model,
+dataset hash, top-k and retrieval configuration are held constant.
+
+This is a reproducible multilingual retrieval measurement, not yet an
+RRF-versus-reranker experiment: the runner measures the currently configured
+hybrid retrieval path. A controlled reranker comparison must run both paths
+against the same embeddings, corpus, query order and top-k, then report the
+paired per-query deltas.
