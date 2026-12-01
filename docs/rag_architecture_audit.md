@@ -83,12 +83,12 @@ BM25 uses PostgreSQL's `simple` text-search configuration for non-English langua
 | `RAG_ENABLE_MULTI_QUERY` | `RAGSettings.enable_multi_query` | Passed into graph; active |
 | `RAG_ENABLE_HYDE` | `RAGSettings.enable_hyde` | Passed into graph; active |
 | `RAG_RERANK_TOP_N` | Settings/template | Not consumed; no active reranker is injected |
-| `RAG_RRF_K` | Settings class | Not passed to runtime; hybrid search uses its method default |
+| `RAG_RRF_K` | `RAGSettings.rrf_k` | Passed through `AIComponents` into `LangGraphRAG` and `PgVectorStore.hybrid_search`; active and validated (`>= 1`) |
 | `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | Settings/template | Not passed to graph; compression node is always in the graph |
 | `RAG_MAX_CHUNK_TOKENS`, `RAG_CHUNK_OVERLAP` | Settings/template | Celery ingestion task reads per-job config with hard-coded defaults, not these settings |
 | `RAG_DEFAULT_LANGUAGES` | Settings class | Ingestion paths use their own language defaults; no runtime consumption found |
 
-**Remediation:** remove unused knobs or wire them through the active construction path, then add configuration contract tests that prove changing each supported environment variable changes runtime behavior.
+**Remediation:** continue wiring the remaining unused knobs through the active construction path and add configuration contract tests. `RAG_RRF_K` is now wired and covered by runtime-propagation and validation tests in the current PR.
 
 ### P1 — Ingestion has two paths with different guarantees
 
