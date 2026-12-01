@@ -89,9 +89,7 @@ class TextEmbeddingsInferenceReranker(RerankerPort):
         if len(scores_by_index) != len(results):
             raise ValueError("TEI reranker omitted one or more candidates")
 
-        ordered = sorted(
-            scores_by_index.items(), key=lambda item: (-item[1], item[0])
-        )
+        ordered = sorted(scores_by_index.items(), key=lambda item: (-item[1], item[0]))
         return [
             RetrievalResult(
                 chunk=results[index].chunk,
