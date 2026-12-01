@@ -15,6 +15,7 @@ class RetrieverPort(Protocol):
         query_embedding: Sequence[float],
         top_k: int,
         filters: dict[str, Any],
+        rrf_k: int = 60,
     ) -> list[RetrievalResult]: ...
 
 
