@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Dashboard } from '@/features/dashboard'
+import { Main } from '@/components/layout/main'
+
+function EmptyDashboard() {
+  return <Main aria-label='Dashboard' className='min-h-[60vh]' />
+}
 
 export const Route = createFileRoute('/_authenticated/')({
-  component: Dashboard,
+  component: EmptyDashboard,
 })
