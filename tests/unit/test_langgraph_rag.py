@@ -460,9 +460,7 @@ async def test_retrieve_one_passes_configured_rrf_k(rag: LangGraphRAG) -> None:
         def __init__(self):
             self.received = None
 
-        async def hybrid_search(
-            self, query, query_embedding, top_k, filters, rrf_k=60
-        ):
+        async def hybrid_search(self, query, query_embedding, top_k, filters, rrf_k=60):
             self.received = {
                 "query": query,
                 "query_embedding": query_embedding,
