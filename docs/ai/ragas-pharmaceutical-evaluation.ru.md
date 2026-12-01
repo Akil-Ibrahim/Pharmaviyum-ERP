@@ -88,7 +88,7 @@ uv run python scripts/evaluate_rag_retrieval.py \
 
 Проект работает на CPython 3.15, где optional FastEmbed helper не
 устанавливается. Поэтому двуязычный набор требует настроенного embedding
-provider (с `USE_CLOUD_LLM=true`, `CLOUD_LLM_PROVIDER=openai` или `gemini` и соответствующим API key) и явно мультиязычной модели: `text-embedding-3-small`,
+provider (с `USE_CLOUD_LLM=true` и одним из вариантов: `CLOUD_LLM_PROVIDER=gemini` + `GEMINI_API_KEY`, либо `CLOUD_LLM_PROVIDER=groq` / `qwencloud` + `OPENAI_API_KEY` для OpenAI embeddings) и явно мультиязычной модели: `text-embedding-3-small`,
 `text-embedding-3-large` или `gemini-embedding-001`. Произвольные модели
 отклоняются: нельзя без проверки считать их мультиязычными. Исторический
 англоязычный benchmark продолжает использовать локальную
@@ -106,11 +106,11 @@ JSON-отчёт сохраняет SHA-256 датасета и runner, revision 
 данные пациентов не нужны. Сравнивайте отчёты только при одинаковых модели,
 hash датасета, top-k и retrieval-конфигурации.
 
-Это воспроизводимое измерение мультиязычного и cross-language retrieval, но
-пока не эксперимент RRF против reranker: runner измеряет текущий настроенный
-hybrid retrieval path. Для корректного сравнения reranker нужно выполнить оба
-пути на одинаковых embeddings, корпусе, порядке запросов и top-k, а затем
-посчитать парные изменения метрик по каждому запросу.
+Runner поддерживает контролируемое сравнение RRF и RRF + reranker через
+`RAG_RERANKER_ENABLED`. Сравнение нельзя считать завершённым, пока оба запуска
+не выполнены с одинаковыми dataset hash, embedding model, порядком запросов,
+top-k и эквивалентным содержимым disposable database. В отчёте нужны парные
+изменения по каждому запросу и агрегированные метрики.
 
 
 ### Сравнение RRF и RRF + reranker
