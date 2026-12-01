@@ -84,7 +84,7 @@ BM25 uses PostgreSQL's `simple` text-search configuration for non-English langua
 | `RAG_ENABLE_HYDE` | `RAGSettings.enable_hyde` | Passed into graph; active |
 | `RAG_RERANK_TOP_N` | Settings/template | Not consumed; no active reranker is injected |
 | `RAG_RRF_K` | `RAGSettings.rrf_k` | Passed through `AIComponents` into `LangGraphRAG` and `PgVectorStore.hybrid_search`; active and validated (`>= 1`) |
-| `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | Settings/template | Not passed to graph; compression node is always in the graph |
+| `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | `RAGSettings.enable_contextual_compression` | Passed into `LangGraphRAG`; when false, original evidence is retained without LLM sentence scoring |
 | `RAG_MAX_CHUNK_TOKENS`, `RAG_CHUNK_OVERLAP` | Settings/template | Celery ingestion task reads per-job config with hard-coded defaults, not these settings |
 | `RAG_DEFAULT_LANGUAGES` | Settings class | Ingestion paths use their own language defaults; no runtime consumption found |
 
