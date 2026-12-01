@@ -102,7 +102,7 @@ Evaluation results must identify dataset, model, prompt, embedding and index ver
 ## Runtime caveats
 
 - `PgVectorStore` performs vector search plus PostgreSQL full-text search and reciprocal-rank fusion. A `RerankerPort` is optional, but no concrete reranker is injected by the current `AIComponents` runtime; `RAG_RERANK_TOP_N` is not an effective runtime control.
-- `RAG_RRF_K` is now passed from `RAGSettings` through `AIComponents` into `LangGraphRAG` and hybrid retrieval, with positive-value validation. `RAG_ENABLE_CONTEXTUAL_COMPRESSION` is declared but is not passed to `LangGraphRAG`; the compression node is always part of the compiled graph. `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` and `RAG_CHUNK_OVERLAP` still need configuration-wiring review. The current Celery ingestion task uses per-job values with hard-coded defaults for chunk size/overlap.
+- `RAG_RRF_K` and `RAG_ENABLE_CONTEXTUAL_COMPRESSION` are passed from `RAGSettings` through `AIComponents` into the active LangGraph RAG pipeline. Compression can be disabled without losing source text or citation IDs. `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` and `RAG_CHUNK_OVERLAP` still need ingestion configuration-wiring review. The current Celery ingestion task uses per-job values with hard-coded defaults for chunk size/overlap.
 - The model router uses query-length, keyword and context heuristics. It is not a validated clinical-risk classifier. The API's current confidence and safety-score fields are fixed warning-dependent presentation heuristics, not calibrated clinical probabilities.
 
 ## Agent Harness and memory
