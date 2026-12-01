@@ -147,14 +147,13 @@ Mortarium использует LangGraph для оркестрации pharmacis
 - `RAG_ENABLE_MULTI_QUERY`
 - `RAG_RRF_K` — константа reciprocal-rank fusion (по умолчанию 60, значение должно быть >= 1)
 
-Некоторые переменные объявлены в settings или `.env.example`, но пока не являются эффективными runtime controls:
+Следующие параметры всё ещё требуют подключения к runtime:
 
-- `RAG_RERANK_TOP_N` — reranker не внедрён;
-- `RAG_ENABLE_CONTEXTUAL_COMPRESSION` — compression node всегда включён;
+- `RAG_RERANK_TOP_N` — конкретный reranker ещё не внедрён;
 - `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` — Celery worker использует defaults конфигурации задачи;
 - `RAG_DEFAULT_LANGUAGES` — ingestion loaders имеют отдельные defaults.
 
-Перед использованием этих параметров изучите [аудит архитектуры Mortarium/RAG](../rag_architecture_audit.ru.md).
+`RAG_RRF_K` и `RAG_ENABLE_CONTEXTUAL_COMPRESSION` уже являются активными параметрами LangGraph RAG pipeline. См. [аудит архитектуры Mortarium/RAG](../rag_architecture_audit.ru.md).
 
 Настройки агента включают лимиты итераций/истории и checkpoint configuration. Наличие HITL/safety settings не доказывает, что полный approval workflow включён. MCP-инструменты фильтруются по ролям и требуют доверенного tenant context. Запись запрещена, пока не настроен trusted approval verifier. Права инструментов должны быть минимальными; память диалога и checkpoints необходимо связывать с тем же patient scope, что и запрос.
 
