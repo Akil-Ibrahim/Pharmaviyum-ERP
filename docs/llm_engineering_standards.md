@@ -33,7 +33,7 @@ The following RAG controls are currently passed from `RAGSettings` into the acti
 | `enable_hyde` | `RAG_ENABLE_HYDE` | true | Enable HyDE model call |
 | `rrf_k` | `RAG_RRF_K` | 60 | Reciprocal-rank fusion constant; must be >= 1 |
 
-The following settings still require runtime-wiring work: `RAG_RERANK_TOP_N` (no concrete reranker is injected), `RAG_DEFAULT_LANGUAGES` (ingestion paths use separate defaults), `RAG_MAX_CHUNK_TOKENS` and `RAG_CHUNK_OVERLAP` (the Celery task uses per-job config with hard-coded defaults). `RAG_RRF_K` and `RAG_ENABLE_CONTEXTUAL_COMPRESSION` are wired into the active LangGraph retrieval path and covered by unit contracts.
+`RAG_RERANK_TOP_N` is passed to `PgVectorStore` and applied when the optional TEI reranker is enabled. Reranking remains disabled by default; configure a trusted private endpoint before enabling it. Patient-scoped retrieval bypasses remote reranking. `RAG_DEFAULT_LANGUAGES` (ingestion paths use separate defaults), `RAG_MAX_CHUNK_TOKENS` and `RAG_CHUNK_OVERLAP` (the Celery task uses per-job config with hard-coded defaults) still require ingestion runtime wiring. `RAG_RRF_K` and `RAG_ENABLE_CONTEXTUAL_COMPRESSION` are active controls covered by unit contracts.
 
 Token budget controls use `AI_TOKEN_MAX_INPUT_TOKENS` (default 6000), `AI_TOKEN_MAX_OUTPUT_TOKENS` (default 500), and `AI_TOKEN_SAFETY_MARGIN_TOKENS` (default 256). The input limit is preflight-enforced. The output limit is a configured target until each provider adapter explicitly maps it to its native generation parameter. The defaults preserve the current retrieval behavior. Tune them only with retrieval-quality and answer-quality evaluations. A smaller Top-K is not automatically better if it drops clinically important evidence.
 
@@ -156,7 +156,7 @@ Implemented in the runtime:
 Known implementation gaps:
 - Conversation memory and both graph checkpoint thread identities are not bound to patient ID. The RAG checkpoint thread ID is also a plaintext pharmacy/user/session composite, unlike the HMAC-backed agent checkpoint and memory key. These are patient-isolation/privacy remediation items, not documentation-only caveats.
 - Russian is missing from current core, RAG and ingestion defaults. RU/EN evaluator support does not prove RU retrieval quality.
-- No concrete reranker is injected in the current runtime. The `RAG_RERANK_TOP_N` setting is declared but unused.
+- The TEI cross-encoder adapter is available behind `RAG_RERANKER_ENABLED`; it is disabled by default and patient-scoped retrieval bypasses remote reranking. Production activation requires a trusted private endpoint and a measured RU/EN benchmark.
 - `RAG_ENABLE_CONTEXTUAL_COMPRESSION` is declared but not wired; compression currently always runs. `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` and `RAG_CHUNK_OVERLAP` still require wiring/contract verification.
 - The API's confidence and safety-score values are warning-dependent constants, not calibrated metrics.
 - The Celery task is the active API ingestion path. A separately constructed `IngestionOrchestrator` is not used by the audited API path and does not explicitly stamp the same canonical tenant metadata before upsert.
