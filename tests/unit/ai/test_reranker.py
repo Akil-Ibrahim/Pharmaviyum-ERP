@@ -48,9 +48,7 @@ async def test_tei_reranker_sorts_by_score_and_preserves_evidence():
             ],
         )
 
-    async with httpx.AsyncClient(
-        transport=httpx.MockTransport(handler)
-    ) as client:
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         reranker = TextEmbeddingsInferenceReranker(
             endpoint="http://tei.internal/",
             api_key="test-token",
