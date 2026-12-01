@@ -283,6 +283,7 @@ class AIComponents:
                 max_query_variations=settings.rag.max_query_variations,
                 enable_multi_query=settings.rag.enable_multi_query,
                 enable_hyde=settings.rag.enable_hyde,
+                enable_contextual_compression=settings.rag.enable_contextual_compression,
                 token_budget_manager=TokenBudgetManager(
                     budget=TokenBudget(
                         max_input_tokens=settings.token_budget.max_input_tokens,
