@@ -27,7 +27,8 @@ import {
   Workflow,
   type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Area, AreaChart, CartesianGrid } from 'recharts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -38,6 +39,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Main } from '@/components/layout/main'
+import { fetchDashboardSummary } from './api'
 import './dashboard.css'
 
 type Tone =
@@ -367,12 +369,20 @@ function SectionHeading({
   )
 }
 
+function formatMetric(value: number | null | undefined, suffix = ''): string | null {
+  if (value === null || value === undefined || !Number.isFinite(value)) return null
+  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)}${suffix}`
+}
+
 function EmptyMetric({
   label,
   description,
   icon: Icon,
   tone,
-}: Kpi) {
+  value,
+  loading,
+  error,
+}: Kpi & { value: string | null; loading: boolean; error: boolean }) {
   return (
     <Card className={`dashboard-kpi-card border-t-2 ${toneClasses[tone].border}`}>
       <CardContent className='flex min-h-36 flex-col justify-between gap-4 p-4'>
@@ -388,11 +398,11 @@ function EmptyMetric({
           </span>
         </div>
         <div className='flex items-end justify-between gap-2'>
-          <span className='text-2xl font-semibold tracking-tight text-muted-foreground tabular-nums'>
-            —
+          <span className={`text-2xl font-semibold tracking-tight tabular-nums ${value ? '' : 'text-muted-foreground'}`}>
+            {loading ? '…' : value ?? '—'}
           </span>
           <Badge variant='outline' className='text-[10px] font-medium'>
-            Awaiting data
+            {loading ? 'Loading' : error ? 'Unavailable' : value ? 'Live data' : 'Not available'}
           </Badge>
         </div>
       </CardContent>
@@ -441,7 +451,112 @@ function DataPanel({
 }
 
 export function Dashboard() {
-  const [period, setPeriod] = useState('30d')
+  const dashboardQuery = useQuery({
+    queryKey: ['pharmacy-dashboard-summary'],
+    queryFn: fetchDashboardSummary,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: 1,
+  })
+  const summary = dashboardQuery.data
+  const kpiValues = [
+    formatMetric(summary?.sales.today),
+    null,
+    formatMetric(summary?.sales.orders_30d),
+    formatMetric(summary?.sales.average_order_value_30d),
+    formatMetric(summary?.inventory.retail_value),
+    formatMetric(summary?.inventory.low_stock),
+    formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)),
+    formatMetric(summary?.inventory.stock_health_pct, '%'),
+  ]
+
+
+function RevenueTrendPanel({
+  rows,
+}: {
+  rows: { day: string; revenue: number }[]
+}) {
+  return (
+    <Card className='dashboard-section-card h-full'>
+      <CardHeader>
+        <CardTitle>Revenue Trend</CardTitle>
+        <CardDescription>Completed POS sales · Last 30 days</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {rows.length ? (
+          <div className='h-56 w-full'>
+            <ResponsiveContainer width='100%' height='100%'>
+              <AreaChart data={rows} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                <defs>
+                  <linearGradient id='dashboardRevenueFill' x1='0' y1='0' x2='0' y2='1'>
+                    <stop offset='0%' stopColor='#3B82F6' stopOpacity={0.28} />
+                    <stop offset='95%' stopColor='#3B82F6' stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='var(--border)' />
+                <XAxis dataKey='day' tick={{ fontSize: 10 }} tickLine={false} axisLine={false} minTickGap={24} />
+                <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                <Tooltip formatter={(value) => [formatMetric(Number(value)), 'Revenue']} />
+                <Area type='monotone' dataKey='revenue' stroke='#3B82F6' strokeWidth={2} fill='url(#dashboardRevenueFill)' />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <div className='flex min-h-44 items-center justify-center rounded-lg border border-dashed bg-muted/20 p-5 text-center text-sm text-muted-foreground'>
+            No completed POS sales in this reporting window.
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function CategoryPanel({
+  rows,
+}: {
+  rows: { category: string; revenue: number; lines: number; packs: number }[]
+}) {
+  const colors = ['#8B5CF6', '#06B6D4', '#F59E0B', '#16A34A', '#EC4899']
+  return (
+    <Card className='dashboard-section-card h-full'>
+      <CardHeader>
+        <CardTitle>Sales by Category</CardTitle>
+        <CardDescription>Legacy Rx / OTC dispensing classification</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {rows.length ? (
+          <>
+            <div className='h-44'>
+              <ResponsiveContainer width='100%' height='100%'>
+                <PieChart>
+                  <Pie data={rows} dataKey='revenue' nameKey='category' innerRadius={48} outerRadius={72} paddingAngle={3}>
+                    {rows.map((row, index) => <Cell key={row.category} fill={colors[index % colors.length]} />)}
+                  </Pie>
+                  <Tooltip formatter={(value) => [formatMetric(Number(value)), 'Revenue']} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <ul className='space-y-2'>
+              {rows.map((row, index) => (
+                <li key={row.category} className='flex items-center justify-between gap-2 text-xs'>
+                  <span className='flex items-center gap-2 text-muted-foreground'>
+                    <span className='size-2 rounded-full' style={{ backgroundColor: colors[index % colors.length] }} />
+                    {row.category}
+                  </span>
+                  <span className='font-medium tabular-nums'>{formatMetric(row.revenue)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <div className='flex min-h-44 items-center justify-center rounded-lg border border-dashed bg-muted/20 p-5 text-center text-sm text-muted-foreground'>
+            No category sales data is available for this period.
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
 
   return (
     <Main>
@@ -464,22 +579,9 @@ export function Dashboard() {
             </p>
           </div>
           <div className='flex flex-wrap items-center gap-2'>
-            <label htmlFor='dashboard-period' className='text-xs font-medium text-muted-foreground'>
-              Reporting period
-            </label>
-            <select
-              id='dashboard-period'
-              value={period}
-              onChange={(event) => setPeriod(event.target.value)}
-              className='h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring'
-            >
-              <option value='today'>Today</option>
-              <option value='7d'>Last 7 days</option>
-              <option value='30d'>Last 30 days</option>
-              <option value='90d'>Last 90 days</option>
-            </select>
-            <Button variant='outline' size='sm' disabled>
-              <RefreshCw className='mr-2 size-4' />
+            <span className='text-xs text-muted-foreground'>Today · Rolling 30 days</span>
+            <Button variant='outline' size='sm' onClick={() => void dashboardQuery.refetch()} disabled={dashboardQuery.isFetching}>
+              <RefreshCw className={`mr-2 size-4 ${dashboardQuery.isFetching ? 'animate-spin' : ''}`} />
               Refresh
             </Button>
           </div>
@@ -489,12 +591,18 @@ export function Dashboard() {
           <SectionHeading
             eyebrow='Executive overview'
             title='Pharmacy performance'
-            description='Eight decision-making KPIs. Values will populate when live ERP endpoints are connected.'
+            description='Live tenant-scoped sales and inventory indicators. Unsupported metrics remain unavailable until their source data is reliable.'
           />
           <h2 id='kpi-heading' className='sr-only'>Key performance indicators</h2>
           <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
-            {kpis.map((kpi) => (
-              <EmptyMetric key={kpi.label} {...kpi} />
+            {kpis.map((kpi, index) => (
+              <EmptyMetric
+                key={kpi.label}
+                {...kpi}
+                value={kpiValues[index]}
+                loading={dashboardQuery.isPending}
+                error={Boolean(dashboardQuery.error)}
+              />
             ))}
           </div>
         </section>
@@ -508,20 +616,10 @@ export function Dashboard() {
           <h2 id='analytics-heading' className='sr-only'>Sales and financial analytics</h2>
           <div className='grid gap-4 xl:grid-cols-5'>
             <div className='xl:col-span-3'>
-              <DataPanel
-                title='Revenue & Gross Profit'
-                description='Net revenue and gross profit over time'
-                icon={TrendingUp}
-                tone='blue'
-              />
+              <RevenueTrendPanel rows={summary?.sales.daily_revenue ?? []} />
             </div>
             <div className='xl:col-span-2'>
-              <DataPanel
-                title='Sales by Category'
-                description='Prescription, OTC, vitamins and other categories'
-                icon={Layers3}
-                tone='violet'
-              />
+              <CategoryPanel rows={summary?.sales.by_category ?? []} />
             </div>
             <div className='xl:col-span-3'>
               <DataPanel
@@ -541,6 +639,12 @@ export function Dashboard() {
             </div>
           </div>
         </section>
+
+        {dashboardQuery.error && (
+          <div role='alert' className='rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive'>
+            Dashboard data could not be loaded: {dashboardQuery.error.message}
+          </div>
+        )}
 
         <section className='space-y-3' aria-labelledby='action-center-heading'>
           <SectionHeading
@@ -789,7 +893,7 @@ export function Dashboard() {
 
         <footer className='flex flex-col gap-1 border-t pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between'>
           <span>Pharmaviyum · Single Pharmacy Dashboard</span>
-          <span>Selected period: {period === 'today' ? 'Today' : period === '7d' ? 'Last 7 days' : period === '90d' ? 'Last 90 days' : 'Last 30 days'} · Live data connection pending</span>
+          <span>{summary ? `Updated ${new Date(summary.as_of).toLocaleString()} · ${summary.timezone}` : dashboardQuery.error ? 'Dashboard API unavailable' : 'Loading live dashboard data'}</span>
         </footer>
       </div>
     </Main>
