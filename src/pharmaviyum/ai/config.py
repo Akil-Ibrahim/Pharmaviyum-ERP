@@ -16,7 +16,6 @@ class OllamaSettings(BaseSettings):
     main_model: str = "qwen3.5:9b"
     complex_model: str = "qwen3.5:9b"
     embedding_model: str = "mxbai-embed-large"
-    reranker_model: str = "bge-reranker-v2-m3"
     timeout_seconds: float = 60.0
     temperature: float = 0.1
 
