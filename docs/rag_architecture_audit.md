@@ -68,7 +68,7 @@ BM25 uses PostgreSQL's `simple` text-search configuration for non-English langua
 
 ### P1 — Reranking is an extension point, not an active runtime stage
 
-`PgVectorStore` accepts an optional `RerankerPort`, but `AIComponents.initialize()` constructs it without a reranker. No concrete reranker factory or runtime injection was found in the audited path. `RAG_RERANK_TOP_N` is declared in settings/template but is not consumed by runtime construction. RRF currently uses the `hybrid_search()` default `rrf_k=60`.
+`PgVectorStore` accepts an optional `RerankerPort`, but `AIComponents.initialize()` constructs it without a reranker. No concrete reranker factory or runtime injection was found in the audited path. `RAG_RERANK_TOP_N` is declared in settings/template but is not consumed by runtime construction. RRF uses the validated `RAG_RRF_K` runtime setting (default `60`); the setting is passed into the active hybrid retrieval call.
 
 **Assessment:** hybrid vector + keyword retrieval and RRF are active; a cross-encoder or other dedicated reranker is not established as active.
 
