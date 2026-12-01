@@ -71,6 +71,7 @@ class LangGraphRAG:
         max_retrieval_concurrency: int = MAX_RETRIEVAL_CONCURRENCY,
         max_grading_concurrency: int = MAX_GRADING_CONCURRENCY,
         execution_timeout_seconds: float = 90.0,
+        enable_contextual_compression: bool = True,
     ) -> None:
         if checkpointer is None:
             raise ValueError(
@@ -102,6 +103,7 @@ class LangGraphRAG:
         self.execution_timeout_seconds = execution_timeout_seconds
         self.enable_multi_query = enable_multi_query
         self.enable_hyde = enable_hyde
+        self.enable_contextual_compression = enable_contextual_compression
         self.token_budget_manager = token_budget_manager or TokenBudgetManager()
         self.transformer = QueryTransformer(llm=self.fast_llm)
         self.compressor = ContextualCompressor(llm=self.fast_llm)
@@ -463,6 +465,13 @@ class LangGraphRAG:
         started = time.perf_counter()
         success = False
         try:
+            if not self.enable_contextual_compression:
+                original_context = ContextualCompressor._build_compressed_text(
+                    [(result, result.chunk.content) for result in state["graded"]]
+                )
+                success = True
+                return {"compressed_context": original_context}
+
             ctx = state["context"]
             compressed = await self.compressor.compress(
                 query=state["question"],
