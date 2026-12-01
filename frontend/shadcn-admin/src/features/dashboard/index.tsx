@@ -69,7 +69,7 @@ const kpis: Kpi[] = [
   },
   {
     label: 'Transactions',
-    description: 'Completed POS transactions',
+    description: 'Completed POS transactions · last 30 days',
     icon: ShoppingBag,
     tone: 'violet',
   },
@@ -599,11 +599,11 @@ export function Dashboard() {
             description='Revenue, profitability, basket trends and category mix.'
           />
           <h2 id='analytics-heading' className='sr-only'>Sales and financial analytics</h2>
-          <div className='grid gap-3 xl:grid-cols-5'>
-            <div className='xl:col-span-3'>
+          <div className='grid gap-3 2xl:grid-cols-5'>
+            <div className='2xl:col-span-3'>
               <RevenueTrendPanel rows={summary?.sales.daily_revenue ?? []} />
             </div>
-            <div className='xl:col-span-2'>
+            <div className='2xl:col-span-2'>
               <CategoryPanel rows={summary?.sales.by_category ?? []} />
             </div>
             <div className='xl:col-span-3'>
@@ -766,7 +766,7 @@ export function Dashboard() {
             description='The complete metric set is grouped by business domain, not crowded into the executive KPI row.'
           />
           <h2 id='metrics-heading' className='sr-only'>Operational metric library</h2>
-          <div className='grid gap-3 md:grid-cols-2 xl:grid-cols-3'>
+          <div className='grid gap-3 md:grid-cols-2 2xl:grid-cols-3'>
             {metricGroups.map((group) => (
               <Card key={group.title} className='dashboard-section-card'>
                 <CardHeader className='pb-3'>
@@ -817,7 +817,7 @@ export function Dashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className='grid gap-2 sm:grid-cols-2 xl:grid-cols-3'>
+              <div className='grid gap-2 sm:grid-cols-2'>
                 {aiQualityMetrics.map((metric) => (
                   <div key={metric} className='flex items-center justify-between gap-2 rounded-md border bg-muted/20 p-2'>
                     <span className='text-sm font-medium'>{metric}</span>
