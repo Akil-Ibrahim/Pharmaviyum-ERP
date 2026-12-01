@@ -141,6 +141,8 @@ testWithEvidence.describe('Pharmacy Intelligence Dashboard', () => {
     const compactKpis = page.locator('.dashboard-kpi-card')
     await expect(compactKpis).toHaveCount(4)
     await expect(compactKpis.first()).toBeVisible()
+    await expect(page.locator('.dashboard-layout-main')).toBeVisible()
+    await expect(page.locator('.dashboard-layout-side')).toBeVisible()
     if (testInfo.project.name === 'mobile-chromium') {
       await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
     }
