@@ -30,14 +30,14 @@ from src.pharmaviyum.ai.mortarium_rag.quality_metrics import (
 )
 from src.pharmaviyum.ai.mortarium_rag.schemas import Chunk
 from src.pharmaviyum.ai.mortarium_rag.vector_store import PgVectorStore
-from scripts.rag_retrieval_eval_expansion import (
+from scripts.rag_retrieval_eval_bilingual import (\n    BILINGUAL_CORPUS_ROWS,\n    BILINGUAL_QUERY_ROWS,\n    validate_bilingual_dataset,\n)\nfrom scripts.rag_retrieval_eval_expansion import (
     get_additional_corpus_rows,
     get_additional_query_rows,
 )
 
 DATASET_NAMESPACE = UUID("44384428-4c71-4acd-8657-08a934cb38aa")
 FASTEMBED_MODEL = "BAAI/bge-small-en-v1.5"
-FASTEMBED_DIMENSIONS = 384
+FASTEMBED_DIMENSIONS = 384\nMULTILINGUAL_FASTEMBED_MODEL = "intfloat/multilingual-e5-small"\nMULTILINGUAL_FASTEMBED_DIMENSIONS = 384
 
 
 @dataclass(frozen=True)
@@ -389,10 +389,10 @@ async def run_benchmark(
                 "pharmacy_id": tenant_ids[item.tenant],
                 "source": item.source,
                 "access_level": "pharmacy",
-                "language": "en",
+                "language": item.language,
             },
         )
-        for item in CORPUS
+        for item in corpus_items
     ]
     embedding_times: list[float] = []
     search_times: list[float] = []
@@ -400,7 +400,7 @@ async def run_benchmark(
     retrieved_ids: list[list[UUID]] = []
     query_vectors: list[list[float]] = []
     relevant_ids = [
-        [_chunk_id(key) for key in case.relevant_chunk_keys] for case in GOLDEN_SET
+        [_chunk_id(key) for key in case.relevant_chunk_keys] for case in golden_set
     ]
     cross_tenant_hits = 0
     per_query_results: list[dict[str, object]] = []
@@ -541,7 +541,7 @@ async def run_benchmark(
 
         workload_start = time.perf_counter()
         case_results = await asyncio.gather(
-            *(evaluate_case(case) for case in GOLDEN_SET)
+            *(evaluate_case(case) for case in golden_set)
         )
         workload_seconds = time.perf_counter() - workload_start
         for (
@@ -568,7 +568,7 @@ async def run_benchmark(
             k_values=sorted({1, min(3, top_k), top_k}),
             latency_ms=total_times,
         )
-        dataset_manifest = {
+        per_language_metrics: dict[str, object] = {}\n        for language in sorted({case.language for case in golden_set}):\n            indices = [\n                index for index, case in enumerate(golden_set)\n                if case.language == language\n            ]\n            language_result = EmbeddingQualityEvaluator.evaluate_retrieval(\n                query_embeddings=[query_vectors[index] for index in indices],\n                relevant_doc_ids=[relevant_ids[index] for index in indices],\n                retrieved_doc_ids=[retrieved_ids[index] for index in indices],\n                k_values=sorted({1, min(3, top_k), top_k}),\n                latency_ms=[total_times[index] for index in indices],\n            )\n            per_language_metrics[language] = {\n                "samples_evaluated": language_result.samples_evaluated,\n                "recall_at_k": language_result.recall_at_k,\n                "precision_at_k": language_result.precision_at_k,\n                "mrr": language_result.mrr,\n                "ndcg_at_k": language_result.ndcg_at_k,\n            }\n\n        dataset_manifest = {
             "corpus": [
                 {"key": item.key, "content": item.content, "tenant": item.tenant}
                 for item in CORPUS
@@ -576,7 +576,7 @@ async def run_benchmark(
             "queries": [
                 {
                     "query": case.query,
-                    "relevant_chunk_keys": case.relevant_chunk_keys,
+                    "relevant_chunk_keys": case.relevant_chunk_keys,\n                    "language": case.language,
                 }
                 for case in GOLDEN_SET
             ],
@@ -597,7 +597,7 @@ async def run_benchmark(
             ).stdout.strip()
         )
         return {
-            "benchmark": "synthetic-pharmacy-sop-retrieval",
+            "benchmark": "synthetic-pharmacy-sop-retrieval",\n            "dataset_scope": dataset_scope,
             "generated_at": datetime.now(UTC).isoformat(),
             "code_revision": revision,
             "runner_sha256": runner_digest,
@@ -608,7 +608,7 @@ async def run_benchmark(
             "provider": provider_name,
             "embedding_model": model_name,
             "vector_store": "PostgreSQL/pgvector hybrid search",
-            "query_count": len(GOLDEN_SET),
+            "query_count": len(golden_set),\n            "query_count_by_language": {\n                language: sum(case.language == language for case in golden_set)\n                for language in sorted({case.language for case in golden_set})\n            },
             "corpus_chunk_count": len(chunks),
             "top_k": top_k,
             "query_concurrency": concurrency,
@@ -667,7 +667,7 @@ def main() -> None:
         default=900001,
         help="Synthetic tenant ID isolated in the disposable schema (default: 900001).",
     )
-    parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument("--top-k", type=int, default=5)\n    parser.add_argument(\n        "--dataset-scope",\n        choices=("full", "bilingual"),\n        default="full",\n        help="Run the existing full English set or the balanced 30-en/30-ru slice.",\n    )
     parser.add_argument(
         "--concurrency",
         type=int,
