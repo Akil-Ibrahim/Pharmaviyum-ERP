@@ -69,7 +69,7 @@ const kpis: Kpi[] = [
   },
   {
     label: 'Gross Profit',
-    description: 'Revenue less cost of goods sold',
+    description: 'Unavailable until reliable cost-of-goods data is exposed',
     icon: TrendingUp,
     tone: 'green',
   },
@@ -87,7 +87,7 @@ const kpis: Kpi[] = [
   },
   {
     label: 'Inventory Value',
-    description: 'Current on-hand stock at cost',
+    description: 'Current on-hand stock at retail value',
     icon: Package,
     tone: 'purple',
   },
@@ -104,8 +104,8 @@ const kpis: Kpi[] = [
     tone: 'amber',
   },
   {
-    label: 'Stock Availability',
-    description: 'Share of active products in stock',
+    label: 'Stock Health',
+    description: 'Share of tracked SKUs not below reorder level',
     icon: Activity,
     tone: 'cyan',
   },
