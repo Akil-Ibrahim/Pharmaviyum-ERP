@@ -65,11 +65,11 @@ BM25 использует конфигурацию полнотекстовог�
 
 **Исправление:** добавлять русский язык согласованно в конфигурацию поддерживаемых API-языков, loader, OCR, ingestion и routing только после выбора и проверки профиля embeddings и OCR; затем запустить сбалансированный размеченный RU/EN retrieval benchmark и публиковать оценки раздельно.
 
-### P1 — Reranking является точкой расширения, а не активным этапом runtime
+### P1 — Опциональный cross-encoder reranking подключён, но по умолчанию выключен
 
-`PgVectorStore` принимает необязательный `RerankerPort`, но `AIComponents.initialize()` создаёт его без reranker. В проверенном пути не найдено конкретной factory для reranker или внедрения в runtime. `RAG_RERANK_TOP_N` объявлен в settings/template, но не используется при создании runtime. RRF использует валидируемую runtime-настройку `RAG_RRF_K` (по умолчанию `60`); параметр передаётся в активный вызов hybrid retrieval.
+`AIComponents.initialize()` внедряет `TextEmbeddingsInferenceReranker`, если `RAG_RERANKER_ENABLED=true` и настроен доверенный TEI endpoint. `RAG_RERANK_TOP_N` управляет количеством результатов после reranking. Адаптер проверяет полный ответ TEI, сохраняет исходные chunk/citation данные и не обрезает клинические фрагменты. При ошибке reranking выполняется fallback к исходному RRF-порядку. Patient-scoped retrieval никогда не отправляется удалённому reranker и остаётся на tenant-scoped RRF path.
 
-**Оценка:** гибридный vector + keyword retrieval и RRF активны; cross-encoder или другой специализированный reranker не подтверждён как активный.
+**Оценка:** интеграция cross-encoder реализована как опциональный инфраструктурный этап. Она не активна, пока оператор не настроит доверенный endpoint. Не используйте публичный сторонний сервис без проверки требований privacy, data residency и договорных обязательств.
 
 ### P1 — Некоторые объявленные настройки RAG не действуют как параметры runtime
 
