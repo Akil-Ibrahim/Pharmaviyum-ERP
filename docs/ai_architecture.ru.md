@@ -100,7 +100,7 @@ Ragas 0.4.3 объявлен в группе зависимостей `eval` в 
 ## Ограничения runtime
 
 - `PgVectorStore` выполняет векторный поиск и полнотекстовый поиск PostgreSQL с reciprocal-rank fusion. `RerankerPort` является необязательным, но текущий runtime `AIComponents` не внедряет конкретный reranker; `RAG_RERANK_TOP_N` не является действующим runtime-параметром.
-- `RAG_RRF_K` теперь передаётся из `RAGSettings` через `AIComponents` в `LangGraphRAG` и hybrid retrieval; значение валидируется как положительное. `RAG_ENABLE_CONTEXTUAL_COMPRESSION` объявлен, но не передаётся в `LangGraphRAG`; узел compression всегда присутствует в скомпилированном графе. `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` всё ещё требуют проверки связки конфигурации с runtime. Текущая Celery-задача ingestion использует значения конкретной задачи с жёстко заданными значениями по умолчанию для размера чанка и overlap.
+- `RAG_RRF_K` и `RAG_ENABLE_CONTEXTUAL_COMPRESSION` передаются из `RAGSettings` через `AIComponents` в активный LangGraph RAG pipeline. Сжатие можно отключить без потери исходного текста и citation ID. `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` всё ещё требуют проверки связки конфигурации ingestion с runtime. Текущая Celery-задача использует значения задачи с жёстко заданными defaults для размера чанка и overlap.
 - Model router использует эвристики длины запроса, ключевых слов и контекста. Это не валидированный классификатор клинического риска. Текущие поля confidence и safety score API — фиксированные эвристики представления, зависящие от предупреждений, а не калиброванные клинические вероятности.
 
 ## Agent Harness и память
