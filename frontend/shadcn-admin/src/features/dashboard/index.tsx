@@ -463,27 +463,6 @@ function DataPanel({
   )
 }
 
-export function Dashboard() {
-  const dashboardQuery = useQuery({
-    queryKey: ['pharmacy-dashboard-summary'],
-    queryFn: fetchDashboardSummary,
-    staleTime: 30_000,
-    refetchInterval: 60_000,
-    retry: 1,
-  })
-  const summary = dashboardQuery.data
-  const kpiValues = [
-    formatMetric(summary?.sales.today),
-    null,
-    formatMetric(summary?.sales.orders_30d),
-    formatMetric(summary?.sales.average_order_value_30d),
-    formatMetric(summary?.inventory.retail_value),
-    formatMetric(summary?.inventory.low_stock),
-    formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)),
-    formatMetric(summary?.inventory.stock_health_pct, '%'),
-  ]
-
-
 function RevenueTrendPanel({
   rows,
 }: {
@@ -570,6 +549,27 @@ function CategoryPanel({
     </Card>
   )
 }
+
+export function Dashboard() {
+  const dashboardQuery = useQuery({
+    queryKey: ['pharmacy-dashboard-summary'],
+    queryFn: fetchDashboardSummary,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: 1,
+  })
+  const summary = dashboardQuery.data
+  const kpiValues = [
+    formatMetric(summary?.sales.today),
+    null,
+    formatMetric(summary?.sales.orders_30d),
+    formatMetric(summary?.sales.average_order_value_30d),
+    formatMetric(summary?.inventory.retail_value),
+    formatMetric(summary?.inventory.low_stock),
+    formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)),
+    formatMetric(summary?.inventory.stock_health_pct, '%'),
+  ]
+
 
   return (
     <Main>
@@ -750,21 +750,39 @@ function CategoryPanel({
           <div className='grid gap-4 lg:grid-cols-3'>
             <DataPanel
               title='Inventory Health'
-              description='Available, low, out-of-stock and overstock items'
+              description='Current availability and reorder exposure'
               icon={PackageCheck}
               tone='purple'
+              details={[
+                { label: 'Tracked SKUs', value: formatMetric(summary?.inventory.tracked_skus) ?? '—' },
+                { label: 'Low stock items', value: formatMetric(summary?.inventory.low_stock) ?? '—' },
+                { label: 'Stockout items', value: formatMetric(summary?.attention.stockout_items) ?? '—' },
+                { label: 'Stock health', value: formatMetric(summary?.inventory.stock_health_pct, '%') ?? '—' },
+              ]}
             />
             <DataPanel
               title='Expiry Exposure'
               description='Batch expiry horizon and potential write-offs'
               icon={CalendarClock}
               tone='amber'
+              details={[
+                { label: 'Expiring batches (≤ 12 months)', value: formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)) ?? '—' },
+                { label: 'Expired stock retail value', value: formatMetric(summary?.inventory.expired_value) ?? '—' },
+                { label: 'Missing expiry dates', value: formatMetric(summary?.inventory.missing_expiry) ?? '—' },
+                { label: 'Critical expiry records', value: formatMetric(summary?.inventory.expiry_red) ?? '—' },
+              ]}
             />
             <DataPanel
               title='Stock Movement'
-              description='Turnover, days of inventory and dead stock'
+              description='Stock coverage, demand and slow-moving products'
               icon={Package}
               tone='green'
+              details={[
+                { label: 'Median days on hand', value: formatMetric(summary?.inventory.days_on_hand) ?? '—' },
+                { label: '30-day demand (packs)', value: formatMetric(summary?.inventory.demand_30d_packs) ?? '—' },
+                { label: 'Slow-moving items', value: formatMetric(summary?.attention.slow_moving_items) ?? '—' },
+                { label: 'Slow-moving stock value', value: formatMetric(summary?.attention.slow_moving_stock_value) ?? '—' },
+              ]}
             />
           </div>
         </section>
