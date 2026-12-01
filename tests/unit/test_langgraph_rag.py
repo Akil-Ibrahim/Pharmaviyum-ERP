@@ -238,7 +238,7 @@ async def test_retrieval_fanout_respects_concurrency_limit(rag: LangGraphRAG):
             self.active = 0
             self.max_active = 0
 
-        async def hybrid_search(self, query, query_embedding, top_k, filters):
+        async def hybrid_search(self, query, query_embedding, top_k, filters, rrf_k=60):
             self.active += 1
             self.max_active = max(self.max_active, self.active)
             try:
@@ -446,4 +446,58 @@ def test_rag_checkpoint_thread_id_rejects_invalid_explicit_ids(
         rag._thread_id(
             thread_id,
             QueryContext(user_id="user-1", pharmacy_id=7),
+        )
+
+
+@pytest.mark.asyncio
+async def test_retrieve_one_passes_configured_rrf_k(rag: LangGraphRAG) -> None:
+    class _Embeddings:
+        async def embed(self, query):
+            return [0.1, 0.2]
+
+    class _Store:
+        def __init__(self):
+            self.received = None
+
+        async def hybrid_search(
+            self, query, query_embedding, top_k, filters, rrf_k=60
+        ):
+            self.received = {
+                "query": query,
+                "query_embedding": query_embedding,
+                "top_k": top_k,
+                "filters": filters,
+                "rrf_k": rrf_k,
+            }
+            return []
+
+    store = _Store()
+    rag.embeddings = _Embeddings()
+    rag.vector_store = store
+    rag.retrieval_top_k = 7
+    rag.rrf_k = 23
+    filters = {"pharmacy_id": 7, "access_level": "pharmacy"}
+
+    result = await rag._retrieve_one("medicine query", filters)
+
+    assert result == []
+    assert store.received == {
+        "query": "medicine query",
+        "query_embedding": [0.1, 0.2],
+        "top_k": 7,
+        "filters": filters,
+        "rrf_k": 23,
+    }
+
+
+def test_rag_rrf_k_must_be_positive() -> None:
+    from unittest.mock import MagicMock
+
+    with pytest.raises(ValueError, match="reciprocal-rank fusion"):
+        LangGraphRAG(
+            vector_store=MagicMock(),
+            embeddings=MagicMock(),
+            llm=MagicMock(),
+            checkpointer=MagicMock(),
+            rrf_k=0,
         )
