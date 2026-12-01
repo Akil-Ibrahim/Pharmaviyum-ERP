@@ -147,9 +147,10 @@ Mortarium использует LangGraph для оркестрации pharmacis
 - `RAG_ENABLE_MULTI_QUERY`
 - `RAG_RRF_K` — константа reciprocal-rank fusion (по умолчанию 60, значение должно быть >= 1)
 
-Следующие параметры всё ещё требуют подключения к runtime:
+`RAG_RERANK_TOP_N` активен при включённом опциональном TEI reranker. Настройте `RAG_RERANKER_ENABLED=true`, `RAG_RERANKER_ENDPOINT` и при необходимости `RAG_RERANKER_API_KEY`; endpoint должен находиться внутри доверенного контура обработки данных. Patient-scoped retrieval обходит удалённый reranking.
 
-- `RAG_RERANK_TOP_N` — конкретный reranker ещё не внедрён;
+Следующие параметры всё ещё требуют подключения к ingestion runtime:
+
 - `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` — Celery worker использует defaults конфигурации задачи;
 - `RAG_DEFAULT_LANGUAGES` — ingestion loaders имеют отдельные defaults.
 
