@@ -66,11 +66,11 @@ BM25 uses PostgreSQL's `simple` text-search configuration for non-English langua
 
 **Remediation:** add Russian consistently to supported API, loader, OCR, ingestion and routing configuration only after choosing/validating the embedding and OCR profile; then run a balanced, labelled RU/EN retrieval benchmark and report scores separately.
 
-### P1 — Reranking is an extension point, not an active runtime stage
+### P1 — Optional cross-encoder reranking is wired but disabled by default
 
-`PgVectorStore` accepts an optional `RerankerPort`, but `AIComponents.initialize()` constructs it without a reranker. No concrete reranker factory or runtime injection was found in the audited path. `RAG_RERANK_TOP_N` is declared in settings/template but is not consumed by runtime construction. RRF uses the validated `RAG_RRF_K` runtime setting (default `60`); the setting is passed into the active hybrid retrieval call.
+`AIComponents.initialize()` now injects a `TextEmbeddingsInferenceReranker` when `RAG_RERANKER_ENABLED=true` and a trusted TEI endpoint is configured. `RAG_RERANK_TOP_N` controls the reranked result count. The adapter validates the full TEI ranking response, preserves original chunk/citation data, and does not truncate clinical evidence. Reranking failures fall back to the original RRF order. Patient-scoped retrieval is never sent to the remote reranker; it remains on the tenant-scoped RRF path.
 
-**Assessment:** hybrid vector + keyword retrieval and RRF are active; a cross-encoder or other dedicated reranker is not established as active.
+**Assessment:** cross-encoder integration is implemented as an opt-in infrastructure stage. It is not active until an operator configures a trusted endpoint; do not point it at a public third-party service unless privacy, residency, and contractual requirements have been approved.
 
 ### P1 — Several declared RAG settings are not effective runtime controls
 
