@@ -1,9 +1,25 @@
 .pharmaviyum-dashboard {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
   gap: 0.75rem;
   min-width: 0;
   color: var(--foreground);
+}
+
+.pharmaviyum-dashboard .dashboard-layout-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.pharmaviyum-dashboard .dashboard-layout-main {
+  grid-column: span 8;
+  min-width: 0;
+}
+
+.pharmaviyum-dashboard .dashboard-layout-side {
+  grid-column: span 4;
+  min-width: 0;
 }
 
 .pharmaviyum-dashboard h1,
@@ -180,6 +196,13 @@
 .pharmaviyum-dashboard .overflow-x-auto {
   scrollbar-color: color-mix(in oklab, var(--primary) 28%, var(--muted)) transparent;
   scrollbar-width: thin;
+}
+
+@media (max-width: 1279px) {
+  .pharmaviyum-dashboard .dashboard-layout-main,
+  .pharmaviyum-dashboard .dashboard-layout-side {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 639px) {
