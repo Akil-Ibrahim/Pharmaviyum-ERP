@@ -82,12 +82,12 @@ BM25 использует конфигурацию полнотекстовог�
 | `RAG_ENABLE_MULTI_QUERY` | `RAGSettings.enable_multi_query` | Передаётся в граф; активна |
 | `RAG_ENABLE_HYDE` | `RAGSettings.enable_hyde` | Передаётся в граф; активна |
 | `RAG_RERANK_TOP_N` | Settings/template | Не используется; активный reranker не внедрён |
-| `RAG_RRF_K` | Settings class | Не передаётся в runtime; hybrid search использует значение метода по умолчанию |
+| `RAG_RRF_K` | `RAGSettings.rrf_k` | Передаётся через `AIComponents` в `LangGraphRAG` и `PgVectorStore.hybrid_search`; активна и валидируется (`>= 1`) |
 | `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | Settings/template | Не передаётся в граф; compression node всегда присутствует в графе |
 | `RAG_MAX_CHUNK_TOKENS`, `RAG_CHUNK_OVERLAP` | Settings/template | Celery ingestion task читает конфигурацию конкретной задачи с жёстко заданными defaults, а не эти настройки |
 | `RAG_DEFAULT_LANGUAGES` | Settings class | Пути ingestion используют собственные defaults; использование этой настройки в runtime не найдено |
 
-**Исправление:** удалить неиспользуемые параметры или подключить их к активному пути создания компонентов, затем добавить contract tests, доказывающие, что изменение каждой поддерживаемой переменной окружения меняет поведение runtime.
+**Исправление:** продолжить подключение оставшихся неиспользуемых параметров к активному runtime и добавить contract tests. `RAG_RRF_K` уже подключён и покрыт тестами передачи значения и валидации в текущем PR.
 
 ### P1 — У ingestion два пути с разными гарантиями
 
