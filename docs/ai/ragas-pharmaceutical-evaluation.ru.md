@@ -86,11 +86,14 @@ uv run python scripts/evaluate_rag_retrieval.py \
   --output artifacts/rag-retrieval-bilingual.json
 ```
 
-Для двуязычного набора используется локальная FastEmbed-модель
-`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384 измерения). Режим запрещает произвольный
-configured provider, чтобы не считать неизвестную embedding-модель
-мультиязычной без проверки. Полный англоязычный benchmark продолжает
-использовать `BAAI/bge-small-en-v1.5`.
+Проект работает на CPython 3.15, где optional FastEmbed helper не
+устанавливается. Поэтому двуязычный набор требует настроенного embedding
+provider и явно мультиязычной модели: `text-embedding-3-small`,
+`text-embedding-3-large` или `gemini-embedding-001`. Произвольные модели
+отклоняются: нельзя без проверки считать их мультиязычными. Исторический
+англоязычный benchmark продолжает использовать локальную
+`BAAI/bge-small-en-v1.5` в среде, где FastEmbed установлен; иначе используйте
+configured provider.
 
 JSON-отчёт сохраняет SHA-256 датасета и runner, revision кода, модель,
 количество запросов по языкам и отдельные Recall@k, Precision@k, MRR и nDCG
