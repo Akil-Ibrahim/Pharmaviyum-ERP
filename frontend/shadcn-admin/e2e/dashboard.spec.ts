@@ -138,6 +138,9 @@ testWithEvidence.describe('Pharmacy Intelligence Dashboard', () => {
     await expect(page.getByRole('heading', { name: 'Workflow Operations Center', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Mortarium AI Quality', exact: true })).toBeVisible()
     await expect(page.getByText('Revenue Trend')).toBeVisible()
+    const compactKpis = page.locator('.dashboard-kpi-card')
+    await expect(compactKpis).toHaveCount(4)
+    await expect(compactKpis.first()).toBeVisible()
     if (testInfo.project.name === 'mobile-chromium') {
       await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
     }
