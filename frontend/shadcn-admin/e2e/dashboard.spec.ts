@@ -143,6 +143,18 @@ testWithEvidence.describe('Pharmacy Intelligence Dashboard', () => {
     await expect(compactKpis.first()).toBeVisible()
     await expect(page.locator('.dashboard-layout-main')).toBeVisible()
     await expect(page.locator('.dashboard-layout-side')).toBeVisible()
+    const analyticsBox = await page.locator('.dashboard-layout-main').boundingBox()
+    const actionCenterBox = await page.locator('.dashboard-layout-side').boundingBox()
+    expect(analyticsBox).not.toBeNull()
+    expect(actionCenterBox).not.toBeNull()
+    if (analyticsBox && actionCenterBox) {
+      if (testInfo.project.name === 'mobile-chromium') {
+        expect(actionCenterBox.y).toBeGreaterThan(analyticsBox.y + analyticsBox.height - 1)
+      } else {
+        expect(Math.abs(actionCenterBox.y - analyticsBox.y)).toBeLessThan(24)
+        expect(actionCenterBox.x).toBeGreaterThan(analyticsBox.x)
+      }
+    }
     if (testInfo.project.name === 'mobile-chromium') {
       await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
     }
