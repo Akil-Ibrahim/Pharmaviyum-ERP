@@ -28,6 +28,7 @@ from src.pharmaviyum.ai.mortarium_rag.embeddings import EmbeddingsFactory
 from src.pharmaviyum.ai.mortarium_rag.quality_metrics import (
     EmbeddingQualityEvaluator,
 )
+from src.pharmaviyum.ai.mortarium_rag.reranker import TextEmbeddingsInferenceReranker
 from src.pharmaviyum.ai.mortarium_rag.schemas import Chunk
 from src.pharmaviyum.ai.mortarium_rag.vector_store import PgVectorStore
 from scripts.rag_retrieval_eval_bilingual import (
@@ -412,10 +413,29 @@ async def run_benchmark(
     )
     session_factory = async_sessionmaker(engine, expire_on_commit=False)
     table_name = "evaluation_chunks"
+    reranker = None
+    if settings.rag.reranker_enabled:
+        if settings.rag.reranker_endpoint is None:
+            raise RuntimeError(
+                "RAG_RERANKER_ENDPOINT is required when reranking is enabled"
+            )
+        reranker_api_key = (
+            settings.rag.reranker_api_key.get_secret_value()
+            if settings.rag.reranker_api_key
+            else None
+        )
+        reranker = TextEmbeddingsInferenceReranker(
+            endpoint=settings.rag.reranker_endpoint,
+            api_key=reranker_api_key,
+            timeout_seconds=settings.rag.reranker_timeout_seconds,
+        )
+
     vector_store = PgVectorStore(
         session_factory,
         table_name=table_name,
         dimensions=embedding_dimensions,
+        reranker=reranker,
+        rerank_top_n=settings.rag.rerank_top_n,
     )
     tenant_ids = {
         "primary": pharmacy_id,
@@ -558,6 +578,7 @@ async def run_benchmark(
                         "pharmacy_id": pharmacy_id,
                         "access_level": "pharmacy",
                     },
+                    rrf_k=settings.rag.rrf_k,
                 )
                 search_latency = (time.perf_counter() - search_start) * 1000
                 total_latency = (time.perf_counter() - total_start) * 1000
@@ -575,6 +596,9 @@ async def run_benchmark(
                     ),
                     "retrieved_chunk_keys": [
                         key_by_id[result_id] for result_id in result_ids
+                    ],
+                    "retrieval_methods": [
+                        result.retrieval_method for result in results
                     ],
                     "embedding_latency_ms": round(embedding_latency, 3),
                     "pgvector_hybrid_search_latency_ms": round(search_latency, 3),
@@ -723,6 +747,11 @@ async def run_benchmark(
             "cross_language_query_count": len(cross_language_indices),
             "corpus_chunk_count": len(chunks),
             "top_k": top_k,
+            "rrf_k": settings.rag.rrf_k,
+            "reranker": {
+                "enabled": settings.rag.reranker_enabled,
+                "top_n": settings.rag.rerank_top_n,
+            },
             "query_concurrency": concurrency,
             "provider_initialization_seconds": round(
                 provider_initialization_seconds, 3
