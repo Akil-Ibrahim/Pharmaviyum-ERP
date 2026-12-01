@@ -30,14 +30,21 @@ from src.pharmaviyum.ai.mortarium_rag.quality_metrics import (
 )
 from src.pharmaviyum.ai.mortarium_rag.schemas import Chunk
 from src.pharmaviyum.ai.mortarium_rag.vector_store import PgVectorStore
-from scripts.rag_retrieval_eval_bilingual import (\n    BILINGUAL_CORPUS_ROWS,\n    BILINGUAL_QUERY_ROWS,\n    validate_bilingual_dataset,\n)\nfrom scripts.rag_retrieval_eval_expansion import (
+from scripts.rag_retrieval_eval_bilingual import (
+    BILINGUAL_CORPUS_ROWS,
+    BILINGUAL_QUERY_ROWS,
+    validate_bilingual_dataset,
+)
+from scripts.rag_retrieval_eval_expansion import (
     get_additional_corpus_rows,
     get_additional_query_rows,
 )
 
 DATASET_NAMESPACE = UUID("44384428-4c71-4acd-8657-08a934cb38aa")
 FASTEMBED_MODEL = "BAAI/bge-small-en-v1.5"
-FASTEMBED_DIMENSIONS = 384\nMULTILINGUAL_FASTEMBED_MODEL = "intfloat/multilingual-e5-small"\nMULTILINGUAL_FASTEMBED_DIMENSIONS = 384
+FASTEMBED_DIMENSIONS = 384
+MULTILINGUAL_FASTEMBED_MODEL = "intfloat/multilingual-e5-small"
+MULTILINGUAL_FASTEMBED_DIMENSIONS = 384
 
 
 @dataclass(frozen=True)
@@ -46,12 +53,14 @@ class CorpusChunk:
     content: str
     source: str
     tenant: str = "primary"
+    language: str = "en"
 
 
 @dataclass(frozen=True)
 class GoldenQuery:
     query: str
     relevant_chunk_keys: tuple[str, ...]
+    language: str = "en"
 
 
 CORPUS: tuple[CorpusChunk, ...] = (
@@ -306,10 +315,10 @@ def _provider_config() -> tuple[str, str, str | None, str]:
 class FastEmbedAdapter:
     """Async adapter for the optional local FastEmbed evaluation model."""
 
-    def __init__(self) -> None:
+    def __init__(self, model_name: str = FASTEMBED_MODEL) -> None:
         from fastembed import TextEmbedding
 
-        self.model = TextEmbedding(model_name=FASTEMBED_MODEL, threads=2)
+        self.model = TextEmbedding(model_name=model_name, threads=2)
 
     async def embed(self, text: str) -> list[float]:
         return await asyncio.to_thread(
@@ -324,7 +333,11 @@ class FastEmbedAdapter:
 
 
 async def run_benchmark(
-    pharmacy_id: int, top_k: int, concurrency: int, embedding_provider: str
+    pharmacy_id: int,
+    top_k: int,
+    concurrency: int,
+    embedding_provider: str,
+    dataset_scope: str = "full",
 ) -> dict[str, object]:
     _validate_dataset()
     if pharmacy_id <= 0:
@@ -333,14 +346,42 @@ async def run_benchmark(
         raise ValueError("top_k must be a positive integer")
     if concurrency <= 0:
         raise ValueError("concurrency must be a positive integer")
+    if dataset_scope not in {"full", "bilingual"}:
+        raise ValueError("dataset_scope must be full or bilingual")
+    if dataset_scope == "bilingual":
+        validate_bilingual_dataset()
+        corpus_items = tuple(
+            CorpusChunk(key, content, source, "primary", language)
+            for key, content, source, language in BILINGUAL_CORPUS_ROWS
+        )
+        golden_set = tuple(
+            GoldenQuery(query, (key,), language)
+            for language, query, key in BILINGUAL_QUERY_ROWS
+        )
+    else:
+        corpus_items = CORPUS
+        golden_set = GOLDEN_SET
 
     provider_initialization_start = time.perf_counter()
     if embedding_provider == "fastembed":
         provider_name = "fastembed"
-        model_name = FASTEMBED_MODEL
-        embeddings = FastEmbedAdapter()
-        embedding_dimensions = FASTEMBED_DIMENSIONS
+        model_name = (
+            MULTILINGUAL_FASTEMBED_MODEL
+            if dataset_scope == "bilingual"
+            else FASTEMBED_MODEL
+        )
+        embeddings = FastEmbedAdapter(model_name=model_name)
+        embedding_dimensions = (
+            MULTILINGUAL_FASTEMBED_DIMENSIONS
+            if dataset_scope == "bilingual"
+            else FASTEMBED_DIMENSIONS
+        )
     else:
+        if dataset_scope == "bilingual":
+            raise ValueError(
+                "The bilingual slice requires the pinned multilingual FastEmbed model; "
+                "use --embedding-provider fastembed"
+            )
         provider_name, model_name, api_key, endpoint = _provider_config()
         embeddings = EmbeddingsFactory.create(
             provider=provider_name,
@@ -568,17 +609,41 @@ async def run_benchmark(
             k_values=sorted({1, min(3, top_k), top_k}),
             latency_ms=total_times,
         )
-        per_language_metrics: dict[str, object] = {}\n        for language in sorted({case.language for case in golden_set}):\n            indices = [\n                index for index, case in enumerate(golden_set)\n                if case.language == language\n            ]\n            language_result = EmbeddingQualityEvaluator.evaluate_retrieval(\n                query_embeddings=[query_vectors[index] for index in indices],\n                relevant_doc_ids=[relevant_ids[index] for index in indices],\n                retrieved_doc_ids=[retrieved_ids[index] for index in indices],\n                k_values=sorted({1, min(3, top_k), top_k}),\n                latency_ms=[total_times[index] for index in indices],\n            )\n            per_language_metrics[language] = {\n                "samples_evaluated": language_result.samples_evaluated,\n                "recall_at_k": language_result.recall_at_k,\n                "precision_at_k": language_result.precision_at_k,\n                "mrr": language_result.mrr,\n                "ndcg_at_k": language_result.ndcg_at_k,\n            }\n\n        dataset_manifest = {
+        per_language_metrics: dict[str, object] = {}
+        for language in sorted({case.language for case in golden_set}):
+            indices = [
+                index
+                for index, case in enumerate(golden_set)
+                if case.language == language
+            ]
+            language_result = EmbeddingQualityEvaluator.evaluate_retrieval(
+                query_embeddings=[query_vectors[index] for index in indices],
+                relevant_doc_ids=[relevant_ids[index] for index in indices],
+                retrieved_doc_ids=[retrieved_ids[index] for index in indices],
+                k_values=sorted({1, min(3, top_k), top_k}),
+                latency_ms=[total_times[index] for index in indices],
+            )
+            per_language_metrics[language] = {
+                "samples_evaluated": language_result.samples_evaluated,
+                "recall_at_k": language_result.recall_at_k,
+                "precision_at_k": language_result.precision_at_k,
+                "mrr": language_result.mrr,
+                "ndcg_at_k": language_result.ndcg_at_k,
+            }
+
+        dataset_manifest = {
+            "scope": dataset_scope,
             "corpus": [
-                {"key": item.key, "content": item.content, "tenant": item.tenant}
-                for item in CORPUS
+                {"key": item.key, "content": item.content, "tenant": item.tenant, "language": item.language}
+                for item in corpus_items
             ],
             "queries": [
                 {
                     "query": case.query,
-                    "relevant_chunk_keys": case.relevant_chunk_keys,\n                    "language": case.language,
+                    "relevant_chunk_keys": case.relevant_chunk_keys,
+                    "language": case.language,
                 }
-                for case in GOLDEN_SET
+                for case in golden_set
             ],
         }
         revision = subprocess.run(
@@ -597,7 +662,8 @@ async def run_benchmark(
             ).stdout.strip()
         )
         return {
-            "benchmark": "synthetic-pharmacy-sop-retrieval",\n            "dataset_scope": dataset_scope,
+            "benchmark": "synthetic-pharmacy-sop-retrieval",
+            "dataset_scope": dataset_scope,
             "generated_at": datetime.now(UTC).isoformat(),
             "code_revision": revision,
             "runner_sha256": runner_digest,
@@ -608,7 +674,11 @@ async def run_benchmark(
             "provider": provider_name,
             "embedding_model": model_name,
             "vector_store": "PostgreSQL/pgvector hybrid search",
-            "query_count": len(golden_set),\n            "query_count_by_language": {\n                language: sum(case.language == language for case in golden_set)\n                for language in sorted({case.language for case in golden_set})\n            },
+            "query_count": len(golden_set),
+            "query_count_by_language": {
+                language: sum(case.language == language for case in golden_set)
+                for language in sorted({case.language for case in golden_set})
+            },
             "corpus_chunk_count": len(chunks),
             "top_k": top_k,
             "query_concurrency": concurrency,
@@ -617,17 +687,18 @@ async def run_benchmark(
             ),
             "retrieval_workload_seconds": round(workload_seconds, 3),
             "retrieval_queries_per_second": round(
-                len(GOLDEN_SET) / workload_seconds, 3
+                len(golden_set) / workload_seconds, 3
             ),
             "tenant_isolation": {
                 "primary_tenant_id": pharmacy_id,
                 "other_tenant_fixture_count": sum(
-                    item.tenant == "other" for item in CORPUS
+                    item.tenant == "other" for item in corpus_items
                 ),
                 "cross_tenant_hits": cross_tenant_hits,
             },
             "per_query_results": per_query_results,
             "retrieval_quality": {
+                "by_language": per_language_metrics,
                 "samples_evaluated": retrieval_metrics.samples_evaluated,
                 "recall_at_k": retrieval_metrics.recall_at_k,
                 "precision_at_k": retrieval_metrics.precision_at_k,
@@ -667,7 +738,13 @@ def main() -> None:
         default=900001,
         help="Synthetic tenant ID isolated in the disposable schema (default: 900001).",
     )
-    parser.add_argument("--top-k", type=int, default=5)\n    parser.add_argument(\n        "--dataset-scope",\n        choices=("full", "bilingual"),\n        default="full",\n        help="Run the existing full English set or the balanced 30-en/30-ru slice.",\n    )
+    parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument(
+        "--dataset-scope",
+        choices=("full", "bilingual"),
+        default="full",
+        help="Run the existing full English set or the balanced 30-en/30-ru slice.",
+    )
     parser.add_argument(
         "--concurrency",
         type=int,
@@ -690,6 +767,7 @@ def main() -> None:
             args.top_k,
             args.concurrency,
             args.embedding_provider,
+            args.dataset_scope,
         )
     )
     rendered = json.dumps(result, indent=2, sort_keys=True)
