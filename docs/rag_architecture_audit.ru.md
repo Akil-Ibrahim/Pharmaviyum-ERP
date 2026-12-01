@@ -67,7 +67,7 @@ BM25 использует конфигурацию полнотекстовог�
 
 ### P1 — Reranking является точкой расширения, а не активным этапом runtime
 
-`PgVectorStore` принимает необязательный `RerankerPort`, но `AIComponents.initialize()` создаёт его без reranker. В проверенном пути не найдено конкретной factory для reranker или внедрения в runtime. `RAG_RERANK_TOP_N` объявлен в settings/template, но не используется при создании runtime. RRF сейчас использует значение метода `hybrid_search()` по умолчанию — `rrf_k=60`.
+`PgVectorStore` принимает необязательный `RerankerPort`, но `AIComponents.initialize()` создаёт его без reranker. В проверенном пути не найдено конкретной factory для reranker или внедрения в runtime. `RAG_RERANK_TOP_N` объявлен в settings/template, но не используется при создании runtime. RRF использует валидируемую runtime-настройку `RAG_RRF_K` (по умолчанию `60`); параметр передаётся в активный вызов hybrid retrieval.
 
 **Оценка:** гибридный vector + keyword retrieval и RRF активны; cross-encoder или другой специализированный reranker не подтверждён как активный.
 
