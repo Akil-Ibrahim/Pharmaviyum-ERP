@@ -786,7 +786,7 @@ def main() -> None:
         "--dataset-scope",
         choices=("full", "bilingual"),
         default="full",
-        help="Run the existing full English set or the balanced 30-en/30-ru slice.",
+        help="Run the full English set or 30 queries per language, including cross-language labels.",
     )
     parser.add_argument(
         "--concurrency",
