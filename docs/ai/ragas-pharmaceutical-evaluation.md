@@ -125,15 +125,18 @@ historical full English benchmark continues to use local
 available; otherwise use the configured provider.
 
 The JSON report records the dataset SHA-256, runner SHA-256, code revision,
-model, per-language query counts, and Recall@k, Precision@k, MRR and nDCG
-separately for `en` and `ru`. The corpus and queries are synthetic operational
+model, per-language query counts, and separate Recall@k, Precision@k, MRR and
+nDCG for `en` and `ru`. Each query-language group includes 18 same-language
+and 12 cross-language gold labels; cross-language metrics are also reported
+separately. For example, Russian queries can be labeled against English source
+chunks and vice versa. The corpus and queries are synthetic operational
 SOP examples; they do not establish clinical medication retrieval quality.
 Set `PGVECTOR_DATABASE_URL` and run against a disposable PostgreSQL database with pgvector. No production
 database or patient data is required. Compare reports only when model,
 dataset hash, top-k and retrieval configuration are held constant.
 
-This is a reproducible multilingual retrieval measurement, not yet an
-RRF-versus-reranker experiment: the runner measures the currently configured
-hybrid retrieval path. A controlled reranker comparison must run both paths
-against the same embeddings, corpus, query order and top-k, then report the
-paired per-query deltas.
+This is a reproducible multilingual and cross-language retrieval measurement,
+not yet an RRF-versus-reranker experiment: the runner measures the currently
+configured hybrid retrieval path. A controlled reranker comparison must run
+both paths against the same embeddings, corpus, query order and top-k, then
+report paired per-query deltas.
