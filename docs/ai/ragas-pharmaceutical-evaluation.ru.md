@@ -87,7 +87,7 @@ uv run python scripts/evaluate_rag_retrieval.py \
 ```
 
 Для двуязычного набора используется локальная FastEmbed-модель
-`intfloat/multilingual-e5-small` (384 измерения). Режим запрещает произвольный
+`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384 измерения). Режим запрещает произвольный
 configured provider, чтобы не считать неизвестную embedding-модель
 мультиязычной без проверки. Полный англоязычный benchmark продолжает
 использовать `BAAI/bge-small-en-v1.5`.
