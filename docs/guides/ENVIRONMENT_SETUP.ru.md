@@ -147,7 +147,7 @@ Mortarium использует LangGraph для оркестрации pharmacis
 - `RAG_ENABLE_MULTI_QUERY`
 - `RAG_RRF_K` — константа reciprocal-rank fusion (по умолчанию 60, значение должно быть >= 1)
 
-`RAG_RERANK_TOP_N` активен при включённом опциональном TEI reranker. Настройте `RAG_RERANKER_ENABLED=true`, `RAG_RERANKER_ENDPOINT` и при необходимости `RAG_RERANKER_API_KEY`; endpoint должен находиться внутри доверенного контура обработки данных. Patient-scoped retrieval обходит удалённый reranking.
+`RAG_RERANK_TOP_N` активен при включённом опциональном TEI reranker. Настройте `RAG_RERANKER_ENABLED=true`, `RAG_RERANKER_ENDPOINT` и при необходимости `RAG_RERANKER_API_KEY`; endpoint должен находиться внутри доверенного контура обработки данных. Patient-scoped retrieval обходит удалённый reranking. TEI-сервис загружает cross-encoder модель при собственном развёртывании; приложение принимает базовый URL сервиса или полный URL `/rerank`. Для RU/EN можно оценить мультиязычную TEI-совместимую модель `Alibaba-NLP/gte-multilingual-reranker-base`.
 
 Следующие параметры всё ещё требуют подключения к ingestion runtime:
 
