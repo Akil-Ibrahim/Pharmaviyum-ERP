@@ -524,9 +524,10 @@ async def test_compress_node_preserves_original_citations_when_compression_disab
     output = await rag.compress_node(state)
 
     assert "[src-123]" in output["compressed_context"]
-    assert "Omeprazole is supplied as delayed-release capsules." in output[
-        "compressed_context"
-    ]
+    assert (
+        "Omeprazole is supplied as delayed-release capsules."
+        in output["compressed_context"]
+    )
     rag.compressor.compress.assert_not_awaited()
 
 
