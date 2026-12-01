@@ -33,7 +33,7 @@
 | `enable_hyde` | `RAG_ENABLE_HYDE` | true | Включает вызов модели HyDE |
 | `rrf_k` | `RAG_RRF_K` | 60 | Константа reciprocal-rank fusion; должна быть >= 1 |
 
-Следующие настройки всё ещё требуют подключения к runtime: `RAG_RERANK_TOP_N` (конкретный reranker не внедрён), `RAG_DEFAULT_LANGUAGES` (пути ingestion используют отдельные значения по умолчанию), `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` (Celery task использует конфигурацию задачи с жёстко заданными значениями по умолчанию). `RAG_RRF_K` и `RAG_ENABLE_CONTEXTUAL_COMPRESSION` подключены к активному LangGraph retrieval path и покрыты unit-контрактами.
+`RAG_RERANK_TOP_N` передаётся в `PgVectorStore` и применяется при включённом опциональном TEI reranker. По умолчанию reranking выключен; перед включением настройте доверенный private endpoint. Patient-scoped retrieval обходит удалённый reranking. `RAG_DEFAULT_LANGUAGES` (пути ingestion используют отдельные значения по умолчанию), `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` (Celery task использует конфигурацию задачи с жёстко заданными значениями по умолчанию) всё ещё требуют подключения к ingestion runtime. `RAG_RRF_K` и `RAG_ENABLE_CONTEXTUAL_COMPRESSION` — активные параметры, покрытые unit-контрактами.
 
 Для управления бюджетом токенов используются `AI_TOKEN_MAX_INPUT_TOKENS` (по умолчанию 6000), `AI_TOKEN_MAX_OUTPUT_TOKENS` (по умолчанию 500) и `AI_TOKEN_SAFETY_MARGIN_TOKENS` (по умолчанию 256). Лимит входа проверяется предварительно. Лимит выхода остаётся настроенной целевой величиной, пока адаптер каждого провайдера явно не сопоставит его с собственным параметром генерации. Значения по умолчанию сохраняют текущее поведение retrieval. Настраивайте их только с помощью оценок качества поиска и ответов. Меньший Top-K не всегда лучше, если из него исключаются клинически важные доказательства.
 
@@ -158,7 +158,7 @@
 
 - Память диалога и идентификаторы потоков обоих graph checkpoint не привязаны к ID пациента. ID потока checkpoint RAG также представляет собой открытый составной идентификатор pharmacy/user/session, в отличие от HMAC-идентификатора checkpoint агента и ключа памяти. Это задачи устранения проблем изоляции пациента/конфиденциальности, а не только оговорки документации.
 - Русский язык отсутствует в текущих базовых настройках core, RAG и ingestion. Поддержка RU/EN evaluator не доказывает качество RU retrieval.
-- В текущий runtime не внедрён конкретный reranker. Настройка `RAG_RERANK_TOP_N` объявлена, но не используется.
+- TEI cross-encoder adapter доступен через `RAG_RERANKER_ENABLED`; по умолчанию он выключен, а patient-scoped retrieval обходит удалённый reranking. Для включения в production необходимы доверенный private endpoint и измеримый RU/EN benchmark.
 - `RAG_ENABLE_CONTEXTUAL_COMPRESSION` объявлен, но не подключён; compression выполняется всегда. `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` также требуют подключения/контрактной проверки.
 - Значения confidence и safety-score API — константы, зависящие от предупреждений, а не калиброванные метрики.
 - Celery task является активным API-путём ingestion. Отдельный `IngestionOrchestrator` создаётся, но не используется проверенным API-путём и явно не проставляет те же канонические метаданные tenant перед upsert.
