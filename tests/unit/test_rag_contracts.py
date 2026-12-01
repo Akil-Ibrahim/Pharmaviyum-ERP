@@ -55,7 +55,6 @@ def test_vector_store_rejects_metadata_without_source() -> None:
         PgVectorStore._require_tenant_metadata({"pharmacy_id": 42})
 
 
-
 def test_rag_settings_reject_non_positive_rrf_k() -> None:
     import pytest
     from pydantic import ValidationError
