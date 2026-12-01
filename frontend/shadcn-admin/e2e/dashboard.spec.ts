@@ -67,8 +67,8 @@ testWithEvidence.describe('Dashboard access control', () => {
   })
 })
 
-testWithEvidence.describe('Dashboard placeholder', () => {
-  testWithEvidence('renders the empty Dashboard without requesting analytics', async ({ page }, testInfo) => {
+testWithEvidence.describe('Pharmacy Intelligence Dashboard', () => {
+  testWithEvidence('loads tenant-scoped summary and renders the pharmacy dashboard', async ({ page }, testInfo) => {
     await page.addInitScript(() => {
       document.cookie =
         'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
@@ -80,22 +80,68 @@ testWithEvidence.describe('Dashboard placeholder', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({}),
+        body: JSON.stringify({
+          as_of: '2026-12-01T12:00:00+00:00',
+          timezone: 'UTC',
+          patients: { active: 0 },
+          sales: {
+            today: 0,
+            revenue_30d: 0,
+            previous_revenue_30d: 0,
+            revenue_growth_30d: null,
+            average_order_value_30d: 0,
+            orders_30d: 0,
+            daily_revenue: [],
+            by_category: [],
+          },
+          top_products: [],
+          revenue: { month: 0 },
+          orders: { month: 0, completed_month: 0 },
+          prescriptions: { month: 0 },
+          reorder_attention: [],
+          attention: {
+            stockout_items: 0,
+            near_expiry_value: 0,
+            slow_moving_items: 0,
+            slow_moving_stock_value: 0,
+            slow_moving: [],
+          },
+          inventory: {
+            retail_value: 0,
+            items: 0,
+            tracked_skus: 0,
+            low_stock: 0,
+            stock_health_pct: null,
+            expiry_health_pct: null,
+            days_on_hand: null,
+            demand_30d_packs: 0,
+            expired_value: 0,
+            expiry_tracked: 0,
+            missing_expiry: 0,
+            expired: 0,
+            critical_expiry: 0,
+            warning_expiry: 0,
+            extended_expiry: 0,
+            expiry_red: 0,
+            expiry_yellow: 0,
+            expiry_green: 0,
+          },
+        }),
       })
     })
 
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'No dashboard widgets yet' })).toBeVisible()
-    await expect(page.getByText(
-      'Dashboard insights will appear here when widgets are enabled. Use the sidebar to continue with pharmacy operations.'
-    )).toBeVisible()
+    await expect(page.getByText('Pharmacy performance')).toBeVisible()
+    await expect(page.getByText("Today's Revenue", { exact: true })).toBeVisible()
+    await expect(page.getByText('Gross Profit', { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('Workflow Operations Center')).toBeVisible()
+    await expect(page.getByText('Mortarium AI Quality')).toBeVisible()
+    await expect(page.getByText('Revenue Trend')).toBeVisible()
     if (testInfo.project.name === 'mobile-chromium') {
       await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
     }
     await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
-    await expect(page.getByText('Sales revenue', { exact: true })).toHaveCount(0)
-    await expect(page.getByText('Active patients', { exact: true })).toHaveCount(0)
-    expect(summaryRequests).toBe(0)
+    await expect.poll(() => summaryRequests).toBeGreaterThan(0)
   })
 })
