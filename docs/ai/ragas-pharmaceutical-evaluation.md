@@ -117,7 +117,7 @@ uv run python scripts/evaluate_rag_retrieval.py \
 
 The project targets CPython 3.15, where the optional FastEmbed helper is not
 installed. Therefore the bilingual slice requires the configured embedding
-provider (set `USE_CLOUD_LLM=true`, `CLOUD_LLM_PROVIDER=openai` or `gemini`, and the corresponding API key) and an explicitly multilingual model: `text-embedding-3-small`,
+provider (set `USE_CLOUD_LLM=true` and either `CLOUD_LLM_PROVIDER=gemini` with `GEMINI_API_KEY`, or `CLOUD_LLM_PROVIDER=groq` / `qwencloud` with `OPENAI_API_KEY` for the separately configured OpenAI embedding provider) and an explicitly multilingual model: `text-embedding-3-small`,
 `text-embedding-3-large`, or `gemini-embedding-001`. Arbitrary configured
 models are rejected rather than silently assumed to be multilingual. The
 historical full English benchmark continues to use local
@@ -140,3 +140,22 @@ not yet an RRF-versus-reranker experiment: the runner measures the currently
 configured hybrid retrieval path. A controlled reranker comparison must run
 both paths against the same embeddings, corpus, query order and top-k, then
 report paired per-query deltas.
+
+
+### Comparing RRF with RRF + reranker
+
+The runner uses configured `RAG_RRF_K` and attaches the TEI reranker when
+`RAG_RERANKER_ENABLED=true`. For a controlled comparison, run two separate
+processes on the same code revision, dataset hash, embedding model, top-k, and
+equivalent disposable database contents:
+
+```bash
+RAG_RERANKER_ENABLED=false uv run python scripts/evaluate_rag_retrieval.py --dataset-scope bilingual --embedding-provider configured --output artifacts/rag-rrf.json
+RAG_RERANKER_ENABLED=true RAG_RERANKER_ENDPOINT=https://<trusted-private-tei-endpoint> uv run python scripts/evaluate_rag_retrieval.py --dataset-scope bilingual --embedding-provider configured --output artifacts/rag-reranked.json
+```
+
+For the second run, the endpoint must be reachable and trusted; set
+`RAG_RERANKER_API_KEY` if required. The report records `rrf_k`, reranker
+enabled state, and `rerank_top_n`. Compare per-query outcomes as well as
+aggregate metrics. Do not enable a remote reranker for production patient data
+without a separate security and privacy review.
