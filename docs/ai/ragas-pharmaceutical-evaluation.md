@@ -116,7 +116,7 @@ uv run python scripts/evaluate_rag_retrieval.py \
 ```
 
 The bilingual slice pins the local FastEmbed model
-`intfloat/multilingual-e5-small` (384 dimensions); it rejects the configured
+`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384 dimensions); it rejects the configured
 provider mode rather than silently assuming an arbitrary configured embedding
 model is multilingual. The full English benchmark continues to use
 `BAAI/bge-small-en-v1.5`.
