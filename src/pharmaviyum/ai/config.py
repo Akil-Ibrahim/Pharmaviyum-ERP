@@ -154,7 +154,7 @@ class RAGSettings(BaseSettings):
     max_rewrites: int = 2
     max_query_variations: int = 2
     rerank_top_n: int = 5
-    rrf_k: int = 60
+    rrf_k: int = Field(default=60, ge=1)
     similarity_threshold: float = 0.70
     enable_hyde: bool = True
     enable_multi_query: bool = True
