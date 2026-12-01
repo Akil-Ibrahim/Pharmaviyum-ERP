@@ -135,8 +135,8 @@ testWithEvidence.describe('Pharmacy Intelligence Dashboard', () => {
     await expect(page.getByText('Pharmacy performance')).toBeVisible()
     await expect(page.getByText("Today's Revenue", { exact: true })).toBeVisible()
     await expect(page.getByText('Gross Profit', { exact: true }).first()).toBeVisible()
-    await expect(page.getByText('Workflow Operations Center')).toBeVisible()
-    await expect(page.getByText('Mortarium AI Quality')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Workflow Operations Center', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Mortarium AI Quality', exact: true })).toBeVisible()
     await expect(page.getByText('Revenue Trend')).toBeVisible()
     if (testInfo.project.name === 'mobile-chromium') {
       await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
