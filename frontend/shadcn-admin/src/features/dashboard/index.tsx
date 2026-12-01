@@ -626,7 +626,7 @@ export function Dashboard() {
         </section>
 
         {dashboardQuery.error && (
-          <div role='alert' className='rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive'>
+          <div role='alert' className='dashboard-layout-full rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive'>
             Dashboard data could not be loaded: {dashboardQuery.error.message}
           </div>
         )}
