@@ -145,11 +145,11 @@ Mortarium использует LangGraph для оркестрации pharmacis
 - `RAG_MAX_QUERY_VARIATIONS`
 - `RAG_ENABLE_HYDE`
 - `RAG_ENABLE_MULTI_QUERY`
+- `RAG_RRF_K` — константа reciprocal-rank fusion (по умолчанию 60, значение должно быть >= 1)
 
 Некоторые переменные объявлены в settings или `.env.example`, но пока не являются эффективными runtime controls:
 
 - `RAG_RERANK_TOP_N` — reranker не внедрён;
-- `RAG_RRF_K` — hybrid search использует значение метода по умолчанию;
 - `RAG_ENABLE_CONTEXTUAL_COMPRESSION` — compression node всегда включён;
 - `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` — Celery worker использует defaults конфигурации задачи;
 - `RAG_DEFAULT_LANGUAGES` — ingestion loaders имеют отдельные defaults.
