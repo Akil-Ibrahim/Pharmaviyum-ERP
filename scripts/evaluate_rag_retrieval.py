@@ -43,8 +43,11 @@ from scripts.rag_retrieval_eval_expansion import (
 DATASET_NAMESPACE = UUID("44384428-4c71-4acd-8657-08a934cb38aa")
 FASTEMBED_MODEL = "BAAI/bge-small-en-v1.5"
 FASTEMBED_DIMENSIONS = 384
-MULTILINGUAL_FASTEMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-MULTILINGUAL_FASTEMBED_DIMENSIONS = 384
+MULTILINGUAL_CONFIGURED_MODELS = {
+    "text-embedding-3-small",
+    "text-embedding-3-large",
+    "gemini-embedding-001",
+}
 
 
 @dataclass(frozen=True)
@@ -364,25 +367,25 @@ async def run_benchmark(
 
     provider_initialization_start = time.perf_counter()
     if embedding_provider == "fastembed":
-        provider_name = "fastembed"
-        model_name = (
-            MULTILINGUAL_FASTEMBED_MODEL
-            if dataset_scope == "bilingual"
-            else FASTEMBED_MODEL
-        )
-        embeddings = FastEmbedAdapter(model_name=model_name)
-        embedding_dimensions = (
-            MULTILINGUAL_FASTEMBED_DIMENSIONS
-            if dataset_scope == "bilingual"
-            else FASTEMBED_DIMENSIONS
-        )
-    else:
         if dataset_scope == "bilingual":
             raise ValueError(
-                "The bilingual slice requires the pinned multilingual FastEmbed model; "
-                "use --embedding-provider fastembed"
+                "FastEmbed is not installed for the Python 3.15 project runtime; "
+                "use --embedding-provider configured with a multilingual model"
             )
+        provider_name = "fastembed"
+        model_name = FASTEMBED_MODEL
+        embeddings = FastEmbedAdapter(model_name=model_name)
+        embedding_dimensions = FASTEMBED_DIMENSIONS
+    else:
         provider_name, model_name, api_key, endpoint = _provider_config()
+        if dataset_scope == "bilingual" and model_name.casefold() not in {
+            item.casefold() for item in MULTILINGUAL_CONFIGURED_MODELS
+        }:
+            raise ValueError(
+                "The bilingual slice requires a configured multilingual embedding "
+                "model: text-embedding-3-small, text-embedding-3-large, or "
+                "gemini-embedding-001"
+            )
         embeddings = EmbeddingsFactory.create(
             provider=provider_name,
             use_cache=False,
