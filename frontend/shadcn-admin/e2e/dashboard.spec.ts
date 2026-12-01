@@ -138,6 +138,25 @@ testWithEvidence.describe('Pharmacy Intelligence Dashboard', () => {
     await expect(page.getByRole('heading', { name: 'Workflow Operations Center', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Mortarium AI Quality', exact: true })).toBeVisible()
     await expect(page.getByText('Revenue Trend')).toBeVisible()
+    const compactKpis = page.locator('.dashboard-kpi-card')
+    await expect(compactKpis).toHaveCount(4)
+    await expect(compactKpis.first()).toBeVisible()
+    const analyticsRegion = page.locator('[aria-labelledby="analytics-heading"]')
+    const actionCenterRegion = page.locator('[aria-labelledby="action-center-heading"]')
+    await expect(analyticsRegion).toBeVisible()
+    await expect(actionCenterRegion).toBeVisible()
+    const analyticsBox = await analyticsRegion.boundingBox()
+    const actionCenterBox = await actionCenterRegion.boundingBox()
+    expect(analyticsBox).not.toBeNull()
+    expect(actionCenterBox).not.toBeNull()
+    if (analyticsBox && actionCenterBox) {
+      if (testInfo.project.name === 'mobile-chromium') {
+        expect(actionCenterBox.y).toBeGreaterThan(analyticsBox.y + analyticsBox.height - 1)
+      } else {
+        expect(Math.abs(actionCenterBox.y - analyticsBox.y)).toBeLessThan(24)
+        expect(actionCenterBox.x).toBeGreaterThan(analyticsBox.x)
+      }
+    }
     if (testInfo.project.name === 'mobile-chromium') {
       await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
     }
