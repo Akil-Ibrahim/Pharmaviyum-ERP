@@ -4,6 +4,11 @@ from scripts.evaluate_rag_retrieval import (
     _chunk_id,
     _validate_dataset,
 )
+from scripts.rag_retrieval_eval_bilingual import (
+    BILINGUAL_CORPUS_ROWS,
+    BILINGUAL_QUERY_ROWS,
+    validate_bilingual_dataset,
+)
 
 
 def test_curated_retrieval_golden_set_has_valid_relevant_chunks():
@@ -27,3 +32,18 @@ def test_curated_retrieval_corpus_contains_cross_tenant_decoys():
         )
         for case in GOLDEN_SET
     )
+
+
+def test_bilingual_retrieval_dataset_is_balanced_and_gold_labeled():
+    validate_bilingual_dataset()
+
+    counts = {
+        language: sum(row[0] == language for row in BILINGUAL_QUERY_ROWS)
+        for language in ("en", "ru")
+    }
+    corpus_keys = {row[0] for row in BILINGUAL_CORPUS_ROWS}
+
+    assert counts == {"en": 30, "ru": 30}
+    assert len(BILINGUAL_CORPUS_ROWS) == 12
+    assert all(key in corpus_keys for _, _, key in BILINGUAL_QUERY_ROWS)
+    assert {row[3] for row in BILINGUAL_CORPUS_ROWS} == {"en", "ru"}
