@@ -159,7 +159,7 @@
 - Память диалога и идентификаторы потоков обоих graph checkpoint не привязаны к ID пациента. ID потока checkpoint RAG также представляет собой открытый составной идентификатор pharmacy/user/session, в отличие от HMAC-идентификатора checkpoint агента и ключа памяти. Это задачи устранения проблем изоляции пациента/конфиденциальности, а не только оговорки документации.
 - Русский язык отсутствует в текущих базовых настройках core, RAG и ingestion. Поддержка RU/EN evaluator не доказывает качество RU retrieval.
 - В текущий runtime не внедрён конкретный reranker. Настройка `RAG_RERANK_TOP_N` объявлена, но не используется.
-- `RAG_ENABLE_CONTEXTUAL_COMPRESSION` объявлен, но не подключён; compression выполняется всегда. `RAG_RRF_K`, `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` также требуют подключения/контрактной проверки.
+- `RAG_ENABLE_CONTEXTUAL_COMPRESSION` объявлен, но не подключён; compression выполняется всегда. `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` и `RAG_CHUNK_OVERLAP` также требуют подключения/контрактной проверки.
 - Значения confidence и safety-score API — константы, зависящие от предупреждений, а не калиброванные метрики.
 - Celery task является активным API-путём ingestion. Отдельный `IngestionOrchestrator` создаётся, но не используется проверенным API-путём и явно не проставляет те же канонические метаданные tenant перед upsert.
 - Тесты offline-evaluator для адаптера Ragas подменяют классы метрик; CI также проверяет импорт закреплённого collections API. Это не является измеренным запуском LLM-judge или клинической валидацией фармацевтом.
