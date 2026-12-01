@@ -277,6 +277,7 @@ class AIComponents:
                 guardrails=guardrails,
                 checkpointer=self.checkpoint_saver,
                 retrieval_top_k=settings.rag.top_k,
+                rrf_k=settings.rag.rrf_k,
                 max_context_docs=settings.rag.max_context_docs,
                 max_rewrites=settings.rag.max_rewrites,
                 max_query_variations=settings.rag.max_query_variations,
