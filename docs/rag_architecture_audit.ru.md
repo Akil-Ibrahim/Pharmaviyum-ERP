@@ -15,7 +15,7 @@ Mortarium — прикладной помощник фармацевта, пос
 
 **Production readiness пока не доказана.** Остаётся staged end-to-end release gate: переключение Patient A → Patient B → no patient с повторным использованием одной client session в streaming и non-streaming режимах, с реальной Redis memory и PostgreSQL checkpoint persistence. Старые plaintext RAG checkpoint records автоматически не мигрируются и не удаляются; до rollout необходимо утвердить retention/deletion plan и rollback behavior. Этот статический обзор не запускал тесты и не проверял production state.
 
-Другие существенные пробелы остаются: качество русского языка/OCR/embeddings требует измеримых RU/EN benchmarks; runtime не внедряет отдельный reranker; некоторые объявленные настройки RAG не подключены к runtime; отдельный `IngestionOrchestrator` не является активным путём ingestion API.
+Другие существенные пробелы остаются: качество русского языка/OCR/embeddings требует измеримых RU/EN benchmarks; опциональный TEI reranker подключён, но выключен до настройки доверенного endpoint; некоторые ingestion-настройки не подключены к runtime; отдельный `IngestionOrchestrator` не является активным путём ingestion API.
 
 ## Карта runtime
 
@@ -25,7 +25,7 @@ Mortarium — прикладной помощник фармацевта, пос
 | Оркестрация агента | Граф LangGraph `PharmacistAgent`: router → извлечение знаний → цикл planner/executor → структурированный reviewer | Реализовано; лимит итераций — 5 |
 | Agent Harness | `AgentHarness`: memory → input guardrail → cache → model router → agent → output guardrail → memory | Реализовано |
 | Оркестрация RAG | Скомпилированный `StateGraph` `LangGraphRAG` с явным PostgreSQL checkpointer | Реализовано |
-| Retrieval | Векторный поиск PostgreSQL/pgvector + полнотекстовый поиск PostgreSQL + reciprocal-rank fusion | Реализовано; необязательный reranker не подключён |
+| Retrieval | Векторный поиск PostgreSQL/pgvector + полнотекстовый поиск PostgreSQL + reciprocal-rank fusion + опциональный TEI cross-encoder | RRF активен; reranker подключён с явным opt-in; patient-scoped запросы обходят удалённый reranking |
 | Ingestion | API отправляет авторизованные для tenant задачи Celery; worker загружает, обрабатывает, проставляет tenant metadata, разбивает на чанки, создаёт embeddings и сохраняет | Активный API-путь реализован |
 | Операционные инструменты | Единый внутренний MCP registry/server с фильтрацией по ролям и доверенным контекстом запроса | Реализовано; текущие инструменты аптечных операций доступны только для чтения |
 | Оценка | Проектные retrieval-метрики, фармацевтические evaluators, ленивый адаптер Ragas 0.4.3 | Offline-фреймворк реализован; измеренное клиническое качество не установлено |
@@ -81,13 +81,13 @@ BM25 использует конфигурацию полнотекстовог�
 | `RAG_MAX_QUERY_VARIATIONS` | `RAGSettings.max_query_variations` | Передаётся в `LangGraphRAG`; активна |
 | `RAG_ENABLE_MULTI_QUERY` | `RAGSettings.enable_multi_query` | Передаётся в граф; активна |
 | `RAG_ENABLE_HYDE` | `RAGSettings.enable_hyde` | Передаётся в граф; активна |
-| `RAG_RERANK_TOP_N` | Settings/template | Не используется; активный reranker не внедрён |
+| `RAG_RERANK_TOP_N` | `RAGSettings.rerank_top_n` | Передаётся в `PgVectorStore`; применяется при включённом опциональном TEI reranker |
 | `RAG_RRF_K` | `RAGSettings.rrf_k` | Передаётся через `AIComponents` в `LangGraphRAG` и `PgVectorStore.hybrid_search`; активна и валидируется (`>= 1`) |
 | `RAG_ENABLE_CONTEXTUAL_COMPRESSION` | `RAGSettings.enable_contextual_compression` | Передаётся в `LangGraphRAG`; при `false` исходные фрагменты сохраняются без LLM-оценки предложений |
 | `RAG_MAX_CHUNK_TOKENS`, `RAG_CHUNK_OVERLAP` | Settings/template | Celery ingestion task читает конфигурацию конкретной задачи с жёстко заданными defaults, а не эти настройки |
 | `RAG_DEFAULT_LANGUAGES` | Settings class | Пути ingestion используют собственные defaults; использование этой настройки в runtime не найдено |
 
-**Исправление:** продолжить подключение оставшихся неиспользуемых параметров к активному runtime и добавить contract tests. `RAG_RRF_K` уже подключён и покрыт тестами передачи значения и валидации в текущем PR.
+**Исправление:** проверить опциональный TEI reranker на размеченных RU/EN фармацевтических запросах до включения в production. Endpoint должен находиться внутри доверенного контура; patient-scoped retrieval обходит удалённый reranking. Продолжить подключение оставшихся ingestion-настроек и добавить contract tests.
 
 ### P1 — У ingestion два пути с разными гарантиями
 
@@ -165,7 +165,7 @@ ERP остаётся источником истины для цен, остат
 3. **P1:** Согласовать ingestion на одном каноническом пути с одинаковыми гарантиями tenant stamping и жизненного цикла.
 4. **P1:** Подключить или удалить неэффективные настройки RAG; добавить тесты, доказывающие влияние environment overrides на runtime.
 5. **P1:** Определить и проверить поддержку русского языка/OCR/embeddings; запускать отдельные retrieval benchmarks RU и EN.
-6. **P1:** Реализовать и внедрить конкретный reranker только если размеченный benchmark покажет измеримую пользу; иначе удалить вводящую в заблуждение настройку rerank.
+6. **P1:** Провести размеченный RU/EN фармацевтический retrieval benchmark для опционального TEI reranker до его включения в production.
 7. **P2:** Отделить эвристические API confidence/safety fields от калиброванных результатов оценки.
 8. **P2:** Добавить оценку цитирования/клинических утверждений на уровне claim по эталонным меткам, проверенным фармацевтами.
 9. **P2:** Завершить операционную политику хранения/удаления PHI для checkpoint/memory, резервного копирования и восстановления.
