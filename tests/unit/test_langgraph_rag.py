@@ -500,3 +500,53 @@ def test_rag_rrf_k_must_be_positive() -> None:
             checkpointer=MagicMock(),
             rrf_k=0,
         )
+
+
+@pytest.mark.asyncio
+async def test_compress_node_preserves_original_citations_when_compression_disabled(
+    rag: LangGraphRAG,
+) -> None:
+    rag.enable_contextual_compression = False
+    rag.compressor = AsyncMock()
+    chunk = SimpleNamespace(
+        id=123,
+        metadata={"source": "drug-label.pdf", "version": "2026-01"},
+        chunk_type="clinical_reference",
+        content="Omeprazole is supplied as delayed-release capsules.",
+    )
+    result = SimpleNamespace(chunk=chunk, score=0.9)
+    state = {
+        "question": "What is the dosage form?",
+        "context": SimpleNamespace(language="en", country="US"),
+        "graded": [result],
+    }
+
+    output = await rag.compress_node(state)
+
+    assert "[src-123]" in output["compressed_context"]
+    assert "Omeprazole is supplied as delayed-release capsules." in output[
+        "compressed_context"
+    ]
+    rag.compressor.compress.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_compress_node_uses_compressor_when_enabled(rag: LangGraphRAG) -> None:
+    rag.enable_contextual_compression = True
+    rag.compressor = SimpleNamespace(
+        compress=AsyncMock(return_value=SimpleNamespace(compressed_text="[src-1] kept"))
+    )
+    state = {
+        "question": "Question",
+        "context": SimpleNamespace(language="ru", country="UA"),
+        "graded": [],
+    }
+
+    output = await rag.compress_node(state)
+
+    assert output["compressed_context"] == "[src-1] kept"
+    rag.compressor.compress.assert_awaited_once_with(
+        query="Question",
+        retrieved=[],
+        context={"language": "ru", "country": "UA"},
+    )
