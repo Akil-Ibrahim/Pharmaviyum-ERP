@@ -562,6 +562,7 @@ async def run_benchmark(
                 )
                 detail = {
                     "query": case.query,
+                    "language": case.language,
                     "relevant_chunk_keys": list(case.relevant_chunk_keys),
                     "retrieved_chunk_keys": [
                         key_by_id[result_id] for result_id in result_ids
