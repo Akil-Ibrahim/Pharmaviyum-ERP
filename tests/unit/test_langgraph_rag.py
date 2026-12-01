@@ -252,6 +252,7 @@ async def test_retrieval_fanout_respects_concurrency_limit(rag: LangGraphRAG):
     rag.vector_store = store
     rag.max_retrieval_concurrency = 2
     rag.retrieval_top_k = 5
+    rag.rrf_k = 60
     rag.max_context_docs = 10
     context = QueryContext(user_id="user-1", pharmacy_id=7)
 
