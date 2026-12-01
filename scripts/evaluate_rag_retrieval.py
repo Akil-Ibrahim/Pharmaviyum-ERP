@@ -448,7 +448,10 @@ async def run_benchmark(
     ]
     cross_tenant_hits = 0
     per_query_results: list[dict[str, object]] = []
-    key_by_id = {chunk.id: item.key for chunk, item in zip(chunks, CORPUS)}
+    key_by_id = {
+        chunk.id: item.key for chunk, item in zip(chunks, corpus_items)
+    }
+    language_by_key = {item.key: item.language for item in corpus_items}
 
     try:
         # This benchmark owns a disposable schema and may use a different
@@ -567,6 +570,9 @@ async def run_benchmark(
                     "query": case.query,
                     "language": case.language,
                     "relevant_chunk_keys": list(case.relevant_chunk_keys),
+                    "relevant_document_languages": sorted(
+                        {language_by_key[key] for key in case.relevant_chunk_keys}
+                    ),
                     "retrieved_chunk_keys": [
                         key_by_id[result_id] for result_id in result_ids
                     ],
@@ -635,6 +641,37 @@ async def run_benchmark(
                 "ndcg_at_k": language_result.ndcg_at_k,
             }
 
+        cross_language_indices = [
+            index
+            for index, case in enumerate(golden_set)
+            if any(
+                language_by_key[key] != case.language
+                for key in case.relevant_chunk_keys
+            )
+        ]
+        cross_language_metrics: dict[str, object] = {}
+        if cross_language_indices:
+            cross_language_result = EmbeddingQualityEvaluator.evaluate_retrieval(
+                query_embeddings=[
+                    query_vectors[index] for index in cross_language_indices
+                ],
+                relevant_doc_ids=[
+                    relevant_ids[index] for index in cross_language_indices
+                ],
+                retrieved_doc_ids=[
+                    retrieved_ids[index] for index in cross_language_indices
+                ],
+                k_values=sorted({1, min(3, top_k), top_k}),
+                latency_ms=[total_times[index] for index in cross_language_indices],
+            )
+            cross_language_metrics = {
+                "samples_evaluated": cross_language_result.samples_evaluated,
+                "recall_at_k": cross_language_result.recall_at_k,
+                "precision_at_k": cross_language_result.precision_at_k,
+                "mrr": cross_language_result.mrr,
+                "ndcg_at_k": cross_language_result.ndcg_at_k,
+            }
+
         dataset_manifest = {
             "scope": dataset_scope,
             "corpus": [
@@ -683,6 +720,7 @@ async def run_benchmark(
                 language: sum(case.language == language for case in golden_set)
                 for language in sorted({case.language for case in golden_set})
             },
+            "cross_language_query_count": len(cross_language_indices),
             "corpus_chunk_count": len(chunks),
             "top_k": top_k,
             "query_concurrency": concurrency,
@@ -703,6 +741,7 @@ async def run_benchmark(
             "per_query_results": per_query_results,
             "retrieval_quality": {
                 "by_language": per_language_metrics,
+                "cross_language": cross_language_metrics,
                 "samples_evaluated": retrieval_metrics.samples_evaluated,
                 "recall_at_k": retrieval_metrics.recall_at_k,
                 "precision_at_k": retrieval_metrics.precision_at_k,
