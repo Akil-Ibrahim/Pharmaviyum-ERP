@@ -639,7 +639,7 @@ export function Dashboard() {
           />
           <h2 id='action-center-heading' className='sr-only'>Pharmacy action center</h2>
           <Card className='dashboard-section-card'>
-            <CardContent className='grid gap-2 p-2 sm:grid-cols-2 xl:grid-cols-2'>
+            <CardContent className='grid gap-1.5 p-2 sm:grid-cols-2 xl:grid-cols-1'>
               {[
                 { label: 'Stockout items', icon: AlertCircle, tone: 'red' as Tone, value: formatMetric(summary?.attention.stockout_items) },
                 { label: 'Expiring batches to review', icon: CalendarClock, tone: 'amber' as Tone, value: formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)) },
@@ -650,13 +650,13 @@ export function Dashboard() {
                 { label: 'Purchase orders awaiting action', icon: ShoppingCart, tone: 'blue' as Tone, value: null },
                 { label: 'AI recommendations awaiting approval', icon: BrainCircuit, tone: 'pink' as Tone, value: null },
               ].map((item) => (
-                <div key={item.label} className='flex items-center gap-3 rounded-md border bg-card p-2'>
-                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${toneClasses[item.tone].icon}`}>
+                <div key={item.label} className='flex min-w-0 items-center gap-2 rounded-md border bg-card px-2 py-1.5'>
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-md ${toneClasses[item.tone].icon}`}>
                     <item.icon className='size-4' aria-hidden='true' />
                   </span>
                   <div className='min-w-0 flex-1'>
-                    <p className='text-sm font-medium'>{item.label}</p>
-                    <p className='text-xs text-muted-foreground'>{item.value === null ? 'Queue endpoint not available' : 'Live from dashboard API'}</p>
+                    <p className='text-xs font-semibold leading-snug'>{item.label}</p>
+                    <p className='text-[10px] text-muted-foreground xl:hidden'>{item.value === null ? 'Queue endpoint not available' : 'Live from dashboard API'}</p>
                   </div>
                   <Badge variant='outline'>{item.value ?? '—'}</Badge>
                 </div>
