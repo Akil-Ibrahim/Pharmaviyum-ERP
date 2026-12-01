@@ -157,7 +157,7 @@ Known implementation gaps:
 - Conversation memory and both graph checkpoint thread identities are not bound to patient ID. The RAG checkpoint thread ID is also a plaintext pharmacy/user/session composite, unlike the HMAC-backed agent checkpoint and memory key. These are patient-isolation/privacy remediation items, not documentation-only caveats.
 - Russian is missing from current core, RAG and ingestion defaults. RU/EN evaluator support does not prove RU retrieval quality.
 - No concrete reranker is injected in the current runtime. The `RAG_RERANK_TOP_N` setting is declared but unused.
-- `RAG_ENABLE_CONTEXTUAL_COMPRESSION` is declared but not wired; compression currently always runs. `RAG_RRF_K`, `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` and `RAG_CHUNK_OVERLAP` also require wiring/contract verification.
+- `RAG_ENABLE_CONTEXTUAL_COMPRESSION` is declared but not wired; compression currently always runs. `RAG_DEFAULT_LANGUAGES`, `RAG_MAX_CHUNK_TOKENS` and `RAG_CHUNK_OVERLAP` still require wiring/contract verification.
 - The API's confidence and safety-score values are warning-dependent constants, not calibrated metrics.
 - The Celery task is the active API ingestion path. A separately constructed `IngestionOrchestrator` is not used by the audited API path and does not explicitly stamp the same canonical tenant metadata before upsert.
 - The offline evaluator's Ragas adapter tests stub metric classes; CI also checks that the pinned collections API imports. This does not constitute a measured LLM-judge run or pharmacist-reviewed clinical validation.
