@@ -545,8 +545,8 @@ export function Dashboard() {
 
   return (
     <Main>
-      <div className='pharmaviyum-dashboard space-y-4'>
-        <header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
+      <div className='pharmaviyum-dashboard'>
+        <header className='dashboard-layout-full flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
           <div className='space-y-1'>
             <div className='flex flex-wrap items-center gap-2'>
               <Badge variant='outline' className='gap-1.5 border-emerald-200 text-emerald-700 dark:border-emerald-900 dark:text-emerald-300'>
@@ -572,7 +572,7 @@ export function Dashboard() {
           </div>
         </header>
 
-        <section aria-labelledby='kpi-heading' className='space-y-2'>
+        <section aria-labelledby='kpi-heading' className='dashboard-layout-full space-y-2'>
           <SectionHeading
             eyebrow='Executive overview'
             title='Pharmacy performance'
@@ -592,7 +592,7 @@ export function Dashboard() {
           </div>
         </section>
 
-        <section className='space-y-2' aria-labelledby='analytics-heading'>
+        <section className='dashboard-layout-main space-y-2' aria-labelledby='analytics-heading'>
           <SectionHeading
             eyebrow='Business intelligence'
             title='Sales & financial analytics'
@@ -631,7 +631,7 @@ export function Dashboard() {
           </div>
         )}
 
-        <section className='space-y-3' aria-labelledby='action-center-heading'>
+        <section className='dashboard-layout-side space-y-2' aria-labelledby='action-center-heading'>
           <SectionHeading
             eyebrow='Daily execution'
             title='Pharmacy Action Center'
@@ -639,7 +639,7 @@ export function Dashboard() {
           />
           <h2 id='action-center-heading' className='sr-only'>Pharmacy action center</h2>
           <Card className='dashboard-section-card'>
-            <CardContent className='grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-4'>
+            <CardContent className='grid gap-2 p-2 sm:grid-cols-2 xl:grid-cols-2'>
               {[
                 { label: 'Stockout items', icon: AlertCircle, tone: 'red' as Tone, value: formatMetric(summary?.attention.stockout_items) },
                 { label: 'Expiring batches to review', icon: CalendarClock, tone: 'amber' as Tone, value: formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)) },
@@ -665,14 +665,14 @@ export function Dashboard() {
           </Card>
         </section>
 
-        <section className='space-y-3' aria-labelledby='workflow-heading'>
+        <section className='dashboard-layout-full space-y-2' aria-labelledby='workflow-heading'>
           <SectionHeading
             eyebrow='End-to-end business processes'
             title='Workflow Operations Center'
             description='Six connected workflows for a single pharmacy, from the first event to completion.'
           />
           <h2 id='workflow-heading' className='sr-only'>Workflow operations center</h2>
-          <div className='grid gap-2 md:grid-cols-2 xl:grid-cols-3'>
+          <div className='grid gap-2 md:grid-cols-2 2xl:grid-cols-3'>
             {workflows.map((workflow) => (
               <Card key={workflow.title} className={`dashboard-section-card border-t-2 ${toneClasses[workflow.tone].border}`}>
                 <CardHeader className='pb-3'>
@@ -712,7 +712,7 @@ export function Dashboard() {
           </div>
         </section>
 
-        <section className='space-y-3' aria-labelledby='inventory-heading'>
+        <section className='dashboard-layout-full space-y-2' aria-labelledby='inventory-heading'>
           <SectionHeading
             eyebrow='Stock intelligence'
             title='Inventory & Expiry Health'
@@ -759,7 +759,7 @@ export function Dashboard() {
           </div>
         </section>
 
-        <section className='space-y-3' aria-labelledby='metrics-heading'>
+        <section className='dashboard-layout-main space-y-2' aria-labelledby='metrics-heading'>
           <SectionHeading
             eyebrow='Metric catalogue'
             title='Operational metric library'
@@ -795,7 +795,7 @@ export function Dashboard() {
           </div>
         </section>
 
-        <section className='space-y-3' aria-labelledby='ai-quality-heading'>
+        <section className='dashboard-layout-side space-y-2' aria-labelledby='ai-quality-heading'>
           <SectionHeading
             eyebrow='AI governance & evaluation'
             title='Mortarium AI Quality'
@@ -836,7 +836,7 @@ export function Dashboard() {
           </Card>
         </section>
 
-        <section className='grid gap-3 lg:grid-cols-2' aria-label='Pharmacy health and recent activity'>
+        <section className='dashboard-layout-full grid gap-2 lg:grid-cols-2' aria-label='Pharmacy health and recent activity'>
           <Card className='dashboard-section-card'>
             <CardHeader>
               <div className='flex items-center gap-2'>
@@ -894,7 +894,7 @@ export function Dashboard() {
           </Card>
         </section>
 
-        <footer className='flex flex-col gap-1 border-t pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between'>
+        <footer className='dashboard-layout-full flex flex-col gap-1 border-t pt-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between'>
           <span>Pharmaviyum · Single Pharmacy Dashboard</span>
           <span>{summary ? `Updated ${new Date(summary.as_of).toLocaleString()} · ${summary.timezone}` : dashboardQuery.error ? 'Dashboard API unavailable' : 'Loading live dashboard data'}</span>
         </footer>
