@@ -135,11 +135,11 @@ Set `PGVECTOR_DATABASE_URL` and run against a disposable PostgreSQL database wit
 database or patient data is required. Compare reports only when model,
 dataset hash, top-k and retrieval configuration are held constant.
 
-This is a reproducible multilingual and cross-language retrieval measurement,
-not yet an RRF-versus-reranker experiment: the runner measures the currently
-configured hybrid retrieval path. A controlled reranker comparison must run
-both paths against the same embeddings, corpus, query order and top-k, then
-report paired per-query deltas.
+The runner supports a controlled RRF-versus-RRF-plus-reranker comparison through
+`RAG_RERANKER_ENABLED`. The comparison is not considered complete until both
+runs have actually executed against the same dataset hash, embedding model,
+query order, top-k and equivalent disposable database contents; report paired
+per-query deltas as well as aggregate metrics.
 
 
 ### Comparing RRF with RRF + reranker
