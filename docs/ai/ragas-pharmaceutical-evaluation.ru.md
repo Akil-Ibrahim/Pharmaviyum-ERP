@@ -80,7 +80,7 @@ Production-установка не выбирает группу `eval`, поэ�
 ```bash
 uv run python scripts/evaluate_rag_retrieval.py \
   --dataset-scope bilingual \
-  --embedding-provider fastembed \
+  --embedding-provider configured \
   --top-k 5 \
   --concurrency 1 \
   --output artifacts/rag-retrieval-bilingual.json
@@ -88,7 +88,7 @@ uv run python scripts/evaluate_rag_retrieval.py \
 
 Проект работает на CPython 3.15, где optional FastEmbed helper не
 устанавливается. Поэтому двуязычный набор требует настроенного embedding
-provider и явно мультиязычной модели: `text-embedding-3-small`,
+provider (с `USE_CLOUD_LLM=true`, `CLOUD_LLM_PROVIDER=openai` или `gemini` и соответствующим API key) и явно мультиязычной модели: `text-embedding-3-small`,
 `text-embedding-3-large` или `gemini-embedding-001`. Произвольные модели
 отклоняются: нельзя без проверки считать их мультиязычными. Исторический
 англоязычный benchmark продолжает использовать локальную
@@ -99,7 +99,7 @@ JSON-отчёт сохраняет SHA-256 датасета и runner, revision 
 количество запросов по языкам и отдельные Recall@k, Precision@k, MRR и nDCG
 для `en` и `ru`. Корпус и запросы — синтетические примеры операционных SOP,
 а не доказательство качества клинического поиска лекарств. Запускайте тест
-на отдельной disposable PostgreSQL базе с pgvector. Production database и
+на отдельной disposable PostgreSQL базе с pgvector; укажите `PGVECTOR_DATABASE_URL`. Production database и
 данные пациентов не нужны. Сравнивайте отчёты только при одинаковых модели,
 hash датасета, top-k и retrieval-конфигурации.
 
