@@ -415,11 +415,13 @@ function DataPanel({
   description,
   icon: Icon,
   tone,
+  details,
 }: {
   title: string
   description: string
   icon: LucideIcon
   tone: Tone
+  details?: { label: string; value: string }[]
 }) {
   return (
     <Card className='dashboard-section-card h-full'>
@@ -435,16 +437,27 @@ function DataPanel({
         </div>
       </CardHeader>
       <CardContent>
-        <div className='flex min-h-44 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-6 text-center'>
-          <div className={`mb-3 grid size-10 place-items-center rounded-full ${toneClasses[tone].icon}`}>
-            <Icon className='size-5' aria-hidden='true' />
+        {details?.length ? (
+          <ul className='space-y-3'>
+            {details.map((item) => (
+              <li key={item.label} className='flex items-center justify-between gap-3 border-b border-dashed pb-2 text-sm last:border-0 last:pb-0'>
+                <span className='text-muted-foreground'>{item.label}</span>
+                <span className='font-semibold tabular-nums'>{item.value}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className='flex min-h-44 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-6 text-center'>
+            <div className={`mb-3 grid size-10 place-items-center rounded-full ${toneClasses[tone].icon}`}>
+              <Icon className='size-5' aria-hidden='true' />
+            </div>
+            <p className='text-sm font-medium'>Analytics will appear here</p>
+            <p className='mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground'>
+              Live ERP data is not available for this metric yet. No sample
+              figures are shown.
+            </p>
           </div>
-          <p className='text-sm font-medium'>Analytics will appear here</p>
-          <p className='mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground'>
-            Live ERP data is not connected to this dashboard view yet. No sample
-            figures are shown.
-          </p>
-        </div>
+        )}
       </CardContent>
     </Card>
   )
@@ -656,14 +669,14 @@ function CategoryPanel({
           <Card className='dashboard-section-card'>
             <CardContent className='grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4'>
               {[
-                { label: 'Critical stock alerts', icon: AlertCircle, tone: 'red' as Tone },
-                { label: 'Expiring batches to review', icon: CalendarClock, tone: 'amber' as Tone },
-                { label: 'Pending goods receipts', icon: Truck, tone: 'orange' as Tone },
-                { label: 'Prescription reviews', icon: ClipboardCheck, tone: 'cyan' as Tone },
-                { label: 'Open POS shifts', icon: CreditCard, tone: 'violet' as Tone },
-                { label: 'Returns awaiting review', icon: RotateCcw, tone: 'red' as Tone },
-                { label: 'Purchase orders awaiting action', icon: ShoppingCart, tone: 'blue' as Tone },
-                { label: 'AI recommendations awaiting approval', icon: BrainCircuit, tone: 'pink' as Tone },
+                { label: 'Stockout items', icon: AlertCircle, tone: 'red' as Tone, value: formatMetric(summary?.attention.stockout_items) },
+                { label: 'Expiring batches to review', icon: CalendarClock, tone: 'amber' as Tone, value: formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)) },
+                { label: 'Reorder recommendations', icon: Truck, tone: 'orange' as Tone, value: formatMetric(summary?.reorder_attention.length) },
+                { label: 'Prescriptions this month', icon: ClipboardCheck, tone: 'cyan' as Tone, value: formatMetric(summary?.prescriptions.month) },
+                { label: 'Open POS shifts', icon: CreditCard, tone: 'violet' as Tone, value: null },
+                { label: 'Returns awaiting review', icon: RotateCcw, tone: 'red' as Tone, value: null },
+                { label: 'Purchase orders awaiting action', icon: ShoppingCart, tone: 'blue' as Tone, value: null },
+                { label: 'AI recommendations awaiting approval', icon: BrainCircuit, tone: 'pink' as Tone, value: null },
               ].map((item) => (
                 <div key={item.label} className='flex items-center gap-3 rounded-lg border bg-card p-3'>
                   <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${toneClasses[item.tone].icon}`}>
@@ -671,9 +684,9 @@ function CategoryPanel({
                   </span>
                   <div className='min-w-0 flex-1'>
                     <p className='text-sm font-medium'>{item.label}</p>
-                    <p className='text-xs text-muted-foreground'>Live queue not connected</p>
+                    <p className='text-xs text-muted-foreground'>{item.value === null ? 'Queue endpoint not available' : 'Live from dashboard API'}</p>
                   </div>
-                  <Badge variant='outline'>—</Badge>
+                  <Badge variant='outline'>{item.value ?? '—'}</Badge>
                 </div>
               ))}
             </CardContent>
