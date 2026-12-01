@@ -109,7 +109,7 @@ Russian queries over six paired source documents:
 ```bash
 uv run python scripts/evaluate_rag_retrieval.py \
   --dataset-scope bilingual \
-  --embedding-provider fastembed \
+  --embedding-provider configured \
   --top-k 5 \
   --concurrency 1 \
   --output artifacts/rag-retrieval-bilingual.json
@@ -117,7 +117,7 @@ uv run python scripts/evaluate_rag_retrieval.py \
 
 The project targets CPython 3.15, where the optional FastEmbed helper is not
 installed. Therefore the bilingual slice requires the configured embedding
-provider and an explicitly multilingual model: `text-embedding-3-small`,
+provider (set `USE_CLOUD_LLM=true`, `CLOUD_LLM_PROVIDER=openai` or `gemini`, and the corresponding API key) and an explicitly multilingual model: `text-embedding-3-small`,
 `text-embedding-3-large`, or `gemini-embedding-001`. Arbitrary configured
 models are rejected rather than silently assumed to be multilingual. The
 historical full English benchmark continues to use local
@@ -128,7 +128,7 @@ The JSON report records the dataset SHA-256, runner SHA-256, code revision,
 model, per-language query counts, and Recall@k, Precision@k, MRR and nDCG
 separately for `en` and `ru`. The corpus and queries are synthetic operational
 SOP examples; they do not establish clinical medication retrieval quality.
-Run against a disposable PostgreSQL database with pgvector. No production
+Set `PGVECTOR_DATABASE_URL` and run against a disposable PostgreSQL database with pgvector. No production
 database or patient data is required. Compare reports only when model,
 dataset hash, top-k and retrieval configuration are held constant.
 
