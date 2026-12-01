@@ -47,3 +47,12 @@ def test_bilingual_retrieval_dataset_is_balanced_and_gold_labeled():
     assert len(BILINGUAL_CORPUS_ROWS) == 12
     assert all(key in corpus_keys for _, _, key in BILINGUAL_QUERY_ROWS)
     assert {row[3] for row in BILINGUAL_CORPUS_ROWS} == {"en", "ru"}
+    corpus_languages = {row[0]: row[3] for row in BILINGUAL_CORPUS_ROWS}
+    cross_language_counts = {
+        language: sum(
+            query_language == language and corpus_languages[gold_key] != language
+            for query_language, _, gold_key in BILINGUAL_QUERY_ROWS
+        )
+        for language in ("en", "ru")
+    }
+    assert cross_language_counts == {"en": 12, "ru": 12}
