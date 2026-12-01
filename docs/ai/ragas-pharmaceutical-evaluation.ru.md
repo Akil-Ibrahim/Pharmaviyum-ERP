@@ -111,3 +111,22 @@ hash датасета, top-k и retrieval-конфигурации.
 hybrid retrieval path. Для корректного сравнения reranker нужно выполнить оба
 пути на одинаковых embeddings, корпусе, порядке запросов и top-k, а затем
 посчитать парные изменения метрик по каждому запросу.
+
+
+### Сравнение RRF и RRF + reranker
+
+Runner использует `RAG_RRF_K` из конфигурации и подключает TEI reranker,
+если `RAG_RERANKER_ENABLED=true`. Для честного сравнения запустите два
+отдельных процесса на одном и том же revision, dataset hash, модели, top-k и
+базе с одинаковым составом данных:
+
+```bash
+RAG_RERANKER_ENABLED=false uv run python scripts/evaluate_rag_retrieval.py --dataset-scope bilingual --embedding-provider configured --output artifacts/rag-rrf.json
+RAG_RERANKER_ENABLED=true RAG_RERANKER_ENDPOINT=https://<trusted-private-tei-endpoint> uv run python scripts/evaluate_rag_retrieval.py --dataset-scope bilingual --embedding-provider configured --output artifacts/rag-reranked.json
+```
+
+Для второго запуска endpoint должен быть доступен и доверен, а при необходимости
+укажите `RAG_RERANKER_API_KEY`. Отчёт фиксирует `rrf_k`, состояние reranker и
+`rerank_top_n`; сопоставьте per-query результаты и метрики, а не только
+агрегат. Не включайте удалённый reranker для production patient data без
+отдельного security/privacy review.
