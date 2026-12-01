@@ -86,65 +86,65 @@ BILINGUAL_CORPUS_ROWS = (
 # sets are intentionally equal in size and cover the same six SOP concepts.
 BILINGUAL_QUERY_ROWS = (
     ("en", "What should staff compare when a delivery arrives?", "receiving"),
-    ("en", "Where are damaged or missing items recorded before signing?", "receiving"),
+    ("en", "Where are damaged or missing items recorded before signing?", "receiving_ru"),
     ("en", "How is a supplier delivery checked against the order?", "receiving"),
     ("en", "What must be documented if a shipment is incomplete?", "receiving"),
-    ("en", "Which form records a delivery quantity mismatch?", "receiving"),
+    ("en", "Which form records a delivery quantity mismatch?", "receiving_ru"),
     ("ru", "С чем нужно сверить полученные товары при приёмке поставки?", "receiving_ru"),
-    ("ru", "Где фиксируют повреждённые или отсутствующие позиции до подписания?", "receiving_ru"),
+    ("ru", "Где фиксируют повреждённые или отсутствующие позиции до подписания?", "receiving"),
     ("ru", "Как проверяют поставку поставщика по заказу?", "receiving_ru"),
     ("ru", "Что необходимо задокументировать при неполной поставке?", "receiving_ru"),
-    ("ru", "В каком документе отмечают расхождение количества при поставке?", "receiving_ru"),
+    ("ru", "В каком документе отмечают расхождение количества при поставке?", "receiving"),
     ("en", "When should refrigerator temperatures be recorded?", "cold_chain"),
     ("en", "What happens when a refrigerator reading is outside the label range?", "cold_chain"),
-    ("en", "Who is notified about a cold-chain temperature excursion?", "cold_chain"),
+    ("en", "Who is notified about a cold-chain temperature excursion?", "cold_chain_ru"),
     ("en", "Can stock outside its labeled temperature range remain available for sale?", "cold_chain"),
-    ("en", "Which stock must be quarantined after an out-of-range reading?", "cold_chain"),
+    ("en", "Which stock must be quarantined after an out-of-range reading?", "cold_chain_ru"),
     ("ru", "Когда нужно записывать температуру холодильника?", "cold_chain_ru"),
     ("ru", "Что делать, если температура холодильника выходит за пределы на маркировке?", "cold_chain_ru"),
-    ("ru", "Кого уведомляют о нарушении температурного режима?", "cold_chain_ru"),
+    ("ru", "Кого уведомляют о нарушении температурного режима?", "cold_chain"),
     ("ru", "Можно ли продавать товар после выхода температуры за пределы диапазона?", "cold_chain_ru"),
-    ("ru", "Какой товар помещают в карантин при отклонении температуры?", "cold_chain_ru"),
+    ("ru", "Какой товар помещают в карантин при отклонении температуры?", "cold_chain"),
     ("en", "Can returned medicines go back into saleable inventory?", "returns"),
     ("en", "Where should returned medicines be stored?", "returns"),
-    ("en", "Which record is updated when a customer returns medicine?", "returns"),
-    ("en", "What is prohibited after a medicine is returned by a customer?", "returns"),
+    ("en", "Which record is updated when a customer returns medicine?", "returns_ru"),
+    ("en", "What is prohibited after a medicine is returned by a customer?", "returns_ru"),
     ("en", "How are customer medicine returns handled?", "returns"),
     ("ru", "Можно ли вернуть препарат от покупателя в доступный для продажи запас?", "returns_ru"),
     ("ru", "Где следует хранить возвращённые покупателем лекарства?", "returns_ru"),
-    ("ru", "Какой журнал обновляют при возврате лекарства?", "returns_ru"),
-    ("ru", "Что запрещено делать с препаратом после возврата покупателем?", "returns_ru"),
+    ("ru", "Какой журнал обновляют при возврате лекарства?", "returns"),
+    ("ru", "Что запрещено делать с препаратом после возврата покупателем?", "returns"),
     ("ru", "Как обрабатывают возврат лекарственного препарата от покупателя?", "returns_ru"),
     ("en", "What should staff do with stock affected by a product recall?", "recall"),
     ("en", "Where is recalled stock moved after dispensing stops?", "recall"),
-    ("en", "Which batch details are recorded in a recall?", "recall"),
+    ("en", "Which batch details are recorded in a recall?", "recall_ru"),
     ("en", "Can affected batches continue to be dispensed during a recall?", "recall"),
-    ("en", "Where are recalled quantities documented?", "recall"),
+    ("en", "Where are recalled quantities documented?", "recall_ru"),
     ("ru", "Что делать с товаром, затронутым отзывом продукции?", "recall_ru"),
     ("ru", "Куда перемещают отозванный товар после прекращения отпуска?", "recall_ru"),
-    ("ru", "Какие сведения о серии записывают при отзыве?", "recall_ru"),
+    ("ru", "Какие сведения о серии записывают при отзыве?", "recall"),
     ("ru", "Можно ли продолжать отпуск затронутых серий во время отзыва?", "recall_ru"),
-    ("ru", "Где фиксируют количество отозванной продукции?", "recall_ru"),
+    ("ru", "Где фиксируют количество отозванной продукции?", "recall"),
     ("en", "How often should shelves be checked for expired products?", "expiry"),
-    ("en", "What information belongs in the expiry log?", "expiry"),
+    ("en", "What information belongs in the expiry log?", "expiry_ru"),
     ("en", "What must be removed from sale during an expiry check?", "expiry"),
-    ("en", "How is disposal of expired stock documented?", "expiry"),
+    ("en", "How is disposal of expired stock documented?", "expiry_ru"),
     ("en", "Which batch and quantity details are recorded for expired items?", "expiry"),
     ("ru", "Как часто нужно проверять полки на наличие просроченных товаров?", "expiry_ru"),
-    ("ru", "Какие сведения вносят в журнал сроков годности?", "expiry_ru"),
+    ("ru", "Какие сведения вносят в журнал сроков годности?", "expiry"),
     ("ru", "Что необходимо убрать из продажи при проверке сроков годности?", "expiry_ru"),
-    ("ru", "Как документируют утилизацию просроченного товара?", "expiry_ru"),
+    ("ru", "Как документируют утилизацию просроченного товара?", "expiry"),
     ("ru", "Какие сведения о серии и количестве записывают для просроченных товаров?", "expiry_ru"),
     ("en", "How should printed customer records be protected?", "privacy"),
     ("en", "Where are customer documents stored after use?", "privacy"),
-    ("en", "Who should receive a report about suspected data exposure?", "privacy"),
+    ("en", "Who should receive a report about suspected data exposure?", "privacy_ru"),
     ("en", "Can printed customer records be left in public view?", "privacy"),
-    ("en", "What should staff do with confidential documents after reviewing them?", "privacy"),
+    ("en", "What should staff do with confidential documents after reviewing them?", "privacy_ru"),
     ("ru", "Как следует защищать распечатанные записи покупателей?", "privacy_ru"),
     ("ru", "Где хранят документы покупателей после использования?", "privacy_ru"),
-    ("ru", "Кому сообщают о возможном раскрытии данных?", "privacy_ru"),
+    ("ru", "Кому сообщают о возможном раскрытии данных?", "privacy"),
     ("ru", "Можно ли оставлять распечатанные записи покупателей на виду?", "privacy_ru"),
-    ("ru", "Что делать с конфиденциальными документами после ознакомления?", "privacy_ru"),
+    ("ru", "Что делать с конфиденциальными документами после ознакомления?", "privacy"),
 )
 
 
@@ -154,11 +154,20 @@ def validate_bilingual_dataset() -> None:
     if len(corpus_languages) != len(BILINGUAL_CORPUS_ROWS):
         raise ValueError("Bilingual corpus keys must be unique")
     counts = {"en": 0, "ru": 0}
+    cross_language_counts = {"en": 0, "ru": 0}
     for language, query, key in BILINGUAL_QUERY_ROWS:
         if language not in counts:
             raise ValueError(f"Unsupported benchmark language: {language}")
-        if not query.strip() or corpus_languages.get(key) != language:
+        source_language = corpus_languages.get(key)
+        if not query.strip() or source_language not in counts:
             raise ValueError(f"Invalid {language} gold source for query: {query}")
         counts[language] += 1
-    if counts["en"] != counts["ru"] or counts != {"en": 30, "ru": 30}:
+        if source_language != language:
+            cross_language_counts[language] += 1
+    if counts != {"en": 30, "ru": 30}:
         raise ValueError(f"Expected 30 queries per language, got {counts}")
+    if cross_language_counts != {"en": 12, "ru": 12}:
+        raise ValueError(
+            "Expected 12 cross-language queries per query language, "
+            f"got {cross_language_counts}"
+        )
