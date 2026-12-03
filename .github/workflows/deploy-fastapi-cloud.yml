@@ -302,9 +302,12 @@ jobs:
         run: |
           set -euo pipefail
           base_url="https://pharmaviyum-erp.fastapicloud.dev"
+          consecutive_matches=0
+          runtime_info=""
           for attempt in $(seq 1 60); do
-            # Bypass intermediary caches so this gate observes the runtime that is
-            # currently serving requests, not a stale cached /version response.
+            # FastAPI Cloud may route requests to old and new instances during a
+            # rolling rollout. One matching response is not proof that the old
+            # instances have drained; require six consecutive matching responses.
             runtime_info="$(curl --silent --show-error --fail \
               -H "Cache-Control: no-cache, no-store" \
               -H "Pragma: no-cache" \
@@ -319,13 +322,19 @@ jobs:
               (.python_version | split(" ")[0] == "3.15.0") and
               .python_implementation == "cpython"
             ' >/dev/null 2>&1; then
-              echo "New Demo runtime is active."
-              exit 0
+              consecutive_matches=$((consecutive_matches + 1))
+              echo "Matching Demo runtime response ${consecutive_matches}/6 (attempt ${attempt}/60)."
+              if [ "$consecutive_matches" -ge 6 ]; then
+                echo "New Demo runtime is stable across six consecutive requests."
+                exit 0
+              fi
+            else
+              consecutive_matches=0
+              echo "Demo still serves an old or incompatible instance; resetting stability counter (attempt ${attempt}/60)."
             fi
-            echo "Waiting for the new Demo runtime (attempt ${attempt}/60)."
             sleep 5
           done
-          echo "Demo runtime did not switch to staging on CPython 3.15.0 within five minutes."
+          echo "Demo runtime did not remain on the expected staging build for six consecutive requests within five minutes."
           printf '%s\\n' "${runtime_info:-No /version response}" | jq '{build_commit, environment, application_environment, auth_environment, debug, auth_debug, python_version, python_implementation}' 2>/dev/null || true
           exit 1
 
@@ -347,23 +356,39 @@ jobs:
           fi
           echo "Demo liveness check passed."
 
-          runtime_status="$(curl --silent --show-error --retry 60 --retry-delay 5 --retry-all-errors \
-            -o /tmp/version.json -w '%{http_code}' "$base_url/version")"
-          if [ "$runtime_status" != "200" ] || ! jq -e --arg expected_sha "$DEMO_SHA" '
-            .build_commit == $expected_sha and
-            .environment == "staging" and
-            .application_environment == "staging" and
-            .auth_environment == "staging" and
-            .debug == false and
-            .auth_debug == false and
-            (.python_version | split(" ")[0] == "3.15.0") and
-            .python_implementation == "cpython"
-          ' /tmp/version.json >/dev/null; then
-            echo "Demo runtime assertion failed: HTTP $runtime_status; expected staging mode, debug=false, and CPython 3.15.0."
+          # Recheck runtime identity after the rollout gate. A single request can
+          # still land on a draining instance, so require six consecutive matches.
+          consecutive_matches=0
+          for attempt in $(seq 1 30); do
+            runtime_status="$(curl --silent --show-error -o /tmp/version.json -w '%{http_code}' \
+              -H "Cache-Control: no-cache, no-store" \
+              -H "Pragma: no-cache" "$base_url/version?final_check=${attempt}" || true)"
+            if [ "$runtime_status" = "200" ] && jq -e --arg expected_sha "$DEMO_SHA" '
+              .build_commit == $expected_sha and
+              .environment == "staging" and
+              .application_environment == "staging" and
+              .auth_environment == "staging" and
+              .debug == false and
+              .auth_debug == false and
+              (.python_version | split(" ")[0] == "3.15.0") and
+              .python_implementation == "cpython"
+            ' /tmp/version.json >/dev/null 2>&1; then
+              consecutive_matches=$((consecutive_matches + 1))
+              if [ "$consecutive_matches" -ge 6 ]; then
+                echo "Demo runtime identity remained stable across six consecutive requests."
+                break
+              fi
+            else
+              consecutive_matches=0
+              echo "Runtime identity mismatch during final verification (attempt ${attempt}/30)."
+            fi
+            sleep 5
+          done
+          if [ "$consecutive_matches" -lt 6 ]; then
+            echo "Demo runtime did not remain on the expected build during final verification."
             cat /tmp/version.json
             exit 1
           fi
-          echo "Demo runtime identity check passed."
 
           # /ready exposes component states as strings: postgres, redis,
           # and ai_initialized. Keep this assertion aligned with monitoring.py.
