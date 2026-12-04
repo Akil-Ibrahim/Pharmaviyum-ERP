@@ -57,6 +57,8 @@ dependencies = [
     "Pillow==13.0.0",
     "PyMuPDF==1.26.7",
     "readability-lxml==0.8.4.1",
+    # Pin the patched release; 0.4.6 is affected by CVE-2026-141555.
+    "lxml-html-clean==0.4.7",
     "langdetect==1.0.9",
 
     # Utilities and serialization
