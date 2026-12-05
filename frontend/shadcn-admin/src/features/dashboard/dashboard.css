@@ -52,6 +52,14 @@
   padding: 0.62rem;
 }
 
+.pharmaviyum-dashboard .dashboard-ring--value {
+  background: color-mix(in oklab, var(--chart-3) 16%, var(--muted));
+}
+
+.pharmaviyum-dashboard .dashboard-ring--value .dashboard-ring__inner {
+  background: transparent;
+}
+
 .pharmaviyum-dashboard .dashboard-ring__inner {
   display: flex;
   width: 100%;
