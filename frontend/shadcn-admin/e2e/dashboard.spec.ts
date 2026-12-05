@@ -217,6 +217,8 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByRole('alert')).toContainText('Dashboard data could not be loaded')
     await expect(page.getByText('Reorder attention is unavailable. Retry the dashboard request.')).toBeVisible()
     await expect(page.getByText('No reorder alerts')).toHaveCount(0)
+    await expect(page.getByText('Recent activity is unavailable. Retry the dashboard request.')).toBeVisible()
+    await expect(page.getByText('No recent activity')).toHaveCount(0)
   })
 
 })
