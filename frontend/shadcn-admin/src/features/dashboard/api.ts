@@ -64,6 +64,14 @@ export interface DashboardSummary {
     expiry_green: number
   }
   patients: { active: number }
+  recent_activity: {
+    id: string
+    type: 'sale' | 'stock_updated' | 'patient_registered'
+    title: string
+    description: string | null
+    occurred_at: string
+    amount: number | null
+  }[]
 }
 
 export function fetchDashboardSummary(): Promise<DashboardSummary> {
