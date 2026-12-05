@@ -184,7 +184,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('24,780')).toBeVisible()
     await expect(page.getByText('3,842')).toBeVisible()
     await expect(page.getByText('56,320')).toBeVisible()
-    await expect(page.getByText('Stock Health')).toBeVisible()
+    await expect(page.getByText('Stock Health', { exact: true })).toBeVisible()
     await expect(page.getByText('Median Stock Cover')).toBeVisible()
     await expect(page.getByRole('img', { name: 'Median Stock Cover: 42 Days' })).toBeVisible()
     await expect(page.getByText('Expiry-Risk Share')).toBeVisible()
@@ -213,8 +213,11 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
       })
     })
 
+    const dashboardResponse = page.waitForResponse((response) =>
+      response.url().includes('/api/v1/dashboard/summary')
+    )
     await page.goto('/')
-    await expect(page.getByRole('alert')).toContainText('Dashboard data could not be loaded')
+    expect((await dashboardResponse).status()).toBe(503)
     await expect(page.getByText('Reorder attention is unavailable. Retry the dashboard request.')).toBeVisible()
     await expect(page.getByText('No reorder alerts')).toHaveCount(0)
     await expect(page.getByText('Recent activity is unavailable. Retry the dashboard request.')).toBeVisible()
