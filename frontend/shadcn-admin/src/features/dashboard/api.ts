@@ -84,6 +84,26 @@ export interface DashboardSummary {
 
 export type DashboardPeriod = 7 | 30 | 90 | 365
 
-export function fetchDashboardSummary(periodDays: DashboardPeriod = 30): Promise<DashboardSummary> {
-  return apiFetch<DashboardSummary>(`/api/v1/dashboard/summary?period_days=${periodDays}`)
+export interface DashboardPharmacy {
+  id: number
+  name: string
+}
+
+export interface DashboardContext {
+  pharmacies: DashboardPharmacy[]
+}
+
+export function fetchDashboardContext(): Promise<DashboardContext> {
+  return apiFetch<DashboardContext>('/api/v1/dashboard/context')
+}
+
+export function fetchDashboardSummary(
+  pharmacyId: number,
+  periodDays: DashboardPeriod = 30
+): Promise<DashboardSummary> {
+  const params = new URLSearchParams({
+    pharmacy_id: String(pharmacyId),
+    period_days: String(periodDays),
+  })
+  return apiFetch<DashboardSummary>(`/api/v1/dashboard/summary?${params.toString()}`)
 }
