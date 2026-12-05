@@ -377,7 +377,7 @@ export function Dashboard() {
             title='Median Stock Cover'
             value={summary?.inventory.days_on_hand === null || summary?.inventory.days_on_hand === undefined ? '—' : formatNumber(summary.inventory.days_on_hand, 0)}
             unit='Days'
-            percent={summary?.inventory.days_on_hand === null || summary?.inventory.days_on_hand === undefined ? null : Math.min(100, summary.inventory.days_on_hand)}
+            percent={null}
             tone='blue'
             footer='Median coverage based on recent POS pack demand'
           />
