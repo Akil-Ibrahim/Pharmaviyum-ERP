@@ -31,22 +31,18 @@ async def get_dashboard_context(
         Pharmacy.is_active.is_(True)
     )
     if not current_user.is_superuser:
-        pharmacy_query = (
-            pharmacy_query.join(
-                PharmacyMembership,
-                PharmacyMembership.pharmacy_id == Pharmacy.id,
-            )
-            .where(
-                PharmacyMembership.user_id == current_user.id,
-                PharmacyMembership.is_active.is_(True),
-            )
+        pharmacy_query = pharmacy_query.join(
+            PharmacyMembership,
+            PharmacyMembership.pharmacy_id == Pharmacy.id,
+        ).where(
+            PharmacyMembership.user_id == current_user.id,
+            PharmacyMembership.is_active.is_(True),
         )
 
     result = await session.execute(pharmacy_query.order_by(Pharmacy.name))
     return {
         "pharmacies": [
-            {"id": pharmacy_id, "name": name}
-            for pharmacy_id, name in result.all()
+            {"id": pharmacy_id, "name": name} for pharmacy_id, name in result.all()
         ]
     }
 
