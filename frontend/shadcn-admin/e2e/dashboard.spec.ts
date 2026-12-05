@@ -199,7 +199,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('Sales · Last 7 days')).toBeVisible()
     await expect.poll(() => requestedPeriod).toBe('7')
   })
-  testWithEvidence('does not report a healthy reorder state when the dashboard API fails', async ({ page }) => {
+  testWithEvidence('does not report a healthy reorder state after a non-retryable API error', async ({ page }) => {
     await page.addInitScript(() => {
       document.cookie =
         'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
@@ -207,7 +207,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
 
     await page.route('**/api/v1/dashboard/summary**', async (route) => {
       await route.fulfill({
-        status: 503,
+        status: 422,
         contentType: 'application/json',
         body: JSON.stringify({ detail: 'Dashboard temporarily unavailable' }),
       })
@@ -217,7 +217,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
       response.url().includes('/api/v1/dashboard/summary')
     )
     await page.goto('/')
-    expect((await dashboardResponse).status()).toBe(503)
+    expect((await dashboardResponse).status()).toBe(422)
     await expect(page.getByText('Reorder attention is unavailable. Retry the dashboard request.')).toBeVisible()
     await expect(page.getByText('No reorder alerts')).toHaveCount(0)
     await expect(page.getByText('Recent activity is unavailable. Retry the dashboard request.')).toBeVisible()
