@@ -8,6 +8,14 @@ export interface DashboardSummary {
     revenue_30d: number
     previous_revenue_30d: number
     revenue_growth_30d: number | null
+    selected_period: {
+      days: 7 | 30 | 90 | 365
+      revenue: number
+      previous_revenue: number
+      growth_pct: number | null
+      orders: number
+      average_order_value: number
+    }
     average_order_value_30d: number
     orders_30d: number
     daily_revenue: { day: string; revenue: number }[]
@@ -74,6 +82,8 @@ export interface DashboardSummary {
   }[]
 }
 
-export function fetchDashboardSummary(): Promise<DashboardSummary> {
-  return apiFetch<DashboardSummary>('/api/v1/dashboard/summary')
+export type DashboardPeriod = 7 | 30 | 90 | 365
+
+export function fetchDashboardSummary(periodDays: DashboardPeriod = 30): Promise<DashboardSummary> {
+  return apiFetch<DashboardSummary>(`/api/v1/dashboard/summary?period_days=${periodDays}`)
 }
