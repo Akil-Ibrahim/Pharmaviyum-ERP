@@ -677,7 +677,6 @@ async def get_dashboard_summary(
     # identity and clinical details are deliberately excluded from this payload.
     activity_sales = select(
         literal("sale").label("event_type"),
-        Sale.id.label("entity_id"),
         Sale.completed_at.label("occurred_at"),
         Sale.total.label("amount"),
         literal(None).label("description"),
@@ -690,7 +689,6 @@ async def get_dashboard_summary(
     activity_stock = (
         select(
             literal("stock_updated").label("event_type"),
-            Inventory.id.label("entity_id"),
             Inventory.updated_at.label("occurred_at"),
             literal(None).label("amount"),
             Product.name.label("description"),
@@ -704,7 +702,6 @@ async def get_dashboard_summary(
     )
     activity_patients = select(
         literal("patient_registered").label("event_type"),
-        Patient.id.label("entity_id"),
         Patient.created_at.label("occurred_at"),
         literal(None).label("amount"),
         literal(None).label("description"),
@@ -837,7 +834,7 @@ async def get_dashboard_summary(
         ],
         "recent_activity": [
             {
-                "id": f"{row.event_type}:{row.entity_id}",
+                "id": f"{row.event_type}:{row.occurred_at.isoformat()}:{index}",
                 "type": row.event_type,
                 "title": {
                     "sale": "Sale completed",
@@ -850,7 +847,7 @@ async def get_dashboard_summary(
                     round(float(row.amount), 2) if row.amount is not None else None
                 ),
             }
-            for row in recent_activity_rows
+            for index, row in enumerate(recent_activity_rows)
         ],
         "revenue": {
             "month": round(float(sales_kpi.month_revenue or 0), 2),
