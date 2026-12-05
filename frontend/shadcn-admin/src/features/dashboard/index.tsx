@@ -44,20 +44,20 @@ type MetricTone = 'green' | 'blue' | 'violet' | 'amber'
 
 const toneStyles: Record<MetricTone, { icon: string; accent: string }> = {
   green: {
-    icon: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-    accent: '#10b981',
+    icon: 'bg-chart-2/15 text-chart-2',
+    accent: 'var(--chart-2)',
   },
   blue: {
-    icon: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-    accent: '#3b82f6',
+    icon: 'bg-chart-3/15 text-chart-3',
+    accent: 'var(--chart-3)',
   },
   violet: {
-    icon: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-    accent: '#8b5cf6',
+    icon: 'bg-chart-4/15 text-chart-4',
+    accent: 'var(--chart-4)',
   },
   amber: {
-    icon: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-    accent: '#f59e0b',
+    icon: 'bg-chart-5/15 text-chart-5',
+    accent: 'var(--chart-5)',
   },
 }
 
@@ -67,7 +67,9 @@ function formatNumber(value: number | null | undefined, maximumFractionDigits = 
 }
 
 function formatDate(value: string) {
-  const date = new Date(value)
+  const dateOnly = /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+  const [year, month, day] = dateOnly ? value.split('-').map(Number) : []
+  const date = dateOnly ? new Date(year, month - 1, day) : new Date(value)
   return Number.isNaN(date.getTime())
     ? value
     : new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date)
@@ -118,6 +120,7 @@ function RingMetric({
   value,
   unit,
   percent,
+  showRing = true,
   tone,
   details,
   footer,
@@ -126,6 +129,7 @@ function RingMetric({
   value: string
   unit: string
   percent: number | null
+  showRing?: boolean
   tone: MetricTone
   details?: { label: string; value: string; color: string }[]
   footer: string
@@ -148,7 +152,7 @@ function RingMetric({
             className='dashboard-ring'
             style={{ background: `conic-gradient(${accent} ${normalized}%, var(--muted) 0)` }}
             role='img'
-            aria-label={percent === null ? `${title}: unavailable` : `${title}: ${formatNumber(percent, 1)} percent`}
+            aria-label={showRing && percent !== null ? `${title}: ${formatNumber(percent, 1)} percent` : `${title}: ${value} ${unit}`}
           >
             <div className='dashboard-ring__inner'>
               <strong>{value}</strong>
@@ -169,7 +173,7 @@ function RingMetric({
             </ul>
           ) : (
             <div className='min-w-0 flex-1'>
-              <p className='text-sm font-semibold text-emerald-600'> {percent === null ? 'Not available' : 'Live inventory metric'}</p>
+              <p className='text-sm font-semibold text-chart-2'>{showRing && percent === null ? 'Not available' : 'Current operational value'}</p>
               <p className='mt-1 text-xs text-muted-foreground'>Calculated from current pharmacy records</p>
             </div>
           )}
@@ -200,8 +204,8 @@ function RevenueTrend({ rows, periodDays }: { rows: { day: string; revenue: numb
               <AreaChart data={rows} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
                 <defs>
                   <linearGradient id='pharmacyRevenueFill' x1='0' y1='0' x2='0' y2='1'>
-                    <stop offset='0%' stopColor='#10b981' stopOpacity={0.25} />
-                    <stop offset='95%' stopColor='#10b981' stopOpacity={0.02} />
+                    <stop offset='0%' stopColor='var(--chart-2)' stopOpacity={0.25} />
+                    <stop offset='95%' stopColor='var(--chart-2)' stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='var(--border)' />
@@ -224,7 +228,7 @@ function RevenueTrend({ rows, periodDays }: { rows: { day: string; revenue: numb
                   formatter={(value) => [formatNumber(Number(value), 2), 'Revenue']}
                   contentStyle={{ borderRadius: 10, borderColor: 'var(--border)', background: 'var(--card)', fontSize: 12 }}
                 />
-                <Area type='monotone' dataKey='revenue' stroke='#10b981' strokeWidth={2.5} fill='url(#pharmacyRevenueFill)' />
+                <Area type='monotone' dataKey='revenue' stroke='var(--chart-2)' strokeWidth={2.5} fill='url(#pharmacyRevenueFill)' />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -466,9 +470,9 @@ export function Dashboard() {
             percent={stockHealth}
             tone='green'
             details={[
-              { label: 'Tracked SKUs', value: formatNumber(summary?.inventory.tracked_skus), color: '#10b981' },
-              { label: 'Low stock', value: formatNumber(summary?.inventory.low_stock), color: '#f59e0b' },
-              { label: 'Out of stock', value: formatNumber(summary?.attention.stockout_items), color: '#f87171' },
+              { label: 'Tracked SKUs', value: formatNumber(summary?.inventory.tracked_skus), color: 'var(--chart-2)' },
+              { label: 'Low stock', value: formatNumber(summary?.inventory.low_stock), color: 'var(--chart-5)' },
+              { label: 'Out of stock', value: formatNumber(summary?.attention.stockout_items), color: 'var(--destructive)' },
             ]}
             footer={stockHealth === null ? 'Stock health is not available' : 'Stock health from tracked pharmacy SKUs'}
           />
@@ -477,6 +481,7 @@ export function Dashboard() {
             value={summary?.inventory.days_on_hand === null || summary?.inventory.days_on_hand === undefined ? '—' : formatNumber(summary.inventory.days_on_hand, 0)}
             unit='Days'
             percent={null}
+            showRing={false}
             tone='blue'
             footer='Median coverage based on recent POS pack demand'
           />
@@ -487,9 +492,9 @@ export function Dashboard() {
             percent={expiryRisk}
             tone='amber'
             details={[
-              { label: 'Expired / critical', value: formatNumber(summary?.inventory.expiry_red), color: '#ef4444' },
-              { label: 'Expiring ≤ 12 months', value: formatNumber(summary?.inventory.expiry_yellow), color: '#f59e0b' },
-              { label: 'Missing expiry date', value: formatNumber(summary?.inventory.missing_expiry), color: '#94a3b8' },
+              { label: 'Expired / critical', value: formatNumber(summary?.inventory.expiry_red), color: 'var(--destructive)' },
+              { label: 'Expiring ≤ 12 months', value: formatNumber(summary?.inventory.expiry_yellow), color: 'var(--chart-5)' },
+              { label: 'Missing expiry date', value: formatNumber(summary?.inventory.missing_expiry), color: 'var(--muted-foreground)' },
             ]}
             footer='Risk share is derived from tracked expiry records'
           />
