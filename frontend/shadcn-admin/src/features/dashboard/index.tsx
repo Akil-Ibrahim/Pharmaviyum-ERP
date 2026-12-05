@@ -614,7 +614,7 @@ export function Dashboard() {
         </section>
 
         <footer className='dashboard-layout-full flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground'>
-          <span>Pharmaviyum · Single Pharmacy Dashboard</span>
+          <span>Pharmaviyum · Pharmacy operations dashboard</span>
           <span>
             {summary
               ? `Updated ${new Date(summary.as_of).toLocaleString()} · ${summary.timezone}`
