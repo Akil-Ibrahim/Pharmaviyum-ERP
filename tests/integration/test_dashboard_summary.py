@@ -63,7 +63,6 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
         is_superuser=False,
     )
     test_pharmacy.timezone = "Europe/Kyiv"
-    test_db.add(user)
     second_pharmacy = Pharmacy(
         name='Second Pharmacy',
         code='SECOND-DASHBOARD-TEST',
