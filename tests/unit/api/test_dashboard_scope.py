@@ -156,6 +156,7 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert result["sales"]["average_order_value_30d"] == 0
     assert result["sales"]["orders_30d"] == 0
     assert result["sales"]["daily_revenue"] == []
+    assert result["recent_activity"] == []
     assert result["inventory"]["items"] == 0
     assert result["inventory"]["tracked_skus"] == 0
     assert result["inventory"]["stock_health_pct"] is None
@@ -167,6 +168,14 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
         str(statement.compile(dialect=postgresql.dialect()))
         for statement in session.statements
     ]
+
+    activity_sql = next(
+        sql for sql in sql_statements if "UNION ALL" in sql.upper()
+    )
+    assert "sales.pharmacy_id = " in activity_sql
+    assert "inventory.pharmacy_id = " in activity_sql
+    assert "patients.pharmacy_id = " in activity_sql
+    assert "patients.full_name" not in activity_sql
 
     # Transactional revenue and demand aggregates must use completed POS sales
     # and carry the resolved pharmacy scope directly on the Sale row.
