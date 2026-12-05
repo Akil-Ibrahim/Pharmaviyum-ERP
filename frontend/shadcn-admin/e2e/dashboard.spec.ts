@@ -267,7 +267,9 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     })
 
     let requestedPharmacyId: string | null = null
+    let summaryRequestCount = 0
     await page.route('**/api/v1/dashboard/summary**', async (route) => {
+      summaryRequestCount += 1
       requestedPharmacyId = new URL(route.request().url()).searchParams.get('pharmacy_id')
       await route.fulfill({
         status: 200,
@@ -297,11 +299,11 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
 
     await page.goto('/')
     await expect(page.getByText('Select a pharmacy', { exact: true })).toBeVisible()
-    await expect.poll(() => requestedPharmacyId).toBeNull()
+    await expect.poll(() => summaryRequestCount).toBe(0)
     await page.getByRole('combobox', { name: 'Select pharmacy' }).click()
     await page.getByRole('option', { name: 'Second Pharmacy' }).click()
     await expect.poll(() => requestedPharmacyId).toBe('84')
-    await expect(page.getByText('Single Pharmacy Dashboard')).toBeVisible()
+    await expect(page.getByText('Pharmaviyum · Pharmacy operations dashboard')).toBeVisible()
   })
 
 
