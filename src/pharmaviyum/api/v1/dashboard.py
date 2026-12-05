@@ -720,9 +720,7 @@ async def get_dashboard_summary(
         activity_patients,
     ).subquery()
     recent_activity_query = (
-        select(activity_union)
-        .order_by(activity_union.c.occurred_at.desc())
-        .limit(8)
+        select(activity_union).order_by(activity_union.c.occurred_at.desc()).limit(8)
     )
     recent_activity_rows = (await session.execute(recent_activity_query)).all()
 
