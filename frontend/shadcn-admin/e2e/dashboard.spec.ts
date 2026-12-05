@@ -67,27 +67,90 @@ testWithEvidence.describe('Dashboard access control', () => {
   })
 })
 
-testWithEvidence.describe('Dashboard placeholder', () => {
-  testWithEvidence('renders an accessible placeholder for the planned redesign', async ({ page }, testInfo) => {
+testWithEvidence.describe('Pharmacy dashboard', () => {
+  testWithEvidence('renders the reference dashboard with live API-backed metrics', async ({ page }) => {
     await page.addInitScript(() => {
       document.cookie =
         'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
     })
 
-    await page.goto('/')
-    await expect(page.getByRole('main')).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
-    await expect(
-      page.getByText(
-        'The dashboard is being redesigned. The new pharmacy overview will be added here later.',
-        { exact: true }
-      )
-    ).toBeVisible()
-    await expect(page.getByText("Today's Revenue", { exact: true })).toHaveCount(0)
+    await page.route('**/api/v1/dashboard/summary', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          as_of: '2026-12-05T12:00:00Z',
+          timezone: 'Europe/Kyiv',
+          sales: {
+            today: 1250,
+            revenue_30d: 24780,
+            previous_revenue_30d: 22000,
+            revenue_growth_30d: 12.6,
+            average_order_value_30d: 245.5,
+            orders_30d: 101,
+            daily_revenue: [
+              { day: '2026-11-30', revenue: 780 },
+              { day: '2026-12-01', revenue: 920 },
+              { day: '2026-12-02', revenue: 860 },
+            ],
+            by_category: [],
+          },
+          revenue: { month: 24780 },
+          orders: { month: 101, completed_month: 101 },
+          prescriptions: { month: 12 },
+          reorder_attention: [
+            {
+              id: 1,
+              name: 'Omeprazole 20mg',
+              available_packs: 12,
+              reorder_level: 20,
+              packs_30d: 30,
+              days_on_hand: 12,
+              stock_value: 1200,
+            },
+          ],
+          attention: {
+            stockout_items: 2,
+            near_expiry_value: 500,
+            slow_moving_items: 0,
+            slow_moving_stock_value: 0,
+            slow_moving: [],
+          },
+          inventory: {
+            retail_value: 56320,
+            items: 1200,
+            tracked_skus: 250,
+            low_stock: 15,
+            stock_health_pct: 92,
+            expiry_health_pct: 92,
+            days_on_hand: 42,
+            demand_30d_packs: 800,
+            expired_value: 0,
+            expiry_tracked: 200,
+            missing_expiry: 3,
+            expired: 0,
+            critical_expiry: 5,
+            warning_expiry: 8,
+            extended_expiry: 187,
+            expiry_red: 5,
+            expiry_yellow: 8,
+            expiry_green: 187,
+          },
+          patients: { active: 3842 },
+        }),
+      })
+    })
 
-    if (testInfo.project.name === 'mobile-chromium') {
-      await page.getByRole('button', { name: 'Toggle navigation sidebar' }).click()
-    }
-    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
+    await expect(page.getByText('Sales · Last 30 days')).toBeVisible()
+    await expect(page.getByText('24,780')).toBeVisible()
+    await expect(page.getByText('3,842')).toBeVisible()
+    await expect(page.getByText('56,320')).toBeVisible()
+    await expect(page.getByText('Stock Health')).toBeVisible()
+    await expect(page.getByText('Median Stock Cover')).toBeVisible()
+    await expect(page.getByText('Expiry-Risk Share')).toBeVisible()
+    await expect(page.getByText('Omeprazole 20mg')).toBeVisible()
+    await expect(page.getByText('Recent Activity')).toBeVisible()
   })
 })
