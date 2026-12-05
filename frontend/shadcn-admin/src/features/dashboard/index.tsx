@@ -38,7 +38,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { fetchDashboardSummary, type DashboardPeriod } from './api'
+import {
+  fetchDashboardContext,
+  fetchDashboardSummary,
+  type DashboardPeriod,
+} from './api'
 import './dashboard.css'
 
 type MetricTone = 'green' | 'blue' | 'violet' | 'amber'
@@ -414,9 +418,22 @@ function MedicinesAttention({
 
 export function Dashboard() {
   const [periodDays, setPeriodDays] = useState<DashboardPeriod>(30)
+  const [requestedPharmacyId, setRequestedPharmacyId] = useState<number | null>(null)
+  const pharmacyContextQuery = useQuery({
+    queryKey: ['dashboard-pharmacy-context'],
+    queryFn: fetchDashboardContext,
+    staleTime: 60_000,
+    retry: (failureCount, error) => {
+      if (error instanceof ApiError && error.status < 500 && error.status !== 408 && error.status !== 429) return false
+      return failureCount < 1
+    },
+  })
+  const pharmacies = pharmacyContextQuery.data?.pharmacies ?? []
+  const selectedPharmacyId = requestedPharmacyId ?? (pharmacies.length === 1 ? pharmacies[0].id : null)
   const dashboardQuery = useQuery({
-    queryKey: ['pharmacy-dashboard-summary', periodDays],
-    queryFn: () => fetchDashboardSummary(periodDays),
+    queryKey: ['pharmacy-dashboard-summary', selectedPharmacyId, periodDays],
+    queryFn: () => fetchDashboardSummary(selectedPharmacyId!, periodDays),
+    enabled: selectedPharmacyId !== null,
     staleTime: 30_000,
     refetchInterval: 60_000,
     retry: (failureCount, error) => {
@@ -446,6 +463,19 @@ export function Dashboard() {
             <h1 className='mt-1 text-3xl font-bold tracking-tight'>Dashboard</h1>
           </div>
           <div className='flex items-center gap-2'>
+            <Select
+              value={selectedPharmacyId === null ? '' : String(selectedPharmacyId)}
+              onValueChange={(value) => setRequestedPharmacyId(Number(value))}
+            >
+              <SelectTrigger className='h-9 w-[190px] rounded-lg' aria-label='Select pharmacy'>
+                <SelectValue placeholder='Select pharmacy' />
+              </SelectTrigger>
+              <SelectContent align='end'>
+                {pharmacies.map((pharmacy) => (
+                  <SelectItem key={pharmacy.id} value={String(pharmacy.id)}>{pharmacy.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Select value={String(periodDays)} onValueChange={(value) => setPeriodDays(Number(value) as DashboardPeriod)}>
               <SelectTrigger className='h-9 w-[142px] rounded-lg' aria-label='Reporting period'>
                 <CalendarDays className='size-4' />
@@ -462,7 +492,7 @@ export function Dashboard() {
               variant='outline'
               size='sm'
               onClick={() => void dashboardQuery.refetch()}
-              disabled={dashboardQuery.isFetching}
+              disabled={dashboardQuery.isFetching || selectedPharmacyId === null}
               aria-label='Refresh dashboard data'
             >
               <RefreshCw className={`size-4 ${dashboardQuery.isFetching ? 'animate-spin' : ''}`} />
@@ -471,6 +501,33 @@ export function Dashboard() {
           </div>
         </header>
 
+        {pharmacyContextQuery.isError ? (
+          <div role='alert' className='dashboard-layout-full rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive'>
+            Pharmacy access could not be loaded: {pharmacyContextQuery.error.message}
+          </div>
+        ) : null}
+
+        {pharmacyContextQuery.isSuccess && pharmacies.length === 0 ? (
+          <Card className='dashboard-layout-full'>
+            <CardContent className='flex min-h-48 flex-col items-center justify-center gap-2 text-center'>
+              <Package className='size-8 text-muted-foreground' />
+              <p className='font-medium'>No active pharmacy access</p>
+              <p className='max-w-md text-sm text-muted-foreground'>Your account is not currently associated with an active pharmacy. Contact an administrator to review your pharmacy membership.</p>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {pharmacyContextQuery.isSuccess && pharmacies.length > 1 && selectedPharmacyId === null ? (
+          <Card className='dashboard-layout-full'>
+            <CardContent className='flex min-h-48 flex-col items-center justify-center gap-2 text-center'>
+              <Package className='size-8 text-muted-foreground' />
+              <p className='font-medium'>Select a pharmacy</p>
+              <p className='max-w-md text-sm text-muted-foreground'>Choose an authorized pharmacy above to load its operational metrics.</p>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {selectedPharmacyId !== null ? <>
         <section className='dashboard-layout-full grid gap-3 md:grid-cols-3' aria-label='Pharmacy key performance indicators'>
           <MetricCard
             title={`Sales · Last ${periodDays} days`}
@@ -566,6 +623,7 @@ export function Dashboard() {
                 : 'Dashboard data unavailable'}
           </span>
         </footer>
+        </> : null}
       </div>
     </Main>
   )
