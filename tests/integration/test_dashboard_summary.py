@@ -94,6 +94,7 @@ async def test_dashboard_summary_rejects_anonymous_requests(client: AsyncClient)
 
     assert response.status_code == 401
 
+
 @pytest.mark.integration
 @pytest.mark.asyncio
 async def test_dashboard_summary_accepts_supported_reporting_periods(
