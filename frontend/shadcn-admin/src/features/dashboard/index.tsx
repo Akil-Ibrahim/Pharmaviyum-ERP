@@ -255,6 +255,8 @@ function formatRelativeTime(value: string) {
 
 function RecentActivity({
   rows,
+  isLoading,
+  hasError,
 }: {
   rows: {
     id: string
@@ -264,13 +266,15 @@ function RecentActivity({
     occurred_at: string
     amount: number | null
   }[]
+  isLoading: boolean
+  hasError: boolean
 }) {
   return (
     <Card className='dashboard-panel-card'>
       <CardHeader className='flex-row items-center gap-2 space-y-0 pb-2'>
         <Clock3 className='size-4 text-chart-3' />
         <CardTitle className='text-sm'>Recent Activity</CardTitle>
-        <Badge variant='outline' className='ml-auto'>{rows.length}</Badge>
+        {!isLoading && !hasError ? <Badge variant='outline' className='ml-auto'>{rows.length}</Badge> : null}
       </CardHeader>
       <CardContent>
         {rows.length ? (
@@ -312,6 +316,14 @@ function RecentActivity({
               )
             })}
           </ul>
+        ) : isLoading ? (
+          <div className='flex min-h-[108px] items-center justify-center text-sm text-muted-foreground' role='status'>
+            Loading recent activity…
+          </div>
+        ) : hasError ? (
+          <div className='flex min-h-[108px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
+            Recent activity is unavailable. Retry the dashboard request.
+          </div>
         ) : (
           <div className='flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-center'>
             <Activity className='mb-2 size-5 text-muted-foreground' />
@@ -536,7 +548,11 @@ export function Dashboard() {
               isLoading={dashboardQuery.isPending}
               hasError={dashboardQuery.isError}
             />
-            <RecentActivity rows={summary?.recent_activity ?? []} />
+            <RecentActivity
+              rows={summary?.recent_activity ?? []}
+              isLoading={dashboardQuery.isPending}
+              hasError={dashboardQuery.isError}
+            />
           </div>
         </section>
 
