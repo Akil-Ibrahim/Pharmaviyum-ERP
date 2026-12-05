@@ -29,6 +29,7 @@ async def test_authenticated_dashboard_summary_executes_against_postgres(
         "orders",
         "prescriptions",
         "reorder_attention",
+        "recent_activity",
         "attention",
         "inventory",
     } <= payload.keys()
@@ -36,6 +37,7 @@ async def test_authenticated_dashboard_summary_executes_against_postgres(
     assert payload["sales"]["daily_revenue"] == []
     assert payload["top_products"] == []
     assert payload["reorder_attention"] == []
+    assert payload["recent_activity"] == []
     assert "patient_purchases" not in payload
     assert "patient_medications" not in payload
 
