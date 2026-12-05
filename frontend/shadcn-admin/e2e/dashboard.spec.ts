@@ -88,6 +88,14 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
             revenue_30d: 24780,
             previous_revenue_30d: 22000,
             revenue_growth_30d: 12.6,
+            selected_period: {
+              days: 30,
+              revenue: 24780,
+              previous_revenue: 22000,
+              growth_pct: 12.6,
+              orders: 101,
+              average_order_value: 245.5,
+            },
             average_order_value_30d: 245.5,
             orders_30d: 101,
             daily_revenue: [
