@@ -38,6 +38,15 @@ The current Rx/OTC classification still comes from the legacy `PatientPurchase.p
 - Days on hand is calculated per SKU from current available quantity and completed POS pack-equivalent demand, then summarized using the median to avoid adding unlike medicines together.
 - Reorder attention uses observed POS demand and configured reorder levels. Supplier lead time is not inferred.
 
+## Recent activity
+
+The dashboard activity feed is a privacy-safe operational timeline assembled from:
+- completed POS sales (`sales.completed_at`), showing the completed-sale event and amount;
+- inventory lot updates (`inventory.updated_at`), showing the medicine name but no patient or staff identity;
+- patient registrations (`patients.created_at`), shown only as a generic registration event.
+
+Each source is restricted to the authenticated pharmacy scope. The feed is limited to the most recent eight events in the rolling 30-day window. It does not expose patient names, contact details, prescription information, diagnoses, or clinical history. This is an operational activity summary, not an immutable audit log.
+
 ## Time semantics
 
 - Sale timestamps are stored as naive UTC datetimes.
