@@ -158,7 +158,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
               id: 'patient_registered:42',
               type: 'patient_registered',
               title: 'New patient registered',
-              description: 'New patient registered',
+              description: null,
               occurred_at: '2026-12-05T11:50:00Z',
               amount: null,
             },
