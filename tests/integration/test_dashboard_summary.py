@@ -64,25 +64,27 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
     )
     test_pharmacy.timezone = "Europe/Kyiv"
     second_pharmacy = Pharmacy(
-        name='Second Pharmacy',
-        code='SECOND-DASHBOARD-TEST',
-        timezone='UTC',
+        name="Second Pharmacy",
+        code="SECOND-DASHBOARD-TEST",
+        timezone="UTC",
         is_active=True,
     )
     test_db.add_all([user, second_pharmacy])
     await test_db.flush()
-    test_db.add_all([
-        PharmacyMembership(
-            user_id=user.id,
-            pharmacy_id=test_pharmacy.id,
-            is_active=True,
-        ),
-        PharmacyMembership(
-            user_id=user.id,
-            pharmacy_id=second_pharmacy.id,
-            is_active=True,
-        ),
-    ])
+    test_db.add_all(
+        [
+            PharmacyMembership(
+                user_id=user.id,
+                pharmacy_id=test_pharmacy.id,
+                is_active=True,
+            ),
+            PharmacyMembership(
+                user_id=user.id,
+                pharmacy_id=second_pharmacy.id,
+                is_active=True,
+            ),
+        ]
+    )
     await test_db.flush()
 
     token = create_access_token(str(user.id))
