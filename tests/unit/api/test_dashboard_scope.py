@@ -174,9 +174,7 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
         for statement in session.statements
     ]
 
-    activity_sql = next(
-        sql for sql in sql_statements if "UNION ALL" in sql.upper()
-    )
+    activity_sql = next(sql for sql in sql_statements if "UNION ALL" in sql.upper())
     assert "sales.pharmacy_id = " in activity_sql
     assert "inventory.pharmacy_id = " in activity_sql
     assert "patients.pharmacy_id = " in activity_sql
