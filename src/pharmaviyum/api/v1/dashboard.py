@@ -5,7 +5,7 @@ from statistics import median
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import Numeric, case, cast, func, select
+from sqlalchemy import Numeric, case, cast, func, literal, select, union_all
 
 from src.pharmaviyum.models.inventory import Inventory
 from src.pharmaviyum.models.order import Order
@@ -643,6 +643,62 @@ async def get_dashboard_summary(
     )
     if scope is not None:
         sku_coverage_query = sku_coverage_query.where(Inventory.pharmacy_id == scope)
+    # Build a privacy-safe activity feed from operational records. Patient
+    # identity and clinical details are deliberately excluded from this payload.
+    activity_sales = select(
+        literal("sale").label("event_type"),
+        Sale.id.label("entity_id"),
+        Sale.completed_at.label("occurred_at"),
+        Sale.total.label("amount"),
+        literal(None).label("description"),
+    ).where(
+        Sale.status == "completed",
+        Sale.completed_at.is_not(None),
+        Sale.completed_at >= now - timedelta(days=30),
+        Sale.completed_at <= now,
+    )
+    activity_stock = (
+        select(
+            literal("stock_updated").label("event_type"),
+            Inventory.id.label("entity_id"),
+            Inventory.updated_at.label("occurred_at"),
+            literal(None).label("amount"),
+            Product.name.label("description"),
+        )
+        .select_from(Inventory)
+        .join(Product, Product.id == Inventory.product_id)
+        .where(
+            Inventory.updated_at >= now - timedelta(days=30),
+            Inventory.updated_at <= now,
+        )
+    )
+    activity_patients = select(
+        literal("patient_registered").label("event_type"),
+        Patient.id.label("entity_id"),
+        Patient.created_at.label("occurred_at"),
+        literal(None).label("amount"),
+        literal("New patient registered").label("description"),
+    ).where(
+        Patient.created_at >= now - timedelta(days=30),
+        Patient.created_at <= now,
+    )
+    if scope is not None:
+        activity_sales = activity_sales.where(Sale.pharmacy_id == scope)
+        activity_stock = activity_stock.where(Inventory.pharmacy_id == scope)
+        activity_patients = activity_patients.where(Patient.pharmacy_id == scope)
+
+    activity_union = union_all(
+        activity_sales,
+        activity_stock,
+        activity_patients,
+    ).subquery()
+    recent_activity_query = (
+        select(activity_union)
+        .order_by(activity_union.c.occurred_at.desc())
+        .limit(8)
+    )
+    recent_activity_rows = (await session.execute(recent_activity_query)).all()
+
     coverage_rows = (await session.execute(sku_coverage_query)).all()
     sku_days_on_hand = [
         (float(row.available_units or 0) / float(row.units_per_pack))
@@ -718,6 +774,23 @@ async def get_dashboard_summary(
                 "stock": int(row.stock or 0),
             }
             for row in top_products
+        ],
+        "recent_activity": [
+            {
+                "id": f"{row.event_type}:{row.entity_id}",
+                "type": row.event_type,
+                "title": {
+                    "sale": "Sale completed",
+                    "stock_updated": "Stock updated",
+                    "patient_registered": "New patient registered",
+                }[row.event_type],
+                "description": row.description,
+                "occurred_at": row.occurred_at.isoformat() + "Z",
+                "amount": (
+                    round(float(row.amount), 2) if row.amount is not None else None
+                ),
+            }
+            for row in recent_activity_rows
         ],
         "revenue": {
             "month": round(float(sales_kpi.month_revenue or 0), 2),
