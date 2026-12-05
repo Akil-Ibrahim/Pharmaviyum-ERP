@@ -38,6 +38,8 @@ async def test_authenticated_dashboard_summary_executes_against_postgres(
     assert payload["top_products"] == []
     assert payload["reorder_attention"] == []
     assert payload["recent_activity"] == []
+    assert payload["sales"]["selected_period"]["days"] == 30
+    assert payload["sales"]["selected_period"]["revenue"] == 0
     assert "patient_purchases" not in payload
     assert "patient_medications" not in payload
 
@@ -91,3 +93,21 @@ async def test_dashboard_summary_rejects_anonymous_requests(client: AsyncClient)
     response = await client.get("/api/v1/dashboard/summary")
 
     assert response.status_code == 401
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_dashboard_summary_accepts_supported_reporting_periods(
+    authenticated_client: AsyncClient,
+):
+    """Selected chart periods are validated and reflected in the API response."""
+    for days in (7, 30, 90, 365):
+        response = await authenticated_client.get(
+            "/api/v1/dashboard/summary", params={"period_days": days}
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["sales"]["selected_period"]["days"] == days
+
+    invalid = await authenticated_client.get(
+        "/api/v1/dashboard/summary", params={"period_days": 14}
+    )
+    assert invalid.status_code == 422
