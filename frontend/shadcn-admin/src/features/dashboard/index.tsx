@@ -467,7 +467,11 @@ export function Dashboard() {
               value={selectedPharmacyId === null ? '' : String(selectedPharmacyId)}
               onValueChange={(value) => setRequestedPharmacyId(Number(value))}
             >
-              <SelectTrigger className='h-9 w-[190px] rounded-lg' aria-label='Select pharmacy'>
+              <SelectTrigger
+                className='h-9 w-[190px] rounded-lg'
+                aria-label='Select pharmacy'
+                disabled={pharmacyContextQuery.isPending || pharmacies.length === 0}
+              >
                 <SelectValue placeholder='Select pharmacy' />
               </SelectTrigger>
               <SelectContent align='end'>
@@ -500,6 +504,15 @@ export function Dashboard() {
             </Button>
           </div>
         </header>
+
+        {pharmacyContextQuery.isPending ? (
+          <Card className='dashboard-layout-full'>
+            <CardContent className='flex min-h-48 items-center justify-center gap-2 text-sm text-muted-foreground' role='status'>
+              <RefreshCw className='size-4 animate-spin' />
+              Loading your pharmacy access…
+            </CardContent>
+          </Card>
+        ) : null}
 
         {pharmacyContextQuery.isError ? (
           <div role='alert' className='dashboard-layout-full rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive'>
