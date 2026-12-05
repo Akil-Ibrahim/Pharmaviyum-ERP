@@ -149,8 +149,8 @@ function RingMetric({
       <CardContent>
         <div className='flex min-h-[142px] items-center justify-center gap-4'>
           <div
-            className='dashboard-ring'
-            style={{ background: `conic-gradient(${accent} ${normalized}%, var(--muted) 0)` }}
+            className={`dashboard-ring ${showRing ? '' : 'dashboard-ring--value'}`}
+            style={showRing ? { background: `conic-gradient(${accent} ${normalized}%, var(--muted) 0)` } : undefined}
             role='img'
             aria-label={showRing && percent !== null ? `${title}: ${formatNumber(percent, 1)} percent` : `${title}: ${value} ${unit}`}
           >
