@@ -230,6 +230,88 @@ function RevenueTrend({ rows }: { rows: { day: string; revenue: number }[] }) {
   )
 }
 
+function formatRelativeTime(value: string) {
+  const timestamp = new Date(value)
+  if (Number.isNaN(timestamp.getTime())) return value
+
+  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - timestamp.getTime()) / 1000))
+  if (elapsedSeconds < 60) return 'Just now'
+  if (elapsedSeconds < 3600) return `${Math.floor(elapsedSeconds / 60)} min ago`
+  if (elapsedSeconds < 86400) return `${Math.floor(elapsedSeconds / 3600)} hr ago`
+  return formatDate(value)
+}
+
+function RecentActivity({
+  rows,
+}: {
+  rows: {
+    id: string
+    type: 'sale' | 'stock_updated' | 'patient_registered'
+    title: string
+    description: string | null
+    occurred_at: string
+    amount: number | null
+  }[]
+}) {
+  return (
+    <Card className='dashboard-panel-card'>
+      <CardHeader className='flex-row items-center gap-2 space-y-0 pb-2'>
+        <Clock3 className='size-4 text-sky-500' />
+        <CardTitle className='text-sm'>Recent Activity</CardTitle>
+        <Badge variant='outline' className='ml-auto'>{rows.length}</Badge>
+      </CardHeader>
+      <CardContent>
+        {rows.length ? (
+          <ul className='space-y-1'>
+            {rows.map((row) => {
+              const Icon = row.type === 'sale'
+                ? ShoppingCart
+                : row.type === 'stock_updated'
+                  ? Package
+                  : UsersRound
+              const tone = row.type === 'sale'
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                : row.type === 'stock_updated'
+                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
+                  : 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300'
+
+              return (
+                <li key={row.id} className='flex min-w-0 items-center gap-2 rounded-md px-1 py-1.5'>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-full ${tone}`}>
+                    <Icon className='size-4' aria-hidden='true' />
+                  </span>
+                  <div className='min-w-0 flex-1'>
+                    <p className='truncate text-xs font-medium'>{row.title}</p>
+                    {row.description ? (
+                      <p className='truncate text-[11px] text-muted-foreground'>{row.description}</p>
+                    ) : null}
+                  </div>
+                  {row.amount !== null ? (
+                    <span className='shrink-0 text-xs font-semibold tabular-nums'>{formatNumber(row.amount, 2)}</span>
+                  ) : null}
+                  <time
+                    className='shrink-0 text-[10px] text-muted-foreground'
+                    dateTime={row.occurred_at}
+                    title={new Date(row.occurred_at).toLocaleString()}
+                  >
+                    {formatRelativeTime(row.occurred_at)}
+                  </time>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <div className='flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-center'>
+            <Activity className='mb-2 size-5 text-muted-foreground' />
+            <p className='text-sm font-medium'>No recent activity</p>
+            <p className='mt-1 text-xs text-muted-foreground'>Completed sales, stock updates and new registrations will appear here.</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 function MedicinesAttention({
   rows,
 }: {
@@ -406,19 +488,7 @@ export function Dashboard() {
           <RevenueTrend rows={summary?.sales.daily_revenue ?? []} />
           <div className='dashboard-side-stack'>
             <MedicinesAttention rows={summary?.reorder_attention ?? []} />
-            <Card className='dashboard-panel-card'>
-              <CardHeader className='flex-row items-center gap-2 space-y-0 pb-2'>
-                <Clock3 className='size-4 text-sky-500' />
-                <CardTitle className='text-sm'>Recent Activity</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className='flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-center'>
-                  <Activity className='mb-2 size-5 text-muted-foreground' />
-                  <p className='text-sm font-medium'>Activity feed not connected</p>
-                  <p className='mt-1 text-xs text-muted-foreground'>Recent sales, stock movements and audit events will appear when the activity API is available.</p>
-                </div>
-              </CardContent>
-            </Card>
+            <RecentActivity rows={summary?.recent_activity ?? []} />
           </div>
         </section>
 
