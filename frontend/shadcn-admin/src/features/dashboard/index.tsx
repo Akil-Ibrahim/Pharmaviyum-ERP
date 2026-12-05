@@ -68,8 +68,7 @@ function formatNumber(value: number | null | undefined, maximumFractionDigits = 
 
 function formatDate(value: string) {
   const dateOnly = /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
-  const [year, month, day] = dateOnly ? value.split('-').map(Number) : []
-  const date = dateOnly ? new Date(year, month - 1, day) : new Date(value)
+  const date = dateOnly ? new Date(`${value}T12:00:00`) : new Date(value)
   return Number.isNaN(date.getTime())
     ? value
     : new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date)
@@ -326,6 +325,8 @@ function RecentActivity({
 
 function MedicinesAttention({
   rows,
+  isLoading,
+  hasError,
 }: {
   rows: {
     id: number
@@ -335,6 +336,8 @@ function MedicinesAttention({
     days_on_hand: number | null
     stock_value: number
   }[]
+  isLoading: boolean
+  hasError: boolean
 }) {
   return (
     <Card className='dashboard-panel-card h-full'>
@@ -343,7 +346,7 @@ function MedicinesAttention({
           <AlertTriangle className='size-4 text-amber-500' />
           <CardTitle className='text-sm'>Medicines Needing Attention</CardTitle>
         </div>
-        <Badge variant='outline'>{rows.length} items</Badge>
+        {!isLoading && !hasError ? <Badge variant='outline'>{rows.length} items</Badge> : null}
       </CardHeader>
       <CardContent>
         {rows.length ? (
@@ -376,9 +379,17 @@ function MedicinesAttention({
               </tbody>
             </table>
           </div>
+        ) : isLoading ? (
+          <div className='flex min-h-[190px] items-center justify-center text-sm text-muted-foreground' role='status'>
+            Loading reorder attention…
+          </div>
+        ) : hasError ? (
+          <div className='flex min-h-[190px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
+            Reorder attention is unavailable. Retry the dashboard request.
+          </div>
         ) : (
           <div className='flex min-h-[190px] flex-col items-center justify-center text-center'>
-            <CheckCircle2 className='mb-2 size-7 text-emerald-600' />
+            <CheckCircle2 className='mb-2 size-7 text-chart-2' />
             <p className='text-sm font-medium'>No reorder alerts</p>
             <p className='mt-1 text-xs text-muted-foreground'>No medicines currently match the reorder attention rules.</p>
           </div>
@@ -509,7 +520,11 @@ export function Dashboard() {
         <section className='dashboard-layout-full dashboard-bottom-grid' aria-label='Sales trend and pharmacy attention'>
           <RevenueTrend rows={summary?.sales.daily_revenue ?? []} periodDays={periodDays} />
           <div className='dashboard-side-stack'>
-            <MedicinesAttention rows={summary?.reorder_attention ?? []} />
+            <MedicinesAttention
+              rows={summary?.reorder_attention ?? []}
+              isLoading={dashboardQuery.isPending}
+              hasError={dashboardQuery.isError}
+            />
             <RecentActivity rows={summary?.recent_activity ?? []} />
           </div>
         </section>
