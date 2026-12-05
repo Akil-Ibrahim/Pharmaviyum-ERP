@@ -70,13 +70,26 @@ testWithEvidence.describe('Dashboard access control', () => {
 testWithEvidence.describe('Pharmacy dashboard', () => {
   testWithEvidence('renders the reference dashboard with live API-backed metrics', async ({ page }) => {
     let requestedPeriod: string | null = null
+    let requestedPharmacyId: string | null = null
     await page.addInitScript(() => {
       document.cookie =
         'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
     })
 
+    await page.route('**/api/v1/dashboard/context', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          pharmacies: [{ id: 42, name: 'Main Pharmacy' }],
+        }),
+      })
+    })
+
     await page.route('**/api/v1/dashboard/summary**', async (route) => {
-      requestedPeriod = new URL(route.request().url()).searchParams.get('period_days')
+      const params = new URL(route.request().url()).searchParams
+      requestedPeriod = params.get('period_days')
+      requestedPharmacyId = params.get('pharmacy_id')
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -181,6 +194,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
     await expect(page.getByText('Sales · Last 30 days')).toBeVisible()
     await expect.poll(() => requestedPeriod).toBe('30')
+    await expect.poll(() => requestedPharmacyId).toBe('42')
     await expect(page.getByText('24,780')).toBeVisible()
     await expect(page.getByText('3,842')).toBeVisible()
     await expect(page.getByText('56,320')).toBeVisible()
@@ -205,6 +219,16 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
         'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
     })
 
+    await page.route('**/api/v1/dashboard/context', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          pharmacies: [{ id: 42, name: 'Main Pharmacy' }],
+        }),
+      })
+    })
+
     await page.route('**/api/v1/dashboard/summary**', async (route) => {
       await route.fulfill({
         status: 422,
@@ -223,5 +247,62 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('Recent activity is unavailable. Retry the dashboard request.')).toBeVisible()
     await expect(page.getByText('No recent activity')).toHaveCount(0)
   })
+
+  testWithEvidence('requires an explicit choice when the user has multiple pharmacy memberships', async ({ page }) => {
+    await page.addInitScript(() => {
+      document.cookie =
+        'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
+    })
+    await page.route('**/api/v1/dashboard/context', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          pharmacies: [
+            { id: 42, name: 'Main Pharmacy' },
+            { id: 84, name: 'Second Pharmacy' },
+          ],
+        }),
+      })
+    })
+
+    let requestedPharmacyId: string | null = null
+    await page.route('**/api/v1/dashboard/summary**', async (route) => {
+      requestedPharmacyId = new URL(route.request().url()).searchParams.get('pharmacy_id')
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          as_of: '2026-12-05T12:00:00Z',
+          timezone: 'Europe/Kyiv',
+          sales: {
+            today: 0, revenue_30d: 0, previous_revenue_30d: 0,
+            revenue_growth_30d: null,
+            selected_period: { days: 30, revenue: 0, previous_revenue: 0, growth_pct: null, orders: 0, average_order_value: 0 },
+            average_order_value_30d: 0, orders_30d: 0, daily_revenue: [], by_category: [],
+          },
+          revenue: { month: 0 }, orders: { month: 0, completed_month: 0 }, prescriptions: { month: 0 },
+          reorder_attention: [],
+          attention: { stockout_items: 0, near_expiry_value: 0, slow_moving_items: 0, slow_moving_stock_value: 0, slow_moving: [] },
+          inventory: {
+            retail_value: 0, items: 0, tracked_skus: 0, low_stock: 0, stock_health_pct: null,
+            expiry_health_pct: null, days_on_hand: null, demand_30d_packs: 0, expired_value: 0,
+            expiry_tracked: 0, missing_expiry: 0, expired: 0, critical_expiry: 0, warning_expiry: 0,
+            extended_expiry: 0, expiry_red: 0, expiry_yellow: 0, expiry_green: 0,
+          },
+          patients: { active: 0 }, recent_activity: [],
+        }),
+      })
+    })
+
+    await page.goto('/')
+    await expect(page.getByText('Select a pharmacy', { exact: true })).toBeVisible()
+    await expect.poll(() => requestedPharmacyId).toBeNull()
+    await page.getByRole('combobox', { name: 'Select pharmacy' }).click()
+    await page.getByRole('option', { name: 'Second Pharmacy' }).click()
+    await expect.poll(() => requestedPharmacyId).toBe('84')
+    await expect(page.getByText('Single Pharmacy Dashboard')).toBeVisible()
+  })
+
 
 })
