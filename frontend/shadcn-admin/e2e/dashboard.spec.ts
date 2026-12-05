@@ -137,6 +137,32 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
             expiry_green: 187,
           },
           patients: { active: 3842 },
+          recent_activity: [
+            {
+              id: 'sale:1245',
+              type: 'sale',
+              title: 'Sale completed',
+              description: null,
+              occurred_at: '2026-12-05T11:58:00Z',
+              amount: 245.5,
+            },
+            {
+              id: 'stock_updated:8',
+              type: 'stock_updated',
+              title: 'Stock updated',
+              description: 'Amoxicillin 500mg',
+              occurred_at: '2026-12-05T11:55:00Z',
+              amount: null,
+            },
+            {
+              id: 'patient_registered:42',
+              type: 'patient_registered',
+              title: 'New patient registered',
+              description: 'New patient registered',
+              occurred_at: '2026-12-05T11:50:00Z',
+              amount: null,
+            },
+          ],
         }),
       })
     })
@@ -152,5 +178,8 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('Expiry-Risk Share')).toBeVisible()
     await expect(page.getByText('Omeprazole 20mg')).toBeVisible()
     await expect(page.getByText('Recent Activity')).toBeVisible()
+    await expect(page.getByText('Sale completed')).toBeVisible()
+    await expect(page.getByText('Amoxicillin 500mg')).toBeVisible()
+    await expect(page.getByText('New patient registered')).toBeVisible()
   })
 })
