@@ -198,4 +198,24 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('Sales · Last 7 days')).toBeVisible()
     await expect.poll(() => requestedPeriod).toBe('7')
   })
+  testWithEvidence('does not report a healthy reorder state when the dashboard API fails', async ({ page }) => {
+    await page.addInitScript(() => {
+      document.cookie =
+        'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
+    })
+
+    await page.route('**/api/v1/dashboard/summary**', async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ detail: 'Dashboard temporarily unavailable' }),
+      })
+    })
+
+    await page.goto('/')
+    await expect(page.getByRole('alert')).toContainText('Dashboard data could not be loaded')
+    await expect(page.getByText('Reorder attention is unavailable. Retry the dashboard request.')).toBeVisible()
+    await expect(page.getByText('No reorder alerts')).toHaveCount(0)
+  })
+
 })
