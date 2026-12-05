@@ -4,6 +4,7 @@ import pytest
 from httpx import AsyncClient
 
 from src.pharmaviyum.core.oauth2 import create_access_token
+from src.pharmaviyum.models.pharmacy import Pharmacy
 from src.pharmaviyum.models.pharmacy_membership import PharmacyMembership
 from src.pharmaviyum.models.user import User
 
@@ -51,7 +52,7 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
     test_db,
     test_pharmacy,
 ):
-    """Exercise the ordinary-member membership lookup and pharmacy timezone path."""
+    """Exercise multi-pharmacy context, explicit tenant selection and membership checks."""
     user = User(
         id=1,
         email="member@example.com",
@@ -63,14 +64,26 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
     )
     test_pharmacy.timezone = "Europe/Kyiv"
     test_db.add(user)
+    second_pharmacy = Pharmacy(
+        name='Second Pharmacy',
+        code='SECOND-DASHBOARD-TEST',
+        timezone='UTC',
+        is_active=True,
+    )
+    test_db.add_all([user, second_pharmacy])
     await test_db.flush()
-    test_db.add(
+    test_db.add_all([
         PharmacyMembership(
             user_id=user.id,
             pharmacy_id=test_pharmacy.id,
             is_active=True,
-        )
-    )
+        ),
+        PharmacyMembership(
+            user_id=user.id,
+            pharmacy_id=second_pharmacy.id,
+            is_active=True,
+        ),
+    ])
     await test_db.flush()
 
     token = create_access_token(str(user.id))
@@ -78,9 +91,13 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
 
     context_response = await client.get("/api/v1/dashboard/context")
     assert context_response.status_code == 200, context_response.text
-    assert context_response.json()["pharmacies"] == [
-        {"id": test_pharmacy.id, "name": test_pharmacy.name}
-    ]
+    assert {
+        (pharmacy["id"], pharmacy["name"])
+        for pharmacy in context_response.json()["pharmacies"]
+    } == {
+        (test_pharmacy.id, test_pharmacy.name),
+        (second_pharmacy.id, second_pharmacy.name),
+    }
 
     response = await client.get(
         "/api/v1/dashboard/summary",
