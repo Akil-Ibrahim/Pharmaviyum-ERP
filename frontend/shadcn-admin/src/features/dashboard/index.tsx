@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   Activity,
   AlertTriangle,
@@ -29,7 +30,14 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Main } from '@/components/layout/main'
-import { fetchDashboardSummary } from './api'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { fetchDashboardSummary, type DashboardPeriod } from './api'
 import './dashboard.css'
 
 type MetricTone = 'green' | 'blue' | 'violet' | 'amber'
@@ -175,15 +183,15 @@ function RingMetric({
   )
 }
 
-function RevenueTrend({ rows }: { rows: { day: string; revenue: number }[] }) {
+function RevenueTrend({ rows, periodDays }: { rows: { day: string; revenue: number }[]; periodDays: DashboardPeriod }) {
   return (
     <Card className='dashboard-panel-card h-full'>
       <CardHeader className='flex-row items-center justify-between space-y-0 pb-1'>
         <div>
           <CardTitle className='text-sm'>Sales Trend</CardTitle>
-          <p className='mt-1 text-xs text-muted-foreground'>Completed POS revenue · last 30 days</p>
+          <p className='mt-1 text-xs text-muted-foreground'>Completed POS revenue · last {periodDays} days</p>
         </div>
-        <Badge variant='secondary'>30D</Badge>
+        <Badge variant='secondary'>{periodDays}D</Badge>
       </CardHeader>
       <CardContent>
         {rows.length ? (
@@ -377,9 +385,10 @@ function MedicinesAttention({
 }
 
 export function Dashboard() {
+  const [periodDays, setPeriodDays] = useState<DashboardPeriod>(30)
   const dashboardQuery = useQuery({
-    queryKey: ['pharmacy-dashboard-summary'],
-    queryFn: fetchDashboardSummary,
+    queryKey: ['pharmacy-dashboard-summary', periodDays],
+    queryFn: () => fetchDashboardSummary(periodDays),
     staleTime: 30_000,
     refetchInterval: 60_000,
     retry: 1,
@@ -399,10 +408,18 @@ export function Dashboard() {
             <h1 className='mt-1 text-3xl font-bold tracking-tight'>Dashboard</h1>
           </div>
           <div className='flex items-center gap-2'>
-            <Badge variant='outline' className='h-9 gap-2 rounded-lg px-3 text-xs font-medium'>
-              <CalendarDays className='size-4' />
-              Last 30 days
-            </Badge>
+            <Select value={String(periodDays)} onValueChange={(value) => setPeriodDays(Number(value) as DashboardPeriod)}>
+              <SelectTrigger className='h-9 w-[142px] rounded-lg' aria-label='Reporting period'>
+                <CalendarDays className='size-4' />
+                <SelectValue placeholder='Period' />
+              </SelectTrigger>
+              <SelectContent align='end'>
+                <SelectItem value='7'>Last 7 days</SelectItem>
+                <SelectItem value='30'>Last 30 days</SelectItem>
+                <SelectItem value='90'>Last 90 days</SelectItem>
+                <SelectItem value='365'>Last 1 year</SelectItem>
+              </SelectContent>
+            </Select>
             <Button
               variant='outline'
               size='sm'
@@ -418,12 +435,12 @@ export function Dashboard() {
 
         <section className='dashboard-layout-full grid gap-3 md:grid-cols-3' aria-label='Pharmacy key performance indicators'>
           <MetricCard
-            title='Sales · Last 30 days'
-            value={formatNumber(summary?.sales.revenue_30d, 2)}
-            caption='Completed POS receipts'
+            title={`Sales · Last ${periodDays} days`}
+            value={formatNumber(summary?.sales.selected_period.revenue, 2)}
+            caption={`${formatNumber(summary?.sales.selected_period.orders)} completed receipts`}
             icon={ShoppingCart}
             tone='green'
-            change={summary?.sales.revenue_growth_30d}
+            change={summary?.sales.selected_period.growth_pct}
           />
           <MetricCard
             title='Active Patients'
@@ -485,7 +502,7 @@ export function Dashboard() {
         ) : null}
 
         <section className='dashboard-layout-full dashboard-bottom-grid' aria-label='Sales trend and pharmacy attention'>
-          <RevenueTrend rows={summary?.sales.daily_revenue ?? []} />
+          <RevenueTrend rows={summary?.sales.daily_revenue ?? []} periodDays={periodDays} />
           <div className='dashboard-side-stack'>
             <MedicinesAttention rows={summary?.reorder_attention ?? []} />
             <RecentActivity rows={summary?.recent_activity ?? []} />
