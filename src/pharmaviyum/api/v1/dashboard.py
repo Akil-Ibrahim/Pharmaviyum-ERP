@@ -15,9 +15,40 @@ from src.pharmaviyum.models.pos import Sale, SaleItem
 from src.pharmaviyum.models.prescription import Prescription
 from src.pharmaviyum.models.product import Product
 from src.pharmaviyum.modules.auth.deps import CurrentUser, SessionDep
+from src.pharmaviyum.modules.auth.models import PharmacyMembership
 from src.pharmaviyum.modules.auth.tenant import resolve_pharmacy_scope
 
 router = APIRouter(prefix="/api/v1/dashboard", tags=["Dashboard"])
+
+
+@router.get("/context")
+async def get_dashboard_context(
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> dict:
+    """List active pharmacy tenants available to the authenticated user."""
+    pharmacy_query = select(Pharmacy.id, Pharmacy.name).where(
+        Pharmacy.is_active.is_(True)
+    )
+    if not current_user.is_superuser:
+        pharmacy_query = (
+            pharmacy_query.join(
+                PharmacyMembership,
+                PharmacyMembership.pharmacy_id == Pharmacy.id,
+            )
+            .where(
+                PharmacyMembership.user_id == current_user.id,
+                PharmacyMembership.is_active.is_(True),
+            )
+        )
+
+    result = await session.execute(pharmacy_query.order_by(Pharmacy.name))
+    return {
+        "pharmacies": [
+            {"id": pharmacy_id, "name": name}
+            for pharmacy_id, name in result.all()
+        ]
+    }
 
 
 @router.get("/summary")
