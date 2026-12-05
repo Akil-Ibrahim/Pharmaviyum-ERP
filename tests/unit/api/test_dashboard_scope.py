@@ -32,6 +32,9 @@ class _Result:
             revenue_30d=0,
             previous_revenue_30d=0,
             orders_30d=0,
+            revenue=0,
+            previous_revenue=0,
+            orders=0,
             month_orders=0,
             month_completed_orders=0,
             month_prescriptions=0,
@@ -153,6 +156,8 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert result["sales"]["revenue_30d"] == 0
     assert result["sales"]["previous_revenue_30d"] == 0
     assert result["sales"]["revenue_growth_30d"] is None
+    assert result["sales"]["selected_period"]["days"] == 30
+    assert result["sales"]["selected_period"]["revenue"] == 0
     assert result["sales"]["average_order_value_30d"] == 0
     assert result["sales"]["orders_30d"] == 0
     assert result["sales"]["daily_revenue"] == []
