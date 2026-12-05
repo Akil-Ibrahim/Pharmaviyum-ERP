@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, time, timedelta, timezone
 from statistics import median
+from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -25,6 +26,7 @@ async def get_dashboard_summary(
     current_user: CurrentUser,
     session: SessionDep,
     pharmacy_id: int | None = Query(default=None, gt=0),
+    period_days: Literal[7, 30, 90, 365] = Query(default=30),
 ) -> dict:
     """Return tenant-scoped pharmacy operations metrics.
 
@@ -124,6 +126,33 @@ async def get_dashboard_summary(
         .label("orders_30d"),
     )
 
+    selected_period_start = now - timedelta(days=period_days)
+    previous_selected_period_start = now - timedelta(days=period_days * 2)
+    selected_sales_period_query = completed_sales_base.with_only_columns(
+        func.coalesce(
+            func.sum(
+                case((Sale.completed_at >= selected_period_start, Sale.total), else_=0)
+            ),
+            0,
+        ).label("revenue"),
+        func.coalesce(
+            func.sum(
+                case(
+                    (
+                        (Sale.completed_at >= previous_selected_period_start)
+                        & (Sale.completed_at < selected_period_start),
+                        Sale.total,
+                    ),
+                    else_=0,
+                )
+            ),
+            0,
+        ).label("previous_revenue"),
+        func.count(Sale.id)
+        .filter(Sale.completed_at >= selected_period_start)
+        .label("orders"),
+    )
+
     # POS completion timestamps are stored as naive UTC. Convert them to the
     # pharmacy timezone before grouping so the chart follows local business days.
     local_sale_day = func.date_trunc(
@@ -142,7 +171,7 @@ async def get_dashboard_summary(
         .where(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
-            Sale.completed_at >= period_30d_start,
+            Sale.completed_at >= selected_period_start,
             Sale.completed_at <= now,
         )
         .group_by(local_sale_day)
@@ -316,6 +345,7 @@ async def get_dashboard_summary(
 
     sales_kpi = (await session.execute(sales_kpi_query)).one()
     sales_period = (await session.execute(sales_period_query)).one()
+    selected_sales_period = (await session.execute(selected_sales_period_query)).one()
     daily_revenue = (await session.execute(daily_revenue_query)).all()
     order_kpi = (await session.execute(order_kpi_query)).one()
     prescription_kpi = (await session.execute(prescription_kpi_query)).one()
@@ -738,6 +768,36 @@ async def get_dashboard_summary(
                 if float(sales_period.previous_revenue_30d or 0) > 0
                 else None
             ),
+            "selected_period": {
+                "days": period_days,
+                "revenue": round(float(selected_sales_period.revenue or 0), 2),
+                "previous_revenue": round(
+                    float(selected_sales_period.previous_revenue or 0), 2
+                ),
+                "growth_pct": (
+                    round(
+                        (
+                            float(selected_sales_period.revenue or 0)
+                            - float(selected_sales_period.previous_revenue or 0)
+                        )
+                        / float(selected_sales_period.previous_revenue)
+                        * 100,
+                        1,
+                    )
+                    if float(selected_sales_period.previous_revenue or 0) > 0
+                    else None
+                ),
+                "orders": int(selected_sales_period.orders or 0),
+                "average_order_value": (
+                    round(
+                        float(selected_sales_period.revenue or 0)
+                        / int(selected_sales_period.orders or 0),
+                        2,
+                    )
+                    if int(selected_sales_period.orders or 0) > 0
+                    else 0
+                ),
+            },
             "average_order_value_30d": (
                 round(
                     float(sales_period.revenue_30d or 0)
