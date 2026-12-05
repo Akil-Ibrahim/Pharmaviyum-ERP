@@ -178,7 +178,7 @@ function RingMetric({
           )}
         </div>
         <div className='mt-2 flex items-center gap-2 rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground'>
-          {tone === 'amber' ? <AlertTriangle className='size-4 text-amber-600' /> : <CheckCircle2 className='size-4 text-emerald-600' />}
+          {tone === 'amber' ? <AlertTriangle className='size-4 text-destructive' /> : <CheckCircle2 className='size-4 text-chart-2' />}
           {footer}
         </div>
       </CardContent>
