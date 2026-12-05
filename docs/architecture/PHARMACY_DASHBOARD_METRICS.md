@@ -61,3 +61,7 @@ Each source is restricted to the authenticated pharmacy scope. The feed is limit
 3. Add acquisition-cost history / lot cost layers before calculating COGS, gross profit, or gross margin.
 4. Add supplier lead-time and purchase-order data before presenting predictive replenishment dates.
 5. Keep metric source, period, timezone, pharmacy scope, and data freshness explicit in the UI/API contract.
+
+## Reporting period selector
+
+The Dashboard supports rolling reporting windows of 7, 30, 90 and 365 days. The selected period is passed as the validated `period_days` query parameter to `GET /api/v1/dashboard/summary`. The API returns selected-window revenue, previous equal-length-window revenue, percentage change, receipt count and average order value; the revenue trend uses the same selected window and the pharmacy's configured timezone. Inventory health, expiry risk, reorder attention and stock-cover KPIs remain current operational snapshots and are not recalculated as historical snapshots.
