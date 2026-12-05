@@ -76,7 +76,16 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
     token = create_access_token(str(user.id))
     client.headers["Authorization"] = f"Bearer {token}"
 
-    response = await client.get("/api/v1/dashboard/summary")
+    context_response = await client.get("/api/v1/dashboard/context")
+    assert context_response.status_code == 200, context_response.text
+    assert context_response.json()["pharmacies"] == [
+        {"id": test_pharmacy.id, "name": test_pharmacy.name}
+    ]
+
+    response = await client.get(
+        "/api/v1/dashboard/summary",
+        params={"pharmacy_id": test_pharmacy.id},
+    )
 
     assert response.status_code == 200, response.text
     payload = response.json()
@@ -84,6 +93,12 @@ async def test_pharmacy_member_dashboard_summary_resolves_tenant_scope(
     assert payload["sales"]["daily_revenue"] == []
     assert payload["top_products"] == []
     assert payload["reorder_attention"] == []
+
+    unauthorized = await client.get(
+        "/api/v1/dashboard/summary",
+        params={"pharmacy_id": 999999},
+    )
+    assert unauthorized.status_code == 403
 
 
 @pytest.mark.integration
