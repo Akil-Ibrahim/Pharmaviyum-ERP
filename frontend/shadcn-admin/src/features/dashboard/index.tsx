@@ -30,6 +30,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Main } from '@/components/layout/main'
+import { ApiError } from '@/lib/api-error'
 import {
   Select,
   SelectContent,
@@ -101,7 +102,7 @@ function MetricCard({
           <p className='mt-1 truncate text-2xl font-bold tracking-tight tabular-nums'>{value}</p>
           <div className='mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5'>
             {change !== undefined && change !== null ? (
-              <span className={`inline-flex items-center gap-1 text-xs font-semibold ${change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+              <span className={`inline-flex items-center gap-1 text-xs font-semibold ${change >= 0 ? 'text-chart-2' : 'text-destructive'}`}>
                 <TrendingUp className={`size-3 ${change < 0 ? 'rotate-180' : ''}`} />
                 {change > 0 ? '+' : ''}{formatNumber(change, 1)}%
               </span>
@@ -267,7 +268,7 @@ function RecentActivity({
   return (
     <Card className='dashboard-panel-card'>
       <CardHeader className='flex-row items-center gap-2 space-y-0 pb-2'>
-        <Clock3 className='size-4 text-sky-500' />
+        <Clock3 className='size-4 text-chart-3' />
         <CardTitle className='text-sm'>Recent Activity</CardTitle>
         <Badge variant='outline' className='ml-auto'>{rows.length}</Badge>
       </CardHeader>
@@ -281,10 +282,10 @@ function RecentActivity({
                   ? Package
                   : UsersRound
               const tone = row.type === 'sale'
-                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                ? 'bg-chart-2/15 text-chart-2'
                 : row.type === 'stock_updated'
-                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
-                  : 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300'
+                  ? 'bg-chart-3/15 text-chart-3'
+                  : 'bg-chart-4/15 text-chart-4'
 
               return (
                 <li key={row.id} className='flex min-w-0 items-center gap-2 rounded-md px-1 py-1.5'>
@@ -343,7 +344,7 @@ function MedicinesAttention({
     <Card className='dashboard-panel-card h-full'>
       <CardHeader className='flex-row items-center justify-between space-y-0 pb-2'>
         <div className='flex items-center gap-2'>
-          <AlertTriangle className='size-4 text-amber-500' />
+          <AlertTriangle className='size-4 text-chart-5' />
           <CardTitle className='text-sm'>Medicines Needing Attention</CardTitle>
         </div>
         {!isLoading && !hasError ? <Badge variant='outline'>{rows.length} items</Badge> : null}
@@ -406,7 +407,17 @@ export function Dashboard() {
     queryFn: () => fetchDashboardSummary(periodDays),
     staleTime: 30_000,
     refetchInterval: 60_000,
-    retry: 1,
+    retry: (failureCount, error) => {
+      if (
+        error instanceof ApiError &&
+        error.status < 500 &&
+        error.status !== 408 &&
+        error.status !== 429
+      ) {
+        return false
+      }
+      return failureCount < 1
+    },
   })
   const summary = dashboardQuery.data
   const stockHealth = summary?.inventory.stock_health_pct ?? null
