@@ -2,7 +2,6 @@
 
 from datetime import date, datetime, time, timedelta, timezone
 from statistics import median
-from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -26,7 +25,7 @@ async def get_dashboard_summary(
     current_user: CurrentUser,
     session: SessionDep,
     pharmacy_id: int | None = Query(default=None, gt=0),
-    period_days: Literal[7, 30, 90, 365] = Query(default=30),
+    period_days: int = Query(default=30, ge=7, le=365),
 ) -> dict:
     """Return tenant-scoped pharmacy operations metrics.
 
@@ -34,6 +33,12 @@ async def get_dashboard_summary(
     PatientPurchase remains a separate legacy dispensing-classification source
     until product-level Rx/OTC metadata is authoritative.
     """
+
+    if period_days not in {7, 30, 90, 365}:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="period_days must be one of 7, 30, 90 or 365",
+        )
 
     scope = await resolve_pharmacy_scope(pharmacy_id, current_user, session)
     pharmacy_timezone = "UTC"
