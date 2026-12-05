@@ -181,6 +181,7 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert "inventory.pharmacy_id = " in activity_sql
     assert "patients.pharmacy_id = " in activity_sql
     assert "patients.full_name" not in activity_sql
+    assert "patients.id" not in activity_sql
 
     # Transactional revenue and demand aggregates must use completed POS sales
     # and carry the resolved pharmacy scope directly on the Sale row.
