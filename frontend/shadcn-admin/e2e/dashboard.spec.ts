@@ -69,12 +69,14 @@ testWithEvidence.describe('Dashboard access control', () => {
 
 testWithEvidence.describe('Pharmacy dashboard', () => {
   testWithEvidence('renders the reference dashboard with live API-backed metrics', async ({ page }) => {
+    let requestedPeriod: string | null = null
     await page.addInitScript(() => {
       document.cookie =
         'thisisjustarandomstring=%22playwright-test-token%22; path=/; SameSite=Lax'
     })
 
-    await page.route('**/api/v1/dashboard/summary', async (route) => {
+    await page.route('**/api/v1/dashboard/summary**', async (route) => {
+      requestedPeriod = new URL(route.request().url()).searchParams.get('period_days')
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -170,6 +172,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
     await expect(page.getByText('Sales · Last 30 days')).toBeVisible()
+    await expect.poll(() => requestedPeriod).toBe('30')
     await expect(page.getByText('24,780')).toBeVisible()
     await expect(page.getByText('3,842')).toBeVisible()
     await expect(page.getByText('56,320')).toBeVisible()
@@ -181,5 +184,10 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('Sale completed')).toBeVisible()
     await expect(page.getByText('Amoxicillin 500mg')).toBeVisible()
     await expect(page.getByText('New patient registered')).toBeVisible()
+
+    await page.getByRole('combobox', { name: 'Reporting period' }).click()
+    await page.getByRole('option', { name: 'Last 7 days' }).click()
+    await expect(page.getByText('Sales · Last 7 days')).toBeVisible()
+    await expect.poll(() => requestedPeriod).toBe('7')
   })
 })
