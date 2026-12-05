@@ -677,7 +677,7 @@ async def get_dashboard_summary(
         Patient.id.label("entity_id"),
         Patient.created_at.label("occurred_at"),
         literal(None).label("amount"),
-        literal("New patient registered").label("description"),
+        literal(None).label("description"),
     ).where(
         Patient.created_at >= now - timedelta(days=30),
         Patient.created_at <= now,
