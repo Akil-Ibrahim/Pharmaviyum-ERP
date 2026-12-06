@@ -79,6 +79,26 @@ function formatDate(value: string) {
     : new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date)
 }
 
+function fillRevenueDateGaps(rows: { day: string; revenue: number }[]) {
+  if (rows.length < 2) return rows
+
+  const revenueByDay = new Map(rows.map((row) => [row.day, row.revenue]))
+  const firstDay = new Date(`${rows[0].day}T00:00:00Z`)
+  const lastDay = new Date(`${rows[rows.length - 1].day}T00:00:00Z`)
+  if (Number.isNaN(firstDay.getTime()) || Number.isNaN(lastDay.getTime())) return rows
+
+  const completeRows: { day: string; revenue: number }[] = []
+  for (
+    const day = new Date(firstDay);
+    day <= lastDay;
+    day.setUTCDate(day.getUTCDate() + 1)
+  ) {
+    const dateKey = day.toISOString().slice(0, 10)
+    completeRows.push({ day: dateKey, revenue: revenueByDay.get(dateKey) ?? 0 })
+  }
+  return completeRows
+}
+
 function MetricCard({
   title,
   value,
@@ -224,7 +244,7 @@ function RevenueTrend({
         ) : rows.length ? (
           <div className='h-[238px] w-full'>
             <ResponsiveContainer width='100%' height='100%'>
-              <AreaChart data={rows} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
+              <AreaChart data={fillRevenueDateGaps(rows)} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
                 <defs>
                   <linearGradient id='pharmacyRevenueFill' x1='0' y1='0' x2='0' y2='1'>
                     <stop offset='0%' stopColor='var(--chart-2)' stopOpacity={0.25} />
