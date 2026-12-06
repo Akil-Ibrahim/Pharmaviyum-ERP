@@ -82,9 +82,13 @@ function formatDate(value: string) {
 function fillRevenueDateGaps(rows: { day: string; revenue: number }[]) {
   if (rows.length < 2) return rows
 
+  const firstRow = rows[0]
+  const lastRow = rows[rows.length - 1]
+  if (!firstRow || !lastRow) return rows
+
   const revenueByDay = new Map(rows.map((row) => [row.day, row.revenue]))
-  const firstDay = new Date(`${rows[0].day}T00:00:00Z`)
-  const lastDay = new Date(`${rows[rows.length - 1].day}T00:00:00Z`)
+  const firstDay = new Date(`${firstRow.day}T00:00:00Z`)
+  const lastDay = new Date(`${lastRow.day}T00:00:00Z`)
   if (Number.isNaN(firstDay.getTime()) || Number.isNaN(lastDay.getTime())) return rows
 
   const completeRows: { day: string; revenue: number }[] = []
