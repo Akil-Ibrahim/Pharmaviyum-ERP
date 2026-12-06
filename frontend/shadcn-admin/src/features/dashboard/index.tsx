@@ -191,7 +191,17 @@ function RingMetric({
   )
 }
 
-function RevenueTrend({ rows, periodDays }: { rows: { day: string; revenue: number }[]; periodDays: DashboardPeriod }) {
+function RevenueTrend({
+  rows,
+  periodDays,
+  isLoading,
+  hasError,
+}: {
+  rows: { day: string; revenue: number }[]
+  periodDays: DashboardPeriod
+  isLoading: boolean
+  hasError: boolean
+}) {
   return (
     <Card className='dashboard-panel-card h-full'>
       <CardHeader className='flex-row items-center justify-between space-y-0 pb-1'>
@@ -202,7 +212,16 @@ function RevenueTrend({ rows, periodDays }: { rows: { day: string; revenue: numb
         <Badge variant='secondary'>{periodDays}D</Badge>
       </CardHeader>
       <CardContent>
-        {rows.length ? (
+        {isLoading ? (
+          <div className='flex h-[238px] items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground' role='status'>
+            <RefreshCw className='size-4 animate-spin' />
+            Loading sales trend…
+          </div>
+        ) : hasError ? (
+          <div className='flex h-[238px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground' role='status'>
+            Sales trend is unavailable. Check the dashboard error above and try again.
+          </div>
+        ) : rows.length ? (
           <div className='h-[238px] w-full'>
             <ResponsiveContainer width='100%' height='100%'>
               <AreaChart data={rows} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
@@ -611,7 +630,12 @@ export function Dashboard() {
         ) : null}
 
         <section className='dashboard-layout-full dashboard-bottom-grid' aria-label='Sales trend and pharmacy attention'>
-          <RevenueTrend rows={summary?.sales.daily_revenue ?? []} periodDays={periodDays} />
+          <RevenueTrend
+            rows={summary?.sales.daily_revenue ?? []}
+            periodDays={periodDays}
+            isLoading={dashboardQuery.isPending}
+            hasError={dashboardQuery.isError}
+          />
           <div className='dashboard-side-stack'>
             <MedicinesAttention
               rows={summary?.reorder_attention ?? []}
