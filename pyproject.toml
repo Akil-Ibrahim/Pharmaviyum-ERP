@@ -108,6 +108,8 @@ eval = [
 
 [tool.uv]
 # pyproject.toml is the dependency source of truth; uv.lock pins resolved versions.
+# Keep the transitive development-tool dependency off vulnerable filelock releases.
+constraint-dependencies = ["filelock>=4.3.3"]
 
 [tool.ruff]
 line-length = 88

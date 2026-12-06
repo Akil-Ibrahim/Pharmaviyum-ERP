@@ -5,7 +5,7 @@ from statistics import median
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import Numeric, case, cast, func, select
+from sqlalchemy import Numeric, case, cast, func, literal, select, union_all
 
 from src.pharmaviyum.models.inventory import Inventory
 from src.pharmaviyum.models.order import Order
@@ -15,9 +15,36 @@ from src.pharmaviyum.models.pos import Sale, SaleItem
 from src.pharmaviyum.models.prescription import Prescription
 from src.pharmaviyum.models.product import Product
 from src.pharmaviyum.modules.auth.deps import CurrentUser, SessionDep
+from src.pharmaviyum.modules.auth.models import PharmacyMembership
 from src.pharmaviyum.modules.auth.tenant import resolve_pharmacy_scope
 
 router = APIRouter(prefix="/api/v1/dashboard", tags=["Dashboard"])
+
+
+@router.get("/context")
+async def get_dashboard_context(
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> dict:
+    """List active pharmacy tenants available to the authenticated user."""
+    pharmacy_query = select(Pharmacy.id, Pharmacy.name).where(
+        Pharmacy.is_active.is_(True)
+    )
+    if not current_user.is_superuser:
+        pharmacy_query = pharmacy_query.join(
+            PharmacyMembership,
+            PharmacyMembership.pharmacy_id == Pharmacy.id,
+        ).where(
+            PharmacyMembership.user_id == current_user.id,
+            PharmacyMembership.is_active.is_(True),
+        )
+
+    result = await session.execute(pharmacy_query.order_by(Pharmacy.name))
+    return {
+        "pharmacies": [
+            {"id": pharmacy_id, "name": name} for pharmacy_id, name in result.all()
+        ]
+    }
 
 
 @router.get("/summary")
@@ -25,6 +52,7 @@ async def get_dashboard_summary(
     current_user: CurrentUser,
     session: SessionDep,
     pharmacy_id: int | None = Query(default=None, gt=0),
+    period_days: int = Query(default=30, ge=7, le=365),
 ) -> dict:
     """Return tenant-scoped pharmacy operations metrics.
 
@@ -32,6 +60,12 @@ async def get_dashboard_summary(
     PatientPurchase remains a separate legacy dispensing-classification source
     until product-level Rx/OTC metadata is authoritative.
     """
+
+    if period_days not in {7, 30, 90, 365}:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="period_days must be one of 7, 30, 90 or 365",
+        )
 
     scope = await resolve_pharmacy_scope(pharmacy_id, current_user, session)
     pharmacy_timezone = "UTC"
@@ -124,6 +158,33 @@ async def get_dashboard_summary(
         .label("orders_30d"),
     )
 
+    selected_period_start = now - timedelta(days=period_days)
+    previous_selected_period_start = now - timedelta(days=period_days * 2)
+    selected_sales_period_query = completed_sales_base.with_only_columns(
+        func.coalesce(
+            func.sum(
+                case((Sale.completed_at >= selected_period_start, Sale.total), else_=0)
+            ),
+            0,
+        ).label("revenue"),
+        func.coalesce(
+            func.sum(
+                case(
+                    (
+                        (Sale.completed_at >= previous_selected_period_start)
+                        & (Sale.completed_at < selected_period_start),
+                        Sale.total,
+                    ),
+                    else_=0,
+                )
+            ),
+            0,
+        ).label("previous_revenue"),
+        func.count(Sale.id)
+        .filter(Sale.completed_at >= selected_period_start)
+        .label("orders"),
+    )
+
     # POS completion timestamps are stored as naive UTC. Convert them to the
     # pharmacy timezone before grouping so the chart follows local business days.
     local_sale_day = func.date_trunc(
@@ -142,7 +203,7 @@ async def get_dashboard_summary(
         .where(
             Sale.status == "completed",
             Sale.completed_at.is_not(None),
-            Sale.completed_at >= period_30d_start,
+            Sale.completed_at >= selected_period_start,
             Sale.completed_at <= now,
         )
         .group_by(local_sale_day)
@@ -316,6 +377,7 @@ async def get_dashboard_summary(
 
     sales_kpi = (await session.execute(sales_kpi_query)).one()
     sales_period = (await session.execute(sales_period_query)).one()
+    selected_sales_period = (await session.execute(selected_sales_period_query)).one()
     daily_revenue = (await session.execute(daily_revenue_query)).all()
     order_kpi = (await session.execute(order_kpi_query)).one()
     prescription_kpi = (await session.execute(prescription_kpi_query)).one()
@@ -643,6 +705,57 @@ async def get_dashboard_summary(
     )
     if scope is not None:
         sku_coverage_query = sku_coverage_query.where(Inventory.pharmacy_id == scope)
+    # Build a privacy-safe activity feed from operational records. Patient
+    # identity and clinical details are deliberately excluded from this payload.
+    activity_sales = select(
+        literal("sale").label("event_type"),
+        Sale.completed_at.label("occurred_at"),
+        Sale.total.label("amount"),
+        literal(None).label("description"),
+    ).where(
+        Sale.status == "completed",
+        Sale.completed_at.is_not(None),
+        Sale.completed_at >= now - timedelta(days=30),
+        Sale.completed_at <= now,
+    )
+    activity_stock = (
+        select(
+            literal("stock_updated").label("event_type"),
+            Inventory.updated_at.label("occurred_at"),
+            literal(None).label("amount"),
+            Product.name.label("description"),
+        )
+        .select_from(Inventory)
+        .join(Product, Product.id == Inventory.product_id)
+        .where(
+            Inventory.updated_at >= now - timedelta(days=30),
+            Inventory.updated_at <= now,
+        )
+    )
+    activity_patients = select(
+        literal("patient_registered").label("event_type"),
+        Patient.created_at.label("occurred_at"),
+        literal(None).label("amount"),
+        literal(None).label("description"),
+    ).where(
+        Patient.created_at >= now - timedelta(days=30),
+        Patient.created_at <= now,
+    )
+    if scope is not None:
+        activity_sales = activity_sales.where(Sale.pharmacy_id == scope)
+        activity_stock = activity_stock.where(Inventory.pharmacy_id == scope)
+        activity_patients = activity_patients.where(Patient.pharmacy_id == scope)
+
+    activity_union = union_all(
+        activity_sales,
+        activity_stock,
+        activity_patients,
+    ).subquery()
+    recent_activity_query = (
+        select(activity_union).order_by(activity_union.c.occurred_at.desc()).limit(8)
+    )
+    recent_activity_rows = (await session.execute(recent_activity_query)).all()
+
     coverage_rows = (await session.execute(sku_coverage_query)).all()
     sku_days_on_hand = [
         (float(row.available_units or 0) / float(row.units_per_pack))
@@ -682,6 +795,36 @@ async def get_dashboard_summary(
                 if float(sales_period.previous_revenue_30d or 0) > 0
                 else None
             ),
+            "selected_period": {
+                "days": period_days,
+                "revenue": round(float(selected_sales_period.revenue or 0), 2),
+                "previous_revenue": round(
+                    float(selected_sales_period.previous_revenue or 0), 2
+                ),
+                "growth_pct": (
+                    round(
+                        (
+                            float(selected_sales_period.revenue or 0)
+                            - float(selected_sales_period.previous_revenue or 0)
+                        )
+                        / float(selected_sales_period.previous_revenue)
+                        * 100,
+                        1,
+                    )
+                    if float(selected_sales_period.previous_revenue or 0) > 0
+                    else None
+                ),
+                "orders": int(selected_sales_period.orders or 0),
+                "average_order_value": (
+                    round(
+                        float(selected_sales_period.revenue or 0)
+                        / int(selected_sales_period.orders or 0),
+                        2,
+                    )
+                    if int(selected_sales_period.orders or 0) > 0
+                    else 0
+                ),
+            },
             "average_order_value_30d": (
                 round(
                     float(sales_period.revenue_30d or 0)
@@ -718,6 +861,23 @@ async def get_dashboard_summary(
                 "stock": int(row.stock or 0),
             }
             for row in top_products
+        ],
+        "recent_activity": [
+            {
+                "id": f"{row.event_type}:{row.occurred_at.isoformat()}:{index}",
+                "type": row.event_type,
+                "title": {
+                    "sale": "Sale completed",
+                    "stock_updated": "Stock updated",
+                    "patient_registered": "New patient registered",
+                }[row.event_type],
+                "description": row.description,
+                "occurred_at": row.occurred_at.isoformat() + "Z",
+                "amount": (
+                    round(float(row.amount), 2) if row.amount is not None else None
+                ),
+            }
+            for index, row in enumerate(recent_activity_rows)
         ],
         "revenue": {
             "month": round(float(sales_kpi.month_revenue or 0), 2),

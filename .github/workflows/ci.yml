@@ -166,6 +166,13 @@ jobs:
             src/components/layout/data/sidebar-data.test.ts \
             src/components/command-menu.tsx \
             src/context/search-provider.test.tsx
+      - name: ESLint for pharmacy dashboard changes
+        working-directory: frontend/shadcn-admin
+        run: |
+          bunx eslint \
+            src/features/dashboard/index.tsx \
+            src/features/dashboard/api.ts \
+            e2e/dashboard.spec.ts
       - name: Frontend build, generated routes and TypeScript
         working-directory: frontend/shadcn-admin
         run: |
@@ -173,6 +180,9 @@ jobs:
           grep -Fq 'system-status' src/routeTree.gen.ts
           test -s dist/index.html
           test -d dist/assets
+      - name: Playwright end-to-end tests
+        working-directory: frontend/shadcn-admin
+        run: bun run test:e2e
       - name: Vitest
         working-directory: frontend/shadcn-admin
         run: bun run test

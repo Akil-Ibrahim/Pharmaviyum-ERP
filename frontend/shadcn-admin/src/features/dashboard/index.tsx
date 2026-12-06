@@ -1,476 +1,286 @@
+import { useState } from 'react'
 import {
   Activity,
-  AlertCircle,
   AlertTriangle,
-  BrainCircuit,
-  CalendarClock,
+  CalendarDays,
   CheckCircle2,
-  ClipboardCheck,
-  ClipboardList,
   Clock3,
-  CreditCard,
-  DollarSign,
-  FileText,
-  Layers3,
   Package,
-  PackageCheck,
-  PackageX,
   RefreshCw,
-  RotateCcw,
-  ShoppingBag,
   ShoppingCart,
-  Sparkles,
-  Stethoscope,
   TrendingUp,
-  Truck,
-  Wallet,
-  Workflow,
-  type LucideIcon,
+  UsersRound,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Area, AreaChart, CartesianGrid } from 'recharts'
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import { Main } from '@/components/layout/main'
-import { fetchDashboardSummary } from './api'
+import { ApiError } from '@/lib/api-error'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  fetchDashboardContext,
+  fetchDashboardSummary,
+  type DashboardPeriod,
+} from './api'
 import './dashboard.css'
 
-type Tone =
-  | 'blue'
-  | 'green'
-  | 'violet'
-  | 'orange'
-  | 'purple'
-  | 'red'
-  | 'amber'
-  | 'cyan'
-  | 'pink'
+type MetricTone = 'green' | 'blue' | 'violet' | 'amber'
 
-type Kpi = {
-  label: string
-  description: string
-  icon: LucideIcon
-  tone: Tone
-}
-
-const kpis: Kpi[] = [
-  {
-    label: "Today's Revenue",
-    description: 'Net sales for today',
-    icon: DollarSign,
-    tone: 'blue',
-  },
-  {
-    label: 'Transactions',
-    description: 'Completed POS transactions · last 30 days',
-    icon: ShoppingBag,
-    tone: 'violet',
-  },
-  {
-    label: 'Low Stock Items',
-    description: 'Products below reorder threshold',
-    icon: PackageX,
-    tone: 'red',
-  },
-  {
-    label: 'Expiring Batches',
-    description: 'Batches inside the expiry alert window',
-    icon: CalendarClock,
-    tone: 'amber',
-  },
-]
-
-const workflows: {
-  title: string
-  description: string
-  icon: LucideIcon
-  tone: Tone
-  steps: string[]
-}[] = [
-  {
-    title: 'Sales',
-    description: 'POS transaction lifecycle',
-    icon: CreditCard,
-    tone: 'blue',
-    steps: [
-      'Customer order',
-      'Product and stock validation',
-      'Payment',
-      'Completed sale and stock deduction',
-    ],
-  },
-  {
-    title: 'Procurement',
-    description: 'Replenishment to goods receipt',
-    icon: Truck,
-    tone: 'orange',
-    steps: [
-      'Reorder alert',
-      'Purchase recommendation',
-      'Purchase order',
-      'Supplier confirmation',
-      'Goods receipt and batch registration',
-    ],
-  },
-  {
-    title: 'Inventory',
-    description: 'Stock control and reconciliation',
-    icon: Layers3,
-    tone: 'purple',
-    steps: [
-      'Stock monitoring',
-      'Batch and FEFO tracking',
-      'Expiry monitoring',
-      'Adjustment and reconciliation',
-    ],
-  },
-  {
-    title: 'Prescriptions',
-    description: 'Pharmacist-controlled dispensing',
-    icon: Stethoscope,
-    tone: 'cyan',
-    steps: [
-      'Prescription received',
-      'Validation',
-      'Pharmacist review',
-      'Dispensing and completion',
-    ],
-  },
-  {
-    title: 'Returns',
-    description: 'Return review and disposition',
-    icon: RotateCcw,
-    tone: 'red',
-    steps: [
-      'Return request',
-      'Eligibility check',
-      'Product inspection',
-      'Refund and inventory disposition',
-    ],
-  },
-  {
-    title: 'Mortarium AI',
-    description: 'Evidence-led decision support',
-    icon: BrainCircuit,
-    tone: 'pink',
-    steps: [
-      'ERP data and context',
-      'LangGraph / RAG analysis',
-      'Forecast and risk detection',
-      'Evidence-backed recommendation',
-      'Human approval before ERP action',
-    ],
-  },
-]
-
-const metricGroups: {
-  title: string
-  description: string
-  icon: LucideIcon
-  tone: Tone
-  metrics: string[]
-}[] = [
-  {
-    title: 'Sales Analytics',
-    description: 'Commercial performance',
-    icon: ShoppingCart,
-    tone: 'blue',
-    metrics: [
-      'Net Revenue',
-      'Gross Profit',
-      'Gross Margin',
-      'Transactions',
-      'Units Sold',
-      'Average Basket Value',
-      'Refund Rate',
-      'Sales Growth',
-      'Sales by Category',
-      'Sales by Hour',
-    ],
-  },
-  {
-    title: 'Inventory Intelligence',
-    description: 'Availability, movement and stock health',
-    icon: PackageCheck,
-    tone: 'purple',
-    metrics: [
-      'Inventory Value',
-      'Stock Availability',
-      'Low Stock Items',
-      'Out of Stock Items',
-      'Stock Turnover',
-      'Days of Inventory',
-      'Dead Stock Value',
-      'Inventory Accuracy',
-      'FEFO Compliance',
-    ],
-  },
-  {
-    title: 'Expiry Management',
-    description: 'Batch-level expiry exposure',
-    icon: CalendarClock,
-    tone: 'amber',
-    metrics: [
-      'Expiring Batches',
-      'Expired Stock Value',
-      'Expiry Loss',
-      'Batches Requiring Review',
-    ],
-  },
-  {
-    title: 'Procurement',
-    description: 'Supplier and replenishment performance',
-    icon: Truck,
-    tone: 'orange',
-    metrics: [
-      'Pending Purchase Orders',
-      'Pending Deliveries',
-      'Purchase Value',
-      'Supplier Lead Time',
-      'Supplier Fulfillment Rate',
-      'Reorder Recommendations',
-    ],
-  },
-  {
-    title: 'Pharmacy Operations',
-    description: 'Daily workflow and service execution',
-    icon: ClipboardList,
-    tone: 'cyan',
-    metrics: [
-      'Open POS Shifts',
-      'Returns Today',
-      'Prescription Queue',
-      'Pending Reviews',
-      'Completed Transactions',
-      'Pending Goods Receipts',
-    ],
-  },
-  {
-    title: 'Mortarium AI Intelligence',
-    description: 'Forecasts, risks and recommendation quality',
-    icon: Sparkles,
-    tone: 'pink',
-    metrics: [
-      'Demand Forecast Accuracy',
-      'Stockout Risk',
-      'Expiry Risk',
-      'Sales Anomaly Detection',
-      'Replenishment Suggestions',
-      'Recommendation Acceptance Rate',
-    ],
-  },
-]
-
-const aiQualityMetrics = [
-  'Citation correctness',
-  'Medication entity accuracy',
-  'Negation preservation',
-  'Clinical hallucination rate',
-  'Patient-context isolation',
-  'RU / EN retrieval quality',
-]
-
-const toneClasses: Record<Tone, { icon: string; badge: string; border: string }> = {
-  blue: {
-    icon: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-    badge: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300',
-    border: 'border-t-blue-500',
-  },
+const toneStyles: Record<MetricTone, { icon: string; accent: string }> = {
   green: {
-    icon: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-    badge: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300',
-    border: 'border-t-emerald-500',
+    icon: 'bg-chart-2/15 text-chart-2',
+    accent: 'var(--chart-2)',
+  },
+  blue: {
+    icon: 'bg-chart-3/15 text-chart-3',
+    accent: 'var(--chart-3)',
   },
   violet: {
-    icon: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-    badge: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900 dark:bg-violet-950/60 dark:text-violet-300',
-    border: 'border-t-violet-500',
-  },
-  orange: {
-    icon: 'bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300',
-    badge: 'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900 dark:bg-orange-950/60 dark:text-orange-300',
-    border: 'border-t-orange-500',
-  },
-  purple: {
-    icon: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300',
-    badge: 'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-900 dark:bg-purple-950/60 dark:text-purple-300',
-    border: 'border-t-purple-500',
-  },
-  red: {
-    icon: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
-    badge: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300',
-    border: 'border-t-red-500',
+    icon: 'bg-chart-4/15 text-chart-4',
+    accent: 'var(--chart-4)',
   },
   amber: {
-    icon: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-    badge: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300',
-    border: 'border-t-amber-500',
-  },
-  cyan: {
-    icon: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300',
-    badge: 'border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-300',
-    border: 'border-t-cyan-500',
-  },
-  pink: {
-    icon: 'bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300',
-    badge: 'border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-900 dark:bg-pink-950/60 dark:text-pink-300',
-    border: 'border-t-pink-500',
+    icon: 'bg-chart-5/15 text-chart-5',
+    accent: 'var(--chart-5)',
   },
 }
 
-function SectionHeading({
-  eyebrow,
+function formatNumber(value: number | null | undefined, maximumFractionDigits = 0) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits }).format(value)
+}
+
+function formatDate(value: string) {
+  const dateOnly = value.length === 10 && value[4] === '-' && value[7] === '-'
+  const date = dateOnly ? new Date(`${value}T12:00:00`) : new Date(value)
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date)
+}
+
+function fillRevenueDateGaps(rows: { day: string; revenue: number }[]) {
+  if (rows.length < 2) return rows
+
+  const firstRow = rows[0]
+  const lastRow = rows[rows.length - 1]
+  if (!firstRow || !lastRow) return rows
+
+  const revenueByDay = new Map(rows.map((row) => [row.day, row.revenue]))
+  const firstDay = new Date(`${firstRow.day}T00:00:00Z`)
+  const lastDay = new Date(`${lastRow.day}T00:00:00Z`)
+  if (Number.isNaN(firstDay.getTime()) || Number.isNaN(lastDay.getTime())) return rows
+
+  const completeRows: { day: string; revenue: number }[] = []
+  for (
+    const day = new Date(firstDay);
+    day <= lastDay;
+    day.setUTCDate(day.getUTCDate() + 1)
+  ) {
+    const dateKey = day.toISOString().slice(0, 10)
+    completeRows.push({ day: dateKey, revenue: revenueByDay.get(dateKey) ?? 0 })
+  }
+  return completeRows
+}
+
+function MetricCard({
   title,
-  description,
-}: {
-  eyebrow: string
-  title: string
-  description: string
-}) {
-  return (
-    <div className='space-y-0.5'>
-      <p className='text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase'>
-        {eyebrow}
-      </p>
-      <h2 className='text-lg font-semibold tracking-tight'>{title}</h2>
-      <p className='text-xs text-muted-foreground'>{description}</p>
-    </div>
-  )
-}
-
-function formatMetric(value: number | null | undefined, suffix = ''): string | null {
-  if (value === null || value === undefined || !Number.isFinite(value)) return null
-  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)}${suffix}`
-}
-
-function EmptyMetric({
-  label,
-  description,
+  value,
+  caption,
   icon: Icon,
   tone,
-  value,
-  loading,
-  error,
-}: Kpi & { value: string | null; loading: boolean; error: boolean }) {
+  change,
+}: {
+  title: string
+  value: string
+  caption: string
+  icon: typeof ShoppingCart
+  tone: MetricTone
+  change?: number | null
+}) {
+  const styles = toneStyles[tone]
   return (
-    <Card className={`dashboard-kpi-card border-t-2 ${toneClasses[tone].border}`}>
-      <CardContent className='flex min-h-28 flex-col justify-between gap-2 p-3'>
-        <div className='flex items-start justify-between gap-3'>
-          <div className='min-w-0 space-y-1'>
-            <p className='text-xs font-semibold'>{label}</p>
-            <p className='text-[11px] leading-snug text-muted-foreground'>
-              {description}
-            </p>
+    <Card className='dashboard-metric-card'>
+      <CardContent className='flex min-h-[112px] items-center gap-3 p-3 sm:p-4'>
+        <span className={`grid size-14 shrink-0 place-items-center rounded-full ${styles.icon}`}>
+          <Icon className='size-6' aria-hidden='true' />
+        </span>
+        <div className='min-w-0 flex-1'>
+          <p className='text-xs font-medium text-muted-foreground'>{title}</p>
+          <p className='mt-1 truncate text-2xl font-bold tracking-tight tabular-nums'>{value}</p>
+          <div className='mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5'>
+            {change !== undefined && change !== null ? (
+              <span className={`inline-flex items-center gap-1 text-xs font-semibold ${change >= 0 ? 'text-chart-2' : 'text-destructive'}`}>
+                <TrendingUp className={`size-3 ${change < 0 ? 'rotate-180' : ''}`} />
+                {change > 0 ? '+' : ''}{formatNumber(change, 1)}%
+              </span>
+            ) : null}
+            <span className='text-[11px] text-muted-foreground'>{caption}</span>
           </div>
-          <span className={`dashboard-kpi-icon ${toneClasses[tone].icon}`}>
-            <Icon className='size-4' aria-hidden='true' />
-          </span>
-        </div>
-        <div className='flex items-end justify-between gap-2'>
-          <span className={`text-xl font-semibold tracking-tight tabular-nums ${value ? '' : 'text-muted-foreground'}`}>
-            {loading ? '…' : value ?? '—'}
-          </span>
-          <Badge variant='outline' className='text-[9px] font-medium'>
-            {loading ? 'Loading' : error ? 'Unavailable' : value ? 'Live data' : 'Not available'}
-          </Badge>
         </div>
       </CardContent>
     </Card>
   )
 }
 
-function DataPanel({
+function RingMetric({
   title,
-  description,
-  icon: Icon,
+  value,
+  unit,
+  percent,
+  showRing = true,
   tone,
   details,
+  footer,
 }: {
   title: string
-  description: string
-  icon: LucideIcon
-  tone: Tone
-  details?: { label: string; value: string }[]
+  value: string
+  unit: string
+  percent: number | null
+  showRing?: boolean
+  tone: MetricTone
+  details?: { label: string; value: string; color: string }[]
+  footer: string
 }) {
+  const normalized = percent === null ? 0 : Math.min(100, Math.max(0, percent))
+  const accent = toneStyles[tone].accent
   return (
-    <Card className='dashboard-section-card h-full'>
-      <CardHeader>
-        <div className='flex items-center gap-2'>
-          <span className={`grid size-8 place-items-center rounded-lg ${toneClasses[tone].icon}`}>
-            <Icon className='size-4' aria-hidden='true' />
+    <Card className='dashboard-panel-card h-full'>
+      <CardHeader className='flex-row items-center justify-between space-y-0 pb-2'>
+        <CardTitle className='flex items-center gap-2 text-sm'>
+          <span className={`grid size-8 place-items-center rounded-lg ${toneStyles[tone].icon}`}>
+            {tone === 'green' ? <Package className='size-4' /> : tone === 'blue' ? <CalendarDays className='size-4' /> : <AlertTriangle className='size-4' />}
           </span>
-          <div className='min-w-0'>
-            <CardTitle>{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-          </div>
-        </div>
+          {title}
+        </CardTitle>
       </CardHeader>
       <CardContent>
-        {details?.length ? (
-          <ul className='space-y-2'>
-            {details.map((item) => (
-              <li key={item.label} className='flex items-center justify-between gap-3 border-b border-dashed pb-2 text-sm last:border-0 last:pb-0'>
-                <span className='text-muted-foreground'>{item.label}</span>
-                <span className='font-semibold tabular-nums'>{item.value}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className='flex min-h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-6 text-center'>
-            <div className={`mb-3 grid size-10 place-items-center rounded-full ${toneClasses[tone].icon}`}>
-              <Icon className='size-5' aria-hidden='true' />
+        <div className='flex min-h-[142px] items-center justify-center gap-4'>
+          <div
+            className={`dashboard-ring ${showRing ? '' : 'dashboard-ring--value'}`}
+            style={showRing ? { background: `conic-gradient(${accent} ${normalized}%, var(--muted) 0)` } : undefined}
+            role='img'
+            aria-label={showRing && percent !== null ? `${title}: ${formatNumber(percent, 1)} percent` : `${title}: ${value} ${unit}`}
+          >
+            <div className='dashboard-ring__inner'>
+              <strong>{value}</strong>
+              <span>{unit}</span>
             </div>
-            <p className='text-sm font-medium'>Analytics will appear here</p>
-            <p className='mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground'>
-              Live ERP data is not available for this metric yet. No sample
-              figures are shown.
-            </p>
           </div>
-        )}
+          {details?.length ? (
+            <ul className='min-w-0 flex-1 space-y-2'>
+              {details.map((item) => (
+                <li key={item.label} className='flex items-center justify-between gap-2 text-xs'>
+                  <span className='flex min-w-0 items-center gap-1.5 text-muted-foreground'>
+                    <span className='size-2 shrink-0 rounded-full' style={{ backgroundColor: item.color }} />
+                    <span className='truncate'>{item.label}</span>
+                  </span>
+                  <strong className='tabular-nums'>{item.value}</strong>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className='min-w-0 flex-1'>
+              <p className='text-sm font-semibold text-chart-2'>{showRing && percent === null ? 'Not available' : 'Current operational value'}</p>
+              <p className='mt-1 text-xs text-muted-foreground'>Calculated from current pharmacy records</p>
+            </div>
+          )}
+        </div>
+        <div className='mt-2 flex items-center gap-2 rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground'>
+          {tone === 'amber' ? <AlertTriangle className='size-4 text-destructive' /> : <CheckCircle2 className='size-4 text-chart-2' />}
+          {footer}
+        </div>
       </CardContent>
     </Card>
   )
 }
 
-function RevenueTrendPanel({
+function RevenueTrend({
   rows,
+  periodDays,
+  isLoading,
+  hasError,
 }: {
   rows: { day: string; revenue: number }[]
+  periodDays: DashboardPeriod
+  isLoading: boolean
+  hasError: boolean
 }) {
   return (
-    <Card className='dashboard-section-card h-full'>
-      <CardHeader>
-        <CardTitle>Revenue Trend</CardTitle>
-        <CardDescription>Completed POS sales · Last 30 days</CardDescription>
+    <Card className='dashboard-panel-card h-full'>
+      <CardHeader className='flex-row items-center justify-between space-y-0 pb-1'>
+        <div>
+          <CardTitle className='text-sm'>Sales Trend</CardTitle>
+          <p className='mt-1 text-xs text-muted-foreground'>Completed POS revenue · last {periodDays} days</p>
+        </div>
+        <Badge variant='secondary'>{periodDays}D</Badge>
       </CardHeader>
       <CardContent>
-        {rows.length ? (
-          <div className='h-44 w-full'>
+        {isLoading ? (
+          <div className='flex h-[238px] items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground' role='status'>
+            <RefreshCw className='size-4 animate-spin' />
+            Loading sales trend…
+          </div>
+        ) : hasError ? (
+          <div className='flex h-[238px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground' role='status'>
+            Sales trend is unavailable. Check the dashboard error above and try again.
+          </div>
+        ) : rows.length ? (
+          <div className='h-[238px] w-full'>
             <ResponsiveContainer width='100%' height='100%'>
-              <AreaChart data={rows} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+              <AreaChart data={fillRevenueDateGaps(rows)} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
                 <defs>
-                  <linearGradient id='dashboardRevenueFill' x1='0' y1='0' x2='0' y2='1'>
-                    <stop offset='0%' stopColor='#3B82F6' stopOpacity={0.28} />
-                    <stop offset='95%' stopColor='#3B82F6' stopOpacity={0.02} />
+                  <linearGradient id='pharmacyRevenueFill' x1='0' y1='0' x2='0' y2='1'>
+                    <stop offset='0%' stopColor='var(--chart-2)' stopOpacity={0.25} />
+                    <stop offset='95%' stopColor='var(--chart-2)' stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='var(--border)' />
-                <XAxis dataKey='day' tick={{ fontSize: 10 }} tickLine={false} axisLine={false} minTickGap={24} />
-                <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                <Tooltip formatter={(value) => [formatMetric(Number(value)), 'Revenue']} />
-                <Area type='monotone' dataKey='revenue' stroke='#3B82F6' strokeWidth={2} fill='url(#dashboardRevenueFill)' />
+                <XAxis
+                  dataKey='day'
+                  tickFormatter={formatDate}
+                  tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                  tickLine={false}
+                  axisLine={false}
+                  minTickGap={24}
+                />
+                <YAxis
+                  tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(value: number) => formatNumber(value)}
+                />
+                <Tooltip
+                  labelFormatter={(label) => formatDate(String(label))}
+                  formatter={(value) => [formatNumber(Number(value), 2), 'Revenue']}
+                  contentStyle={{ borderRadius: 10, borderColor: 'var(--border)', background: 'var(--card)', fontSize: 12 }}
+                />
+                <Area type='monotone' dataKey='revenue' stroke='var(--chart-2)' strokeWidth={2.5} fill='url(#pharmacyRevenueFill)' />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className='flex min-h-44 items-center justify-center rounded-lg border border-dashed bg-muted/20 p-5 text-center text-sm text-muted-foreground'>
+          <div className='flex h-[238px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground'>
             No completed POS sales in this reporting window.
           </div>
         )}
@@ -479,46 +289,169 @@ function RevenueTrendPanel({
   )
 }
 
-function CategoryPanel({
+function formatRelativeTime(value: string) {
+  const timestamp = new Date(value)
+  if (Number.isNaN(timestamp.getTime())) return value
+
+  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - timestamp.getTime()) / 1000))
+  if (elapsedSeconds < 60) return 'Just now'
+  if (elapsedSeconds < 3600) return `${Math.floor(elapsedSeconds / 60)} min ago`
+  if (elapsedSeconds < 86400) return `${Math.floor(elapsedSeconds / 3600)} hr ago`
+  return formatDate(value)
+}
+
+function RecentActivity({
   rows,
+  isLoading,
+  hasError,
 }: {
-  rows: { category: string; revenue: number; lines: number; packs: number }[]
+  rows: {
+    id: string
+    type: 'sale' | 'stock_updated' | 'patient_registered'
+    title: string
+    description: string | null
+    occurred_at: string
+    amount: number | null
+  }[]
+  isLoading: boolean
+  hasError: boolean
 }) {
-  const colors = ['#8B5CF6', '#06B6D4', '#F59E0B', '#16A34A', '#EC4899']
   return (
-    <Card className='dashboard-section-card h-full'>
-      <CardHeader>
-        <CardTitle>Sales by Category</CardTitle>
-        <CardDescription>Legacy Rx / OTC dispensing classification</CardDescription>
+    <Card className='dashboard-panel-card'>
+      <CardHeader className='flex-row items-center gap-2 space-y-0 pb-2'>
+        <Clock3 className='size-4 text-chart-3' />
+        <CardTitle className='text-sm'>Recent Activity</CardTitle>
+        {!isLoading && !hasError ? <Badge variant='outline' className='ml-auto'>{rows.length}</Badge> : null}
       </CardHeader>
       <CardContent>
         {rows.length ? (
-          <>
-            <div className='h-36'>
-              <ResponsiveContainer width='100%' height='100%'>
-                <PieChart>
-                  <Pie data={rows} dataKey='revenue' nameKey='category' innerRadius={48} outerRadius={72} paddingAngle={3}>
-                    {rows.map((row, index) => <Cell key={row.category} fill={colors[index % colors.length]} />)}
-                  </Pie>
-                  <Tooltip formatter={(value) => [formatMetric(Number(value)), 'Revenue']} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <ul className='space-y-2'>
-              {rows.map((row, index) => (
-                <li key={row.category} className='flex items-center justify-between gap-2 text-xs'>
-                  <span className='flex items-center gap-2 text-muted-foreground'>
-                    <span className='size-2 rounded-full' style={{ backgroundColor: colors[index % colors.length] }} />
-                    {row.category}
+          <ul className='space-y-1'>
+            {rows.map((row) => {
+              const Icon = row.type === 'sale'
+                ? ShoppingCart
+                : row.type === 'stock_updated'
+                  ? Package
+                  : UsersRound
+              const tone = row.type === 'sale'
+                ? 'bg-chart-2/15 text-chart-2'
+                : row.type === 'stock_updated'
+                  ? 'bg-chart-3/15 text-chart-3'
+                  : 'bg-chart-4/15 text-chart-4'
+
+              return (
+                <li key={row.id} className='flex min-w-0 items-center gap-2 rounded-md px-1 py-1.5'>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-full ${tone}`}>
+                    <Icon className='size-4' aria-hidden='true' />
                   </span>
-                  <span className='font-medium tabular-nums'>{formatMetric(row.revenue)}</span>
+                  <div className='min-w-0 flex-1'>
+                    <p className='truncate text-xs font-medium'>{row.title}</p>
+                    {row.description ? (
+                      <p className='truncate text-[11px] text-muted-foreground'>{row.description}</p>
+                    ) : null}
+                  </div>
+                  {row.amount !== null ? (
+                    <span className='shrink-0 text-xs font-semibold tabular-nums'>{formatNumber(row.amount, 2)}</span>
+                  ) : null}
+                  <time
+                    className='shrink-0 text-[10px] text-muted-foreground'
+                    dateTime={row.occurred_at}
+                    title={new Date(row.occurred_at).toLocaleString()}
+                  >
+                    {formatRelativeTime(row.occurred_at)}
+                  </time>
                 </li>
-              ))}
-            </ul>
-          </>
+              )
+            })}
+          </ul>
+        ) : isLoading ? (
+          <div className='flex min-h-[108px] items-center justify-center text-sm text-muted-foreground' role='status'>
+            Loading recent activity…
+          </div>
+        ) : hasError ? (
+          <div className='flex min-h-[108px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
+            Recent activity is unavailable. Retry the dashboard request.
+          </div>
         ) : (
-          <div className='flex min-h-44 items-center justify-center rounded-lg border border-dashed bg-muted/20 p-5 text-center text-sm text-muted-foreground'>
-            No category sales data is available for this period.
+          <div className='flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-center'>
+            <Activity className='mb-2 size-5 text-muted-foreground' />
+            <p className='text-sm font-medium'>No recent activity</p>
+            <p className='mt-1 text-xs text-muted-foreground'>Completed sales, stock updates and new registrations will appear here.</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function MedicinesAttention({
+  rows,
+  isLoading,
+  hasError,
+}: {
+  rows: {
+    id: number
+    name: string
+    available_packs: number
+    reorder_level: number
+    days_on_hand: number | null
+    stock_value: number
+  }[]
+  isLoading: boolean
+  hasError: boolean
+}) {
+  return (
+    <Card className='dashboard-panel-card h-full'>
+      <CardHeader className='flex-row items-center justify-between space-y-0 pb-2'>
+        <div className='flex items-center gap-2'>
+          <AlertTriangle className='size-4 text-chart-5' />
+          <CardTitle className='text-sm'>Medicines Needing Attention</CardTitle>
+        </div>
+        {!isLoading && !hasError ? <Badge variant='outline'>{rows.length} items</Badge> : null}
+      </CardHeader>
+      <CardContent>
+        {rows.length ? (
+          <div className='overflow-x-auto'>
+            <table className='w-full min-w-[430px] text-left text-xs'>
+              <thead>
+                <tr className='border-b text-muted-foreground'>
+                  <th className='px-2 py-2 font-medium'>Medicine</th>
+                  <th className='px-2 py-2 text-right font-medium'>In stock</th>
+                  <th className='px-2 py-2 text-right font-medium'>Reorder at</th>
+                  <th className='px-2 py-2 text-right font-medium'>Days cover</th>
+                  <th className='px-2 py-2 text-right font-medium'>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.slice(0, 6).map((item) => {
+                  const critical = item.available_packs <= item.reorder_level
+                  return (
+                    <tr key={item.id} className='border-b last:border-0'>
+                      <td className='max-w-[150px] truncate px-2 py-2.5 font-medium'>{item.name}</td>
+                      <td className='px-2 py-2.5 text-right tabular-nums'>{formatNumber(item.available_packs, 1)}</td>
+                      <td className='px-2 py-2.5 text-right tabular-nums'>{formatNumber(item.reorder_level, 1)}</td>
+                      <td className='px-2 py-2.5 text-right tabular-nums'>{item.days_on_hand === null ? '—' : formatNumber(item.days_on_hand, 1)}</td>
+                      <td className='px-2 py-2.5 text-right'>
+                        <Badge variant={critical ? 'destructive' : 'secondary'}>{critical ? 'Low stock' : 'Watch'}</Badge>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : isLoading ? (
+          <div className='flex min-h-[190px] items-center justify-center text-sm text-muted-foreground' role='status'>
+            Loading reorder attention…
+          </div>
+        ) : hasError ? (
+          <div className='flex min-h-[190px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
+            Reorder attention is unavailable. Retry the dashboard request.
+          </div>
+        ) : (
+          <div className='flex min-h-[190px] flex-col items-center justify-center text-center'>
+            <CheckCircle2 className='mb-2 size-7 text-chart-2' />
+            <p className='text-sm font-medium'>No reorder alerts</p>
+            <p className='mt-1 text-xs text-muted-foreground'>No medicines currently match the reorder attention rules.</p>
           </div>
         )}
       </CardContent>
@@ -527,377 +460,231 @@ function CategoryPanel({
 }
 
 export function Dashboard() {
+  const [periodDays, setPeriodDays] = useState<DashboardPeriod>(30)
+  const [requestedPharmacyId, setRequestedPharmacyId] = useState<number | null>(null)
+  const pharmacyContextQuery = useQuery({
+    queryKey: ['dashboard-pharmacy-context'],
+    queryFn: fetchDashboardContext,
+    staleTime: 60_000,
+    retry: (failureCount, error) => {
+      if (error instanceof ApiError && error.status < 500 && error.status !== 408 && error.status !== 429) return false
+      return failureCount < 1
+    },
+  })
+  const pharmacies = pharmacyContextQuery.data?.pharmacies ?? []
+  const selectedPharmacyId = requestedPharmacyId ?? (pharmacies.length === 1 ? pharmacies[0].id : null)
   const dashboardQuery = useQuery({
-    queryKey: ['pharmacy-dashboard-summary'],
-    queryFn: fetchDashboardSummary,
+    queryKey: ['pharmacy-dashboard-summary', selectedPharmacyId, periodDays],
+    queryFn: () => fetchDashboardSummary(selectedPharmacyId!, periodDays),
+    enabled: selectedPharmacyId !== null,
     staleTime: 30_000,
     refetchInterval: 60_000,
-    retry: 1,
+    retry: (failureCount, error) => {
+      if (
+        error instanceof ApiError &&
+        error.status < 500 &&
+        error.status !== 408 &&
+        error.status !== 429
+      ) {
+        return false
+      }
+      return failureCount < 1
+    },
   })
   const summary = dashboardQuery.data
-  const kpiValues = [
-    formatMetric(summary?.sales.today),
-    formatMetric(summary?.sales.orders_30d),
-    formatMetric(summary?.inventory.low_stock),
-    formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)),
-  ]
-
+  const stockHealth = summary?.inventory.stock_health_pct ?? null
+  const expiryRisk = summary?.inventory.expiry_health_pct === null || summary?.inventory.expiry_health_pct === undefined
+    ? null
+    : Math.max(0, 100 - summary.inventory.expiry_health_pct)
 
   return (
     <Main>
       <div className='pharmaviyum-dashboard'>
-        <header className='dashboard-layout-full flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
-          <div className='space-y-1'>
-            <div className='flex flex-wrap items-center gap-2'>
-              <Badge variant='outline' className='gap-1.5 border-emerald-200 text-emerald-700 dark:border-emerald-900 dark:text-emerald-300'>
-                <span className='size-1.5 rounded-full bg-emerald-500' />
-                Single pharmacy
-              </Badge>
-              <span className='text-xs text-muted-foreground'>Pharmacy Intelligence</span>
-            </div>
-            <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>
-              Dashboard
-            </h1>
-            <p className='max-w-2xl text-sm text-muted-foreground'>
-              Your pharmacy at a glance — financial performance, stock health,
-              daily operations and AI decision support.
-            </p>
+        <header className='dashboard-header dashboard-layout-full'>
+          <div>
+            <p className='text-xs font-medium text-muted-foreground'>Welcome back! Here's an overview of your pharmacy performance.</p>
+            <h1 className='mt-1 text-3xl font-bold tracking-tight'>Dashboard</h1>
           </div>
-          <div className='flex flex-wrap items-center gap-2'>
-            <span className='text-xs text-muted-foreground'>Today · Rolling 30 days</span>
-            <Button variant='outline' size='sm' onClick={() => void dashboardQuery.refetch()} disabled={dashboardQuery.isFetching}>
-              <RefreshCw className={`mr-2 size-4 ${dashboardQuery.isFetching ? 'animate-spin' : ''}`} />
-              Refresh
+          <div className='flex items-center gap-2'>
+            <Select
+              value={selectedPharmacyId === null ? '' : String(selectedPharmacyId)}
+              onValueChange={(value) => setRequestedPharmacyId(Number(value))}
+            >
+              <SelectTrigger
+                className='h-9 w-[190px] rounded-lg'
+                aria-label='Select pharmacy'
+                disabled={pharmacyContextQuery.isPending || pharmacies.length === 0}
+              >
+                <SelectValue placeholder='Select pharmacy' />
+              </SelectTrigger>
+              <SelectContent align='end'>
+                {pharmacies.map((pharmacy) => (
+                  <SelectItem key={pharmacy.id} value={String(pharmacy.id)}>{pharmacy.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={String(periodDays)} onValueChange={(value) => setPeriodDays(Number(value) as DashboardPeriod)}>
+              <SelectTrigger className='h-9 w-[142px] rounded-lg' aria-label='Reporting period'>
+                <CalendarDays className='size-4' />
+                <SelectValue placeholder='Period' />
+              </SelectTrigger>
+              <SelectContent align='end'>
+                <SelectItem value='7'>Last 7 days</SelectItem>
+                <SelectItem value='30'>Last 30 days</SelectItem>
+                <SelectItem value='90'>Last 90 days</SelectItem>
+                <SelectItem value='365'>Last 1 year</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={() => void dashboardQuery.refetch()}
+              disabled={dashboardQuery.isFetching || selectedPharmacyId === null}
+              aria-label='Refresh dashboard data'
+            >
+              <RefreshCw className={`size-4 ${dashboardQuery.isFetching ? 'animate-spin' : ''}`} />
+              <span className='sr-only sm:not-sr-only sm:ml-2'>Refresh</span>
             </Button>
           </div>
         </header>
 
-        <section aria-labelledby='kpi-heading' className='dashboard-layout-full space-y-2'>
-          <SectionHeading
-            eyebrow='Executive overview'
-            title='Pharmacy performance'
-            description='Live tenant-scoped sales and inventory indicators. Unsupported metrics remain unavailable until their source data is reliable.'
-          />
-          <h2 id='kpi-heading' className='sr-only'>Key performance indicators</h2>
-          <div className='grid gap-2 sm:grid-cols-2 xl:grid-cols-4'>
-            {kpis.map((kpi, index) => (
-              <EmptyMetric
-                key={kpi.label}
-                {...kpi}
-                value={kpiValues[index]}
-                loading={dashboardQuery.isPending}
-                error={Boolean(dashboardQuery.error)}
-              />
-            ))}
+        {pharmacyContextQuery.isPending ? (
+          <Card className='dashboard-layout-full'>
+            <CardContent className='flex min-h-48 items-center justify-center gap-2 text-sm text-muted-foreground' role='status'>
+              <RefreshCw className='size-4 animate-spin' />
+              Loading your pharmacy access…
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {pharmacyContextQuery.isError ? (
+          <div role='alert' className='dashboard-layout-full rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive'>
+            Pharmacy access could not be loaded: {pharmacyContextQuery.error.message}
           </div>
+        ) : null}
+
+        {pharmacyContextQuery.isSuccess && pharmacies.length === 0 ? (
+          <Card className='dashboard-layout-full'>
+            <CardContent className='flex min-h-48 flex-col items-center justify-center gap-2 text-center'>
+              <Package className='size-8 text-muted-foreground' />
+              <p className='font-medium'>No active pharmacy access</p>
+              <p className='max-w-md text-sm text-muted-foreground'>Your account is not currently associated with an active pharmacy. Contact an administrator to review your pharmacy membership.</p>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {pharmacyContextQuery.isSuccess && pharmacies.length > 1 && selectedPharmacyId === null ? (
+          <Card className='dashboard-layout-full'>
+            <CardContent className='flex min-h-48 flex-col items-center justify-center gap-2 text-center'>
+              <Package className='size-8 text-muted-foreground' />
+              <p className='font-medium'>Select a pharmacy</p>
+              <p className='max-w-md text-sm text-muted-foreground'>Choose an authorized pharmacy above to load its operational metrics.</p>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {selectedPharmacyId !== null ? <>
+        <section className='dashboard-layout-full grid gap-3 md:grid-cols-3' aria-label='Pharmacy key performance indicators'>
+          <MetricCard
+            title={`Sales · Last ${periodDays} days`}
+            value={formatNumber(summary?.sales.selected_period.revenue, 2)}
+            caption={`${formatNumber(summary?.sales.selected_period.orders)} completed receipts`}
+            icon={ShoppingCart}
+            tone='green'
+            change={summary?.sales.selected_period.growth_pct}
+          />
+          <MetricCard
+            title='Active Patients'
+            value={formatNumber(summary?.patients.active)}
+            caption='Registered pharmacy patients'
+            icon={UsersRound}
+            tone='blue'
+          />
+          <MetricCard
+            title='Inventory Value'
+            value={formatNumber(summary?.inventory.retail_value, 2)}
+            caption='At current retail price'
+            icon={Package}
+            tone='violet'
+          />
         </section>
 
-        <section className='dashboard-layout-main space-y-2' aria-labelledby='analytics-heading'>
-          <SectionHeading
-            eyebrow='Business intelligence'
-            title='Sales & financial analytics'
-            description='Revenue, profitability, basket trends and category mix.'
+        <section className='dashboard-layout-full grid gap-3 xl:grid-cols-3' aria-label='Inventory health indicators'>
+          <RingMetric
+            title='Stock Health'
+            value={stockHealth === null ? '—' : `${formatNumber(stockHealth, 0)}%`}
+            unit='Healthy'
+            percent={stockHealth}
+            tone='green'
+            details={[
+              { label: 'Tracked SKUs', value: formatNumber(summary?.inventory.tracked_skus), color: 'var(--chart-2)' },
+              { label: 'Low stock', value: formatNumber(summary?.inventory.low_stock), color: 'var(--chart-5)' },
+              { label: 'Out of stock', value: formatNumber(summary?.attention.stockout_items), color: 'var(--destructive)' },
+            ]}
+            footer={stockHealth === null ? 'Stock health is not available' : 'Stock health from tracked pharmacy SKUs'}
           />
-          <h2 id='analytics-heading' className='sr-only'>Sales and financial analytics</h2>
-          <div className='grid gap-3 2xl:grid-cols-5'>
-            <div className='2xl:col-span-3'>
-              <RevenueTrendPanel rows={summary?.sales.daily_revenue ?? []} />
-            </div>
-            <div className='2xl:col-span-2'>
-              <CategoryPanel rows={summary?.sales.by_category ?? []} />
-            </div>
-            <div className='xl:col-span-3'>
-              <DataPanel
-                title='Sales Activity'
-                description='Hourly and daily transaction patterns'
-                icon={Activity}
-                tone='cyan'
-              />
-            </div>
-            <div className='xl:col-span-2'>
-              <DataPanel
-                title='Financial Performance'
-                description='Gross margin, refunds and net revenue'
-                icon={Wallet}
-                tone='green'
-              />
-            </div>
-          </div>
+          <RingMetric
+            title='Median Stock Cover'
+            value={summary?.inventory.days_on_hand === null || summary?.inventory.days_on_hand === undefined ? '—' : formatNumber(summary.inventory.days_on_hand, 0)}
+            unit='Days'
+            percent={null}
+            showRing={false}
+            tone='blue'
+            footer='Median coverage based on recent POS pack demand'
+          />
+          <RingMetric
+            title='Expiry-Risk Share'
+            value={expiryRisk === null ? '—' : `${formatNumber(expiryRisk, 1)}%`}
+            unit='At risk'
+            percent={expiryRisk}
+            tone='amber'
+            details={[
+              { label: 'Expired / critical', value: formatNumber(summary?.inventory.expiry_red), color: 'var(--destructive)' },
+              { label: 'Expiring ≤ 12 months', value: formatNumber(summary?.inventory.expiry_yellow), color: 'var(--chart-5)' },
+              { label: 'Missing expiry date', value: formatNumber(summary?.inventory.missing_expiry), color: 'var(--muted-foreground)' },
+            ]}
+            footer='Risk share is derived from tracked expiry records'
+          />
         </section>
 
-        {dashboardQuery.error && (
+        {dashboardQuery.error ? (
           <div role='alert' className='dashboard-layout-full rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive'>
             Dashboard data could not be loaded: {dashboardQuery.error.message}
           </div>
-        )}
+        ) : null}
 
-        <section className='dashboard-layout-side space-y-2' aria-labelledby='action-center-heading'>
-          <SectionHeading
-            eyebrow='Daily execution'
-            title='Pharmacy Action Center'
-            description='Prioritized work queue for exceptions that need staff attention.'
+        <section className='dashboard-layout-full dashboard-bottom-grid' aria-label='Sales trend and pharmacy attention'>
+          <RevenueTrend
+            rows={summary?.sales.daily_revenue ?? []}
+            periodDays={periodDays}
+            isLoading={dashboardQuery.isPending}
+            hasError={dashboardQuery.isError}
           />
-          <h2 id='action-center-heading' className='sr-only'>Pharmacy action center</h2>
-          <Card className='dashboard-section-card'>
-            <CardContent className='grid gap-1.5 p-2 sm:grid-cols-2 xl:grid-cols-1'>
-              {[
-                { label: 'Stockout items', icon: AlertCircle, tone: 'red' as Tone, value: formatMetric(summary?.attention.stockout_items) },
-                { label: 'Expiring batches to review', icon: CalendarClock, tone: 'amber' as Tone, value: formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)) },
-                { label: 'Reorder recommendations', icon: Truck, tone: 'orange' as Tone, value: formatMetric(summary?.reorder_attention.length) },
-                { label: 'Prescriptions this month', icon: ClipboardCheck, tone: 'cyan' as Tone, value: formatMetric(summary?.prescriptions.month) },
-                { label: 'Open POS shifts', icon: CreditCard, tone: 'violet' as Tone, value: null },
-                { label: 'Returns awaiting review', icon: RotateCcw, tone: 'red' as Tone, value: null },
-                { label: 'Purchase orders awaiting action', icon: ShoppingCart, tone: 'blue' as Tone, value: null },
-                { label: 'AI recommendations awaiting approval', icon: BrainCircuit, tone: 'pink' as Tone, value: null },
-              ].map((item) => (
-                <div key={item.label} className='flex min-w-0 items-center gap-2 rounded-md border bg-card px-2 py-1.5'>
-                  <span className={`grid size-7 shrink-0 place-items-center rounded-md ${toneClasses[item.tone].icon}`}>
-                    <item.icon className='size-4' aria-hidden='true' />
-                  </span>
-                  <div className='min-w-0 flex-1'>
-                    <p className='text-xs font-semibold leading-snug'>{item.label}</p>
-                    <p className='text-[10px] text-muted-foreground xl:hidden'>{item.value === null ? 'Queue endpoint not available' : 'Live from dashboard API'}</p>
-                  </div>
-                  <Badge variant='outline'>{item.value ?? '—'}</Badge>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </section>
-
-        <section className='dashboard-layout-full space-y-2' aria-labelledby='workflow-heading'>
-          <SectionHeading
-            eyebrow='End-to-end business processes'
-            title='Workflow Operations Center'
-            description='Six connected workflows for a single pharmacy, from the first event to completion.'
-          />
-          <h2 id='workflow-heading' className='sr-only'>Workflow operations center</h2>
-          <div className='grid gap-2 md:grid-cols-2 2xl:grid-cols-3'>
-            {workflows.map((workflow) => (
-              <Card key={workflow.title} className={`dashboard-section-card border-t-2 ${toneClasses[workflow.tone].border}`}>
-                <CardHeader className='pb-3'>
-                  <div className='flex items-start justify-between gap-3'>
-                    <div className='flex items-center gap-3'>
-                      <span className={`grid size-10 place-items-center rounded-xl ${toneClasses[workflow.tone].icon}`}>
-                        <workflow.icon className='size-5' aria-hidden='true' />
-                      </span>
-                      <div>
-                        <CardTitle>{workflow.title}</CardTitle>
-                        <CardDescription>{workflow.description}</CardDescription>
-                      </div>
-                    </div>
-                    <Badge variant='outline' className={toneClasses[workflow.tone].badge}>
-                      Planned
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <ol className='space-y-1.5'>
-                    {workflow.steps.map((step, index) => (
-                      <li key={step} className='flex items-start gap-2.5 text-sm'>
-                        <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${toneClasses[workflow.tone].icon}`}>
-                          {index + 1}
-                        </span>
-                        <span className='text-muted-foreground'>{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className='mt-2 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground'>
-                    <span>Active items</span>
-                    <span className='font-semibold tabular-nums'>—</span>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        <section className='dashboard-layout-full space-y-2' aria-labelledby='inventory-heading'>
-          <SectionHeading
-            eyebrow='Stock intelligence'
-            title='Inventory & Expiry Health'
-            description='Availability, replenishment, turnover, FEFO and expiry exposure.'
-          />
-          <h2 id='inventory-heading' className='sr-only'>Inventory and expiry health</h2>
-          <div className='grid gap-3 lg:grid-cols-3'>
-            <DataPanel
-              title='Inventory Health'
-              description='Current availability and reorder exposure'
-              icon={PackageCheck}
-              tone='purple'
-              details={[
-                { label: 'Tracked SKUs', value: formatMetric(summary?.inventory.tracked_skus) ?? '—' },
-                { label: 'Low stock items', value: formatMetric(summary?.inventory.low_stock) ?? '—' },
-                { label: 'Stockout items', value: formatMetric(summary?.attention.stockout_items) ?? '—' },
-                { label: 'Stock health', value: formatMetric(summary?.inventory.stock_health_pct, '%') ?? '—' },
-              ]}
+          <div className='dashboard-side-stack'>
+            <MedicinesAttention
+              rows={summary?.reorder_attention ?? []}
+              isLoading={dashboardQuery.isPending}
+              hasError={dashboardQuery.isError}
             />
-            <DataPanel
-              title='Expiry Exposure'
-              description='Batch expiry horizon and potential write-offs'
-              icon={CalendarClock}
-              tone='amber'
-              details={[
-                { label: 'Expiring batches (≤ 12 months)', value: formatMetric((summary?.inventory.expiry_red ?? 0) + (summary?.inventory.expiry_yellow ?? 0)) ?? '—' },
-                { label: 'Expired stock retail value', value: formatMetric(summary?.inventory.expired_value) ?? '—' },
-                { label: 'Missing expiry dates', value: formatMetric(summary?.inventory.missing_expiry) ?? '—' },
-                { label: 'Critical expiry records', value: formatMetric(summary?.inventory.expiry_red) ?? '—' },
-              ]}
-            />
-            <DataPanel
-              title='Stock Movement'
-              description='Stock coverage, demand and slow-moving products'
-              icon={Package}
-              tone='green'
-              details={[
-                { label: 'Median days on hand', value: formatMetric(summary?.inventory.days_on_hand) ?? '—' },
-                { label: '30-day demand (packs)', value: formatMetric(summary?.inventory.demand_30d_packs) ?? '—' },
-                { label: 'Slow-moving items', value: formatMetric(summary?.attention.slow_moving_items) ?? '—' },
-                { label: 'Slow-moving stock value', value: formatMetric(summary?.attention.slow_moving_stock_value) ?? '—' },
-              ]}
+            <RecentActivity
+              rows={summary?.recent_activity ?? []}
+              isLoading={dashboardQuery.isPending}
+              hasError={dashboardQuery.isError}
             />
           </div>
         </section>
 
-        <section className='dashboard-layout-main space-y-2' aria-labelledby='metrics-heading'>
-          <SectionHeading
-            eyebrow='Metric catalogue'
-            title='Operational metric library'
-            description='The complete metric set is grouped by business domain, not crowded into the executive KPI row.'
-          />
-          <h2 id='metrics-heading' className='sr-only'>Operational metric library</h2>
-          <div className='grid gap-3 md:grid-cols-2 2xl:grid-cols-3'>
-            {metricGroups.map((group) => (
-              <Card key={group.title} className='dashboard-section-card'>
-                <CardHeader className='pb-3'>
-                  <div className='flex items-center gap-2'>
-                    <span className={`grid size-8 place-items-center rounded-lg ${toneClasses[group.tone].icon}`}>
-                      <group.icon className='size-4' aria-hidden='true' />
-                    </span>
-                    <div>
-                      <CardTitle className='text-sm'>{group.title}</CardTitle>
-                      <CardDescription>{group.description}</CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <ul className='grid gap-1.5'>
-                    {group.metrics.map((metric) => (
-                      <li key={metric} className='flex items-center justify-between gap-2 border-b border-dashed pb-1.5 text-[11px] last:border-0 last:pb-0'>
-                        <span className='text-muted-foreground'>{metric}</span>
-                        <span className='font-medium text-muted-foreground tabular-nums'>—</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        <section className='dashboard-layout-side space-y-2' aria-labelledby='ai-quality-heading'>
-          <SectionHeading
-            eyebrow='AI governance & evaluation'
-            title='Mortarium AI Quality'
-            description='Evaluation-only quality indicators for RAG and clinical assistant behavior. These are not sales KPIs.'
-          />
-          <h2 id='ai-quality-heading' className='sr-only'>Mortarium AI quality metrics</h2>
-          <Card className='dashboard-section-card border-t-2 border-t-pink-500'>
-            <CardHeader>
-              <div className='flex items-center gap-2'>
-                <span className={`grid size-9 place-items-center rounded-lg ${toneClasses.pink.icon}`}>
-                  <BrainCircuit className='size-5' aria-hidden='true' />
-                </span>
-                <div>
-                  <CardTitle>RAG & Clinical Safety Evaluation</CardTitle>
-                  <CardDescription>
-                    Ragas-assisted evaluation with deterministic pharmaceutical checks and synthetic, de-identified test cases.
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className='grid gap-2 sm:grid-cols-2'>
-                {aiQualityMetrics.map((metric) => (
-                  <div key={metric} className='flex items-center justify-between gap-2 rounded-md border bg-muted/20 p-2'>
-                    <span className='text-sm font-medium'>{metric}</span>
-                    <Badge variant='outline'>Not evaluated</Badge>
-                  </div>
-                ))}
-              </div>
-              <div className='mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200'>
-                <AlertTriangle className='mt-0.5 size-4 shrink-0' aria-hidden='true' />
-                <p>
-                  Clinical evaluation must use approved test datasets and controlled evaluators.
-                  Patient-identifiable data must not be sent to external LLM judges.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-
-        <section className='dashboard-layout-full grid gap-2 lg:grid-cols-2' aria-label='Pharmacy health and recent activity'>
-          <Card className='dashboard-section-card'>
-            <CardHeader>
-              <div className='flex items-center gap-2'>
-                <span className={`grid size-9 place-items-center rounded-lg ${toneClasses.green.icon}`}>
-                  <CheckCircle2 className='size-5' aria-hidden='true' />
-                </span>
-                <div>
-                  <CardTitle>Pharmacy Health</CardTitle>
-                  <CardDescription>Transparent operational health dimensions</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className='space-y-3'>
-              {[
-                { label: 'Sales Health', icon: TrendingUp },
-                { label: 'Inventory Health', icon: Package },
-                { label: 'Operations Health', icon: Workflow },
-                { label: 'Compliance Health', icon: FileText },
-              ].map((item) => (
-                <div key={item.label} className='flex items-center justify-between rounded-md border p-2'>
-                  <span className='flex items-center gap-2 text-sm font-medium'>
-                    <item.icon className='size-4 text-muted-foreground' />
-                    {item.label}
-                  </span>
-                  <Badge variant='outline'>Not calculated</Badge>
-                </div>
-              ))}
-              <p className='text-xs text-muted-foreground'>
-                A composite score will only be introduced after its formula, source data and thresholds are approved.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className='dashboard-section-card'>
-            <CardHeader>
-              <div className='flex items-center gap-2'>
-                <span className={`grid size-9 place-items-center rounded-lg ${toneClasses.blue.icon}`}>
-                  <Clock3 className='size-5' aria-hidden='true' />
-                </span>
-                <div>
-                  <CardTitle>Recent Activity</CardTitle>
-                  <CardDescription>Sales, receipts, adjustments and workflow events</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className='flex min-h-36 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 p-5 text-center'>
-                <ClipboardList className='mb-2 size-6 text-muted-foreground' aria-hidden='true' />
-                <p className='text-sm font-medium'>No activity to display</p>
-                <p className='mt-1 text-xs text-muted-foreground'>
-                  Recent events will appear here when the activity feed is connected.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-
-        <footer className='dashboard-layout-full flex flex-col gap-1 border-t pt-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between'>
-          <span>Pharmaviyum · Single Pharmacy Dashboard</span>
-          <span>{summary ? `Updated ${new Date(summary.as_of).toLocaleString()} · ${summary.timezone}` : dashboardQuery.error ? 'Dashboard API unavailable' : 'Loading live dashboard data'}</span>
+        <footer className='dashboard-layout-full flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground'>
+          <span>Pharmaviyum · Pharmacy operations dashboard</span>
+          <span>
+            {summary
+              ? `Updated ${new Date(summary.as_of).toLocaleString()} · ${summary.timezone}`
+              : dashboardQuery.isPending
+                ? 'Loading live pharmacy data…'
+                : 'Dashboard data unavailable'}
+          </span>
         </footer>
+        </> : null}
       </div>
     </Main>
   )

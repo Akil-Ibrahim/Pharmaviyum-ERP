@@ -8,6 +8,14 @@ export interface DashboardSummary {
     revenue_30d: number
     previous_revenue_30d: number
     revenue_growth_30d: number | null
+    selected_period: {
+      days: 7 | 30 | 90 | 365
+      revenue: number
+      previous_revenue: number
+      growth_pct: number | null
+      orders: number
+      average_order_value: number
+    }
     average_order_value_30d: number
     orders_30d: number
     daily_revenue: { day: string; revenue: number }[]
@@ -64,8 +72,38 @@ export interface DashboardSummary {
     expiry_green: number
   }
   patients: { active: number }
+  recent_activity: {
+    id: string
+    type: 'sale' | 'stock_updated' | 'patient_registered'
+    title: string
+    description: string | null
+    occurred_at: string
+    amount: number | null
+  }[]
 }
 
-export function fetchDashboardSummary(): Promise<DashboardSummary> {
-  return apiFetch<DashboardSummary>('/api/v1/dashboard/summary')
+export type DashboardPeriod = 7 | 30 | 90 | 365
+
+export interface DashboardPharmacy {
+  id: number
+  name: string
+}
+
+export interface DashboardContext {
+  pharmacies: DashboardPharmacy[]
+}
+
+export function fetchDashboardContext(): Promise<DashboardContext> {
+  return apiFetch<DashboardContext>('/api/v1/dashboard/context')
+}
+
+export function fetchDashboardSummary(
+  pharmacyId: number,
+  periodDays: DashboardPeriod = 30
+): Promise<DashboardSummary> {
+  const params = new URLSearchParams({
+    pharmacy_id: String(pharmacyId),
+    period_days: String(periodDays),
+  })
+  return apiFetch<DashboardSummary>(`/api/v1/dashboard/summary?${params.toString()}`)
 }

@@ -38,6 +38,15 @@ The current Rx/OTC classification still comes from the legacy `PatientPurchase.p
 - Days on hand is calculated per SKU from current available quantity and completed POS pack-equivalent demand, then summarized using the median to avoid adding unlike medicines together.
 - Reorder attention uses observed POS demand and configured reorder levels. Supplier lead time is not inferred.
 
+## Recent activity
+
+The dashboard activity feed is a privacy-safe operational timeline assembled from:
+- completed POS sales (`sales.completed_at`), showing the completed-sale event and amount;
+- inventory lot updates (`inventory.updated_at`), showing the medicine name but no patient or staff identity;
+- patient registrations (`patients.created_at`), shown only as a generic registration event.
+
+Each source is restricted to the authenticated pharmacy scope. The feed is limited to the most recent eight events in the rolling 30-day window. It does not expose patient names, contact details, prescription information, diagnoses, or clinical history. This is an operational activity summary, not an immutable audit log.
+
 ## Time semantics
 
 - Sale timestamps are stored as naive UTC datetimes.
@@ -52,3 +61,7 @@ The current Rx/OTC classification still comes from the legacy `PatientPurchase.p
 3. Add acquisition-cost history / lot cost layers before calculating COGS, gross profit, or gross margin.
 4. Add supplier lead-time and purchase-order data before presenting predictive replenishment dates.
 5. Keep metric source, period, timezone, pharmacy scope, and data freshness explicit in the UI/API contract.
+
+## Reporting period selector
+
+The Dashboard supports rolling reporting windows of 7, 30, 90 and 365 days. The selected period is passed as the validated `period_days` query parameter to `GET /api/v1/dashboard/summary`. The API returns selected-window revenue, previous equal-length-window revenue, percentage change, receipt count and average order value; the revenue trend uses the same selected window and the pharmacy's configured timezone. Inventory health, expiry risk, reorder attention and stock-cover KPIs remain current operational snapshots and are not recalculated as historical snapshots.
