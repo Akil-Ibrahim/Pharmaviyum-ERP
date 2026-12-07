@@ -421,49 +421,63 @@ async def search_drug_catalog(
     q: str = Query(..., min_length=2, max_length=100),
     limit: int = Query(20, ge=1, le=100),
     country: str | None = Query(None, min_length=2, max_length=100),
+    product_type: str | None = Query(
+        None, pattern="^(reference|branded|generic)$"
+    ),
+    review_status: str | None = Query(None, pattern="^pending_review$"),
 ) -> list[DrugCatalogResult]:
     term_text = q.strip()
     if len(term_text) < 2:
         return []
     term = f"%{term_text}%"
-    stmt = (
-        select(MedicinalProduct)
-        .join(MedicinalProduct.drug_reference)
-        .outerjoin(
-            DrugReferenceIngredient,
-            DrugReferenceIngredient.drug_reference_id == DrugReference.id,
+    products = []
+    if review_status != "pending_review":
+        stmt = (
+            select(MedicinalProduct)
+            .join(MedicinalProduct.drug_reference)
+            .outerjoin(
+                DrugReferenceIngredient,
+                DrugReferenceIngredient.drug_reference_id == DrugReference.id,
+            )
+            .outerjoin(
+                MedicinalProductIngredient,
+                MedicinalProductIngredient.medicinal_product_id == MedicinalProduct.id,
+            )
+            .options(
+                selectinload(MedicinalProduct.drug_reference).selectinload(
+                    DrugReference.ingredients
+                ),
+                selectinload(MedicinalProduct.ingredients),
+            )
+            .where(
+                or_(
+                    DrugReference.inn_name.ilike(term),
+                    DrugReference.atc_code.ilike(term),
+                    DrugReferenceIngredient.ingredient_name.ilike(term),
+                    MedicinalProductIngredient.ingredient_name.ilike(term),
+                    MedicinalProduct.brand_name.ilike(term),
+                    MedicinalProduct.manufacturer.ilike(term),
+                    MedicinalProduct.strength.ilike(term),
+                    MedicinalProduct.dosage_form.ilike(term),
+                    MedicinalProduct.package_description.ilike(term),
+                    MedicinalProduct.gtin.ilike(term),
+                    MedicinalProduct.regulatory_id.ilike(term),
+                ),
+            )
         )
-        .outerjoin(
-            MedicinalProductIngredient,
-            MedicinalProductIngredient.medicinal_product_id == MedicinalProduct.id,
+        if country:
+            stmt = stmt.where(
+                MedicinalProduct.authorization_country.ilike(country.strip())
+            )
+        if product_type:
+            stmt = stmt.where(MedicinalProduct.product_type == product_type)
+        stmt = (
+            stmt.distinct()
+            .order_by(MedicinalProduct.brand_name.asc())
+            .limit(limit)
         )
-        .options(
-            selectinload(MedicinalProduct.drug_reference).selectinload(
-                DrugReference.ingredients
-            ),
-            selectinload(MedicinalProduct.ingredients),
-        )
-        .where(
-            or_(
-                DrugReference.inn_name.ilike(term),
-                DrugReference.atc_code.ilike(term),
-                DrugReferenceIngredient.ingredient_name.ilike(term),
-                MedicinalProductIngredient.ingredient_name.ilike(term),
-                MedicinalProduct.brand_name.ilike(term),
-                MedicinalProduct.manufacturer.ilike(term),
-                MedicinalProduct.strength.ilike(term),
-                MedicinalProduct.dosage_form.ilike(term),
-                MedicinalProduct.package_description.ilike(term),
-                MedicinalProduct.gtin.ilike(term),
-                MedicinalProduct.regulatory_id.ilike(term),
-            ),
-        )
-    )
-    if country:
-        stmt = stmt.where(MedicinalProduct.authorization_country.ilike(country.strip()))
-    stmt = stmt.distinct().order_by(MedicinalProduct.brand_name.asc()).limit(limit * 3)
-    result = await db.execute(stmt)
-    products = result.scalars().unique().all()
+        result = await db.execute(stmt)
+        products = result.scalars().unique().all()
 
     catalog_results = [
         DrugCatalogResult(
@@ -512,19 +526,36 @@ async def search_drug_catalog(
 
     # Show imported source variants before approval as reference-only records.
     # A staged regulatory record is never converted into a local sellable Product.
-    staged_stmt = (
-        select(DrugCatalogSourceRecord)
-        .where(
+    staged_rows = []
+    if product_type is None and review_status in (None, "pending_review"):
+        staged_conditions = [
             DrugCatalogSourceRecord.review_status == "pending_review",
             cast(DrugCatalogSourceRecord.normalized_payload, String).ilike(term),
+        ]
+        if country:
+            country_value = country.strip()
+            staged_conditions.append(
+                or_(
+                    DrugCatalogSourceRecord.normalized_payload["country"]
+                    .as_string()
+                    .ilike(country_value),
+                    DrugCatalogSourceRecord.normalized_payload[
+                        "authorization_country"
+                    ]
+                    .as_string()
+                    .ilike(country_value),
+                )
+            )
+        staged_stmt = (
+            select(DrugCatalogSourceRecord)
+            .where(*staged_conditions)
+            .order_by(
+                DrugCatalogSourceRecord.extracted_at.desc(),
+                DrugCatalogSourceRecord.id.desc(),
+            )
+            .limit(limit if review_status == "pending_review" else limit * 5)
         )
-        .order_by(
-            DrugCatalogSourceRecord.extracted_at.desc(),
-            DrugCatalogSourceRecord.id.desc(),
-        )
-        .limit(limit * 5)
-    )
-    staged_rows = (await db.execute(staged_stmt)).scalars().all()
+        staged_rows = (await db.execute(staged_stmt)).scalars().all()
     seen_source_ids: set[tuple[str, str]] = set()
     for record in staged_rows:
         source_identity = (record.source_name, record.source_record_id)
