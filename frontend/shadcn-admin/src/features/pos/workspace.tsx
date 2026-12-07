@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
@@ -68,7 +68,6 @@ export function PosWorkspace() {
   const [pharmacyId, setPharmacyId] = useState('')
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [category, setCategory] = useState('All')
   const [cart, setCart] = useState<CartLine[]>([])
   const [cashReceived, setCashReceived] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -94,7 +93,7 @@ export function PosWorkspace() {
       apiFetch<Product[]>(
         `/api/v1/pos/products/search?q=${encodeURIComponent(debouncedSearch)}&pharmacy_id=${activePharmacyId}&limit=60`
       ),
-    enabled: Boolean(activePharmacyId),
+    enabled: Boolean(activePharmacyId) && debouncedSearch.length >= 2,
     staleTime: 20_000,
   })
   const checkout = useMutation({
@@ -122,11 +121,6 @@ export function PosWorkspace() {
   })
 
   const products = productsQuery.data ?? []
-  const categories = useMemo(
-    () => ['All', ...Array.from(new Set(products.map((item) => item.dosage_form?.trim()).filter((item): item is string => Boolean(item))).values()).sort()],
-    [products]
-  )
-  const visibleProducts = category === 'All' ? products : products.filter((item) => item.dosage_form?.trim() === category)
   const subtotal = cart.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
   const received = Number(cashReceived)
   const change = Math.max(0, received - subtotal)
@@ -142,6 +136,8 @@ export function PosWorkspace() {
       setCart((lines) => lines.map((line) => line.product.id === product.id
         ? { ...line, quantity: Math.min(line.quantity + 1, product.stock) }
         : line))
+      setSearch('')
+      setDebouncedSearch('')
       return
     }
     try {
@@ -151,6 +147,8 @@ export function PosWorkspace() {
       setCart((lines) => lines.some((line) => line.product.id === product.id)
         ? lines
         : [...lines, { product, quantity: 1, lots }])
+      setSearch('')
+      setDebouncedSearch('')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load medicine lot details.')
     }
@@ -167,7 +165,6 @@ export function PosWorkspace() {
   const newSale = () => {
     setCart([])
     setSearch('')
-    setCategory('All')
     setCashReceived('')
     setError(null)
     setCompletedSale(null)
@@ -230,13 +227,10 @@ export function PosWorkspace() {
 
       {pharmacies.data && pharmacies.data.length > 0 && (
         <div className='grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]'>
-          <section className='min-w-0 space-y-4'>
-            <div className='flex flex-wrap items-center justify-between gap-3'>
-              <div>
-                <h2 className='text-base font-semibold'>Medicine catalogue</h2>
-                <p className='text-xs text-muted-foreground'>{selectedPharmacy?.name ?? 'Selected pharmacy'} · live sellable stock</p>
-              </div>
-              <Badge variant='outline' className='gap-1.5'><span className='size-1.5 rounded-full bg-emerald-500' /> Inventory connected</Badge>
+          <section className='min-w-0 space-y-3'>
+            <div>
+              <h2 className='text-base font-semibold'>Add medicine</h2>
+              <p className='text-xs text-muted-foreground'>{selectedPharmacy?.name ?? 'Selected pharmacy'} · search sellable stock</p>
             </div>
 
             <div className='relative'>
@@ -244,68 +238,66 @@ export function PosWorkspace() {
               <Input
                 id='pos-medicine-search'
                 value={search}
-                onChange={(event) => { setSearch(event.target.value); setCategory('All') }}
-                placeholder='Search medicine, active ingredient, strength or barcode'
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder='Medicine name, INN, strength or barcode'
                 aria-label='Search pharmacy medicines'
+                autoComplete='off'
                 className='h-12 rounded-xl pl-12 pr-12 text-base shadow-none'
               />
               {search
-                ? <button type='button' onClick={() => setSearch('')} aria-label='Clear medicine search' className='absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground'><X className='size-4' /></button>
+                ? <button type='button' onClick={() => { setSearch(''); setDebouncedSearch('') }} aria-label='Clear medicine search' className='absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground'><X className='size-4' /></button>
                 : <Barcode className='absolute right-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground' aria-hidden='true' />}
             </div>
 
-            <div className='flex flex-wrap items-center gap-2' aria-label='Filter by dosage form'>
-              {categories.map((item) => (
-                <button
-                  key={item}
-                  type='button'
-                  onClick={() => setCategory(item)}
-                  aria-pressed={category === item}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${category === item ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted hover:text-foreground'}`}
-                >{item === 'All' ? 'All medicines' : item}</button>
-              ))}
+            <div className='overflow-hidden rounded-xl border bg-background' aria-live='polite'>
+              {!search.trim() ? (
+                <div className='flex min-h-28 items-center justify-center px-5 py-7 text-center text-sm text-muted-foreground'>
+                  Start typing a medicine name or scan a barcode.
+                </div>
+              ) : search.trim().length < 2 ? (
+                <div className='px-4 py-5 text-sm text-muted-foreground'>Enter at least 2 characters to search.</div>
+              ) : productsQuery.isPending ? (
+                <div className='flex items-center gap-3 px-4 py-5 text-sm text-muted-foreground'>
+                  <span className='size-4 animate-spin rounded-full border-2 border-current border-r-transparent' />
+                  Searching medicines…
+                </div>
+              ) : products.length === 0 ? (
+                <div className='px-4 py-5 text-sm text-muted-foreground'>No matching medicines found. Try another name or barcode.</div>
+              ) : (
+                <div role='listbox' aria-label='Medicine search results' className='divide-y'>
+                  {products.map((product) => {
+                    const inCart = cart.find((line) => line.product.id === product.id)
+                    const unavailable = product.stock < 1
+                    return (
+                      <button
+                        key={product.id}
+                        type='button'
+                        role='option'
+                        aria-selected={false}
+                        disabled={unavailable}
+                        onClick={() => void addProduct(product)}
+                        className='flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50'
+                      >
+                        <span className='min-w-0'>
+                          <span className='block truncate text-sm font-medium'>{product.name}</span>
+                          <span className='mt-0.5 block truncate text-xs text-muted-foreground'>
+                            {[product.dosage_strength, product.dosage_form, product.manufacturer].filter(Boolean).join(' · ') || product.inn_name || `SKU ${product.sku}`}
+                          </span>
+                          <span className='mt-1 block text-[11px] text-muted-foreground'>
+                            {unavailable ? 'Out of stock' : `${product.stock} in stock`}{product.barcode ? ` · ${product.barcode}` : ''}
+                          </span>
+                        </span>
+                        <span className='flex shrink-0 items-center gap-3'>
+                          <span className='text-sm font-semibold tabular-nums'>{amount(product.price)}</span>
+                          <Plus className='size-4 text-primary' aria-hidden='true' />
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
-
-            <div className='flex items-center justify-between border-b pb-2 text-xs text-muted-foreground'>
-              <span>{productsQuery.isPending ? 'Loading catalogue…' : `${visibleProducts.length} medicines`}</span>
-              <span>Search by name, INN, manufacturer or barcode</span>
-            </div>
-
-            {productsQuery.isPending ? (
-              <div className='grid gap-3 sm:grid-cols-2 2xl:grid-cols-3'>
-                {Array.from({ length: 6 }).map((_, index) => <div key={index} className='h-40 animate-pulse rounded-xl bg-muted' />)}
-              </div>
-            ) : visibleProducts.length === 0 ? (
-              <div className='flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed px-5 text-center'>
-                <Search className='size-6 text-muted-foreground' />
-                <p className='mt-3 text-sm font-medium'>{search ? 'No medicines found' : 'No sellable medicines yet'}</p>
-                <p className='mt-1 max-w-sm text-xs text-muted-foreground'>{search ? 'Try another name, active ingredient or barcode.' : 'Products with available pharmacy stock will appear here.'}</p>
-              </div>
-            ) : (
-              <div className='grid gap-3 sm:grid-cols-2 2xl:grid-cols-3'>
-                {visibleProducts.map((product) => {
-                  const inCart = cart.find((line) => line.product.id === product.id)
-                  const unavailable = product.stock < 1
-                  return (
-                    <Card key={product.id} className='group flex min-w-0 flex-col rounded-xl p-4 shadow-none transition-colors hover:border-primary/40 hover:bg-muted/20'>
-                      <div className='flex items-start justify-between gap-2'>
-                        <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'><Package className='size-4' /></span>
-                        <Badge variant={unavailable ? 'destructive' : 'secondary'}>{unavailable ? 'Out of stock' : `${product.stock} in stock`}</Badge>
-                      </div>
-                      <h3 className='mt-3 line-clamp-2 text-sm font-semibold leading-5'>{product.name}</h3>
-                      <p className='mt-1 min-h-4 text-xs text-muted-foreground'>{[product.dosage_strength, product.dosage_form].filter(Boolean).join(' · ') || product.inn_name || 'Medicine'}</p>
-                      <p className='mt-1 truncate text-xs text-muted-foreground'>{product.manufacturer || product.inn_name || `SKU ${product.sku}`}</p>
-                      <div className='mt-auto flex items-end justify-between gap-2 pt-4'>
-                        <div><p className='text-[11px] text-muted-foreground'>Unit price</p><p className='text-base font-semibold tabular-nums'>{amount(product.price)}</p></div>
-                        <Button size='sm' onClick={() => void addProduct(product)} disabled={unavailable || Boolean(inCart && inCart.quantity >= product.stock)}>
-                          <Plus className='size-4' /> {inCart ? 'Add one' : 'Add to sale'}
-                        </Button>
-                      </div>
-                    </Card>
-                  )
-                })}
-              </div>
-            )}
+            <p className='text-[11px] text-muted-foreground'>Only products registered in this pharmacy and available for sale are shown. Selecting a result adds it to the current sale.</p>
           </section>
 
           <aside className='min-w-0 xl:sticky xl:top-4'>
