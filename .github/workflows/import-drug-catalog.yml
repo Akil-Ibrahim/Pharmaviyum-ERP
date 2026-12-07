@@ -87,6 +87,56 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'stage' && inputs.confirmation == 'STAGE_QA'
         run: uv run alembic current
 
+      - name: Verify exact isolated demo Neon target before staging
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'stage' && inputs.confirmation == 'STAGE_QA'
+        run: |
+          set -euo pipefail
+          uv run python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          import psycopg
+
+          raw_url = os.environ["DATABASE_URL"]
+          parsed = urlparse(raw_url)
+          expected_host = "ep-nameless-resonance-bd0a090d.c-8.us-east-2.aws.neon.tech"
+          if parsed.hostname != expected_host:
+              raise SystemExit(
+                  "Refusing to stage: CATALOG_QA_DATABASE_URL does not point "
+                  "to the verified demo-pharmaviyum Neon endpoint."
+              )
+          if parsed.path.lstrip("/") != "neondb":
+              raise SystemExit("Refusing to stage: expected database neondb.")
+          if parsed.scheme not in {"postgres", "postgresql", "postgresql+psycopg", "postgresql+asyncpg"}:
+              raise SystemExit("Refusing to stage: unsupported PostgreSQL URL scheme.")
+
+          dsn = raw_url.replace("postgresql+asyncpg://", "postgresql://", 1)
+          dsn = dsn.replace("postgresql+psycopg://", "postgresql://", 1)
+          with psycopg.connect(dsn, connect_timeout=15) as conn:
+              database, schema = conn.execute(
+                  "SELECT current_database(), current_schema()"
+              ).fetchone()
+              if (database, schema) != ("neondb", "public"):
+                  raise SystemExit("Refusing to stage: unexpected database/schema.")
+              tables = {
+                  row[0] for row in conn.execute(
+                      "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname='public'"
+                  ).fetchall()
+              }
+              required = {
+                  "drug_catalog_source_records",
+                  "drug_references",
+                  "drug_reference_ingredients",
+                  "medicinal_products",
+                  "medicinal_product_ingredients",
+              }
+              missing = required - tables
+              if missing:
+                  raise SystemExit(
+                      f"Refusing to stage: missing drug catalog tables: {sorted(missing)}"
+                  )
+          print("Verified exact demo-pharmaviyum Neon target and drug catalog schema.")
+          PY
+
       - name: Dry-run official medicine and medical-device sources
         run: |
           uv run python scripts/import_rxnorm_catalog.py --dry-run
