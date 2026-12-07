@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AlertCircle, Building2, CheckCircle2, Globe2, LoaderCircle, Pill, Search } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { apiFetch } from '@/lib/api-client'
 
@@ -138,25 +138,29 @@ export function DrugReferenceSearch() {
   }, [search])
 
   const query = useQuery({
-    queryKey: ['drug-catalog-search', debouncedSearch, country.trim()],
+    queryKey: ['drug-catalog-search', debouncedSearch, country.trim(), activeFilter],
     queryFn: () => {
       const params = new URLSearchParams({ q: debouncedSearch, limit: '100' })
       if (country.trim()) params.set('country', country.trim())
+      if (activeFilter === 'pending') {
+        params.set('review_status', 'pending_review')
+      } else if (activeFilter !== 'all') {
+        params.set('product_type', activeFilter)
+      }
       return apiFetch<DrugCatalogItem[]>(`/drug-catalog/search?${params.toString()}`)
     },
     enabled: debouncedSearch.length >= 2,
     staleTime: 30_000,
   })
 
-  const results = useMemo(() => query.data ?? [], [query.data])
-  const visibleResults = useMemo(() => {
-    if (activeFilter === 'all') return results
-    if (activeFilter === 'pending') return results.filter((item) => item.review_status === 'pending_review')
-    return results.filter((item) => item.product_type === activeFilter && item.review_status !== 'pending_review')
-  }, [activeFilter, results])
-
+  const visibleResults = query.data ?? []
   const uniqueIngredients = useMemo(
-    () => new Set(visibleResults.map((item) => item.ingredient_names.join('|').toLocaleLowerCase())).size,
+    () =>
+      new Set(
+        visibleResults.map((item) =>
+          item.ingredient_names.join('|').toLocaleLowerCase()
+        )
+      ).size,
     [visibleResults]
   )
 
@@ -221,7 +225,7 @@ export function DrugReferenceSearch() {
           </CardContent>
         </Card>
       ) : query.isPending ? (
-        <div className='flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground'>
+        <div role='status' aria-live='polite' className='flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground'>
           <LoaderCircle className='size-4 animate-spin' /> Поиск по справочнику...
         </div>
       ) : query.isError ? (
@@ -231,7 +235,7 @@ export function DrugReferenceSearch() {
         </div>
       ) : (
         <>
-          <div className='flex flex-wrap items-center justify-between gap-2'>
+          <div role='status' aria-live='polite' className='flex flex-wrap items-center justify-between gap-2'>
             <div>
               <p className='font-semibold'>Результаты поиска: {visibleResults.length}</p>
               <p className='text-xs text-muted-foreground'>Найдено групп действующих веществ: {uniqueIngredients}</p>
