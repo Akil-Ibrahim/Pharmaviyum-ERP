@@ -143,7 +143,6 @@ def test_identifiers_are_joined_by_licence_and_device_pair():
     assert by_license["MDALL:200:7"]["identifiers"][0]["identifier_value"] == "UDI-B"
 
 
-
 def test_new_medical_device_relationship_collections_are_initialized():
     device = MedicalDevice(
         source_name="Health Canada MDALL",
