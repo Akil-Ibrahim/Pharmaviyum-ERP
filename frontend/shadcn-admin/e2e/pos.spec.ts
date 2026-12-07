@@ -92,7 +92,7 @@ test.describe('Pharmacy POS workspace', () => {
     page,
   }, testInfo) => {
     await openPos(page)
-    await page.getByRole('button', { name: 'Add to sale' }).click()
+    await page.getByRole('option', { name: /Amoxicillin 500 mg/ }).click()
 
     let checkoutPayload: Record<string, unknown> | null = null
     await page.route('**/api/v1/pos/checkout', async (route) => {
