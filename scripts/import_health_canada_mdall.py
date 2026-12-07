@@ -236,11 +236,17 @@ async def stage_mdall(
                 }
             }
             if device is None:
+                # Initialize relationship collections before the instance is
+                # attached/flushed. Assigning to an unloaded collection after flush
+                # makes SQLAlchemy attempt async lazy-loading from synchronous
+                # attribute instrumentation, which raises MissingGreenlet.
                 device = MedicalDevice(
                     source_name=SOURCE_NAME,
                     source_record_id=source_record_id,
                     source_version=version,
                     raw_payload=payload,
+                    identifiers=[],
+                    authorizations=[],
                     **values,
                 )
                 session.add(device)

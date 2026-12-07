@@ -93,7 +93,7 @@ jobs:
           set -euo pipefail
           uv run python - <<'PY'
           import os
-          from urllib.parse import urlparse
+          from urllib.parse import parse_qs, urlparse
           import psycopg
 
           raw_url = os.environ["DATABASE_URL"]
@@ -106,6 +106,15 @@ jobs:
               )
           if parsed.path.lstrip("/") != "neondb":
               raise SystemExit("Refusing to stage: expected database neondb.")
+          forbidden_overrides = {"host", "hostaddr", "port", "dbname", "service", "servicefile"}
+          overridden = forbidden_overrides.intersection(
+              key.casefold() for key in parse_qs(parsed.query)
+          )
+          if overridden:
+              raise SystemExit(
+                  "Refusing to stage: connection URL query overrides are not allowed "
+                  f"({', '.join(sorted(overridden))})."
+              )
           if parsed.scheme not in {"postgres", "postgresql", "postgresql+psycopg", "postgresql+asyncpg"}:
               raise SystemExit("Refusing to stage: unsupported PostgreSQL URL scheme.")
 
@@ -128,6 +137,9 @@ jobs:
                   "drug_reference_ingredients",
                   "medicinal_products",
                   "medicinal_product_ingredients",
+                  "medical_devices",
+                  "medical_device_identifiers",
+                  "medical_device_authorizations",
               }
               missing = required - tables
               if missing:
