@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
@@ -68,7 +68,6 @@ export function PosWorkspace() {
   const [pharmacyId, setPharmacyId] = useState('')
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [category, setCategory] = useState('All')
   const [cart, setCart] = useState<CartLine[]>([])
   const [cashReceived, setCashReceived] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -94,7 +93,7 @@ export function PosWorkspace() {
       apiFetch<Product[]>(
         `/api/v1/pos/products/search?q=${encodeURIComponent(debouncedSearch)}&pharmacy_id=${activePharmacyId}&limit=60`
       ),
-    enabled: Boolean(activePharmacyId),
+    enabled: Boolean(activePharmacyId && debouncedSearch.length > 0),
     staleTime: 20_000,
   })
   const checkout = useMutation({
@@ -122,19 +121,15 @@ export function PosWorkspace() {
   })
 
   const products = productsQuery.data ?? []
-  const categories = useMemo(
-    () => ['All', ...Array.from(new Set(products.map((item) => item.dosage_form?.trim()).filter((item): item is string => Boolean(item))).values()).sort()],
-    [products]
-  )
-  const visibleProducts = category === 'All' ? products : products.filter((item) => item.dosage_form?.trim() === category)
+  const showSearchResults = search.trim().length > 0
   const subtotal = cart.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
   const received = Number(cashReceived)
   const change = Math.max(0, received - subtotal)
   const count = cart.reduce((sum, line) => sum + line.quantity, 0)
   const selectedPharmacy = pharmacies.data?.find((item) => String(item.id) === activePharmacyId)
 
-  const addProduct = async (product: Product) => {
-    if (!activePharmacyId || product.stock < 1) return
+  const addProduct = async (product: Product): Promise<boolean> => {
+    if (!activePharmacyId || product.stock < 1) return false
     setError(null)
     setCompletedSale(null)
     const current = cart.find((line) => line.product.id === product.id)
@@ -142,7 +137,7 @@ export function PosWorkspace() {
       setCart((lines) => lines.map((line) => line.product.id === product.id
         ? { ...line, quantity: Math.min(line.quantity + 1, product.stock) }
         : line))
-      return
+      return true
     }
     try {
       const lots = await apiFetch<Lot[]>(
@@ -151,8 +146,19 @@ export function PosWorkspace() {
       setCart((lines) => lines.some((line) => line.product.id === product.id)
         ? lines
         : [...lines, { product, quantity: 1, lots }])
+      return true
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load medicine lot details.')
+      return false
+    }
+  }
+
+  const selectProduct = async (product: Product) => {
+    const added = await addProduct(product)
+    if (added) {
+      setSearch('')
+      setDebouncedSearch('')
+      requestAnimationFrame(() => document.getElementById('pos-medicine-search')?.focus())
     }
   }
 
@@ -167,7 +173,6 @@ export function PosWorkspace() {
   const newSale = () => {
     setCart([])
     setSearch('')
-    setCategory('All')
     setCashReceived('')
     setError(null)
     setCompletedSale(null)
@@ -230,80 +235,83 @@ export function PosWorkspace() {
 
       {pharmacies.data && pharmacies.data.length > 0 && (
         <div className='grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]'>
-          <section className='min-w-0 space-y-4'>
-            <div className='flex flex-wrap items-center justify-between gap-3'>
+          <section className='min-w-0 space-y-3'>
+            <div className='flex items-center justify-between gap-3'>
               <div>
-                <h2 className='text-base font-semibold'>Medicine catalogue</h2>
-                <p className='text-xs text-muted-foreground'>{selectedPharmacy?.name ?? 'Selected pharmacy'} · live sellable stock</p>
+                <h2 className='text-base font-semibold'>Find a medicine</h2>
+                <p className='text-xs text-muted-foreground'>{selectedPharmacy?.name ?? 'Selected pharmacy'} · search sellable stock</p>
               </div>
-              <Badge variant='outline' className='gap-1.5'><span className='size-1.5 rounded-full bg-emerald-500' /> Inventory connected</Badge>
+              <Badge variant='secondary'>{count} in sale</Badge>
             </div>
 
             <div className='relative'>
-              <Search className='absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground' aria-hidden='true' />
+              <Search className='pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground' aria-hidden='true' />
               <Input
                 id='pos-medicine-search'
                 value={search}
-                onChange={(event) => { setSearch(event.target.value); setCategory('All') }}
-                placeholder='Search medicine, active ingredient, strength or barcode'
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder='Search medicine, INN or scan barcode'
                 aria-label='Search pharmacy medicines'
+                aria-autocomplete='list'
+                aria-expanded={showSearchResults}
+                aria-controls='pos-medicine-results'
                 className='h-12 rounded-xl pl-12 pr-12 text-base shadow-none'
               />
               {search
-                ? <button type='button' onClick={() => setSearch('')} aria-label='Clear medicine search' className='absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground'><X className='size-4' /></button>
-                : <Barcode className='absolute right-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground' aria-hidden='true' />}
+                ? <button type='button' onClick={() => { setSearch(''); setDebouncedSearch('') }} aria-label='Clear medicine search' className='absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground'><X className='size-4' /></button>
+                : <Barcode className='pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground' aria-hidden='true' />}
             </div>
 
-            <div className='flex flex-wrap items-center gap-2' aria-label='Filter by dosage form'>
-              {categories.map((item) => (
-                <button
-                  key={item}
-                  type='button'
-                  onClick={() => setCategory(item)}
-                  aria-pressed={category === item}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${category === item ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted hover:text-foreground'}`}
-                >{item === 'All' ? 'All medicines' : item}</button>
-              ))}
-            </div>
-
-            <div className='flex items-center justify-between border-b pb-2 text-xs text-muted-foreground'>
-              <span>{productsQuery.isPending ? 'Loading catalogue…' : `${visibleProducts.length} medicines`}</span>
-              <span>Search by name, INN, manufacturer or barcode</span>
-            </div>
-
-            {productsQuery.isPending ? (
-              <div className='grid gap-3 sm:grid-cols-2 2xl:grid-cols-3'>
-                {Array.from({ length: 6 }).map((_, index) => <div key={index} className='h-40 animate-pulse rounded-xl bg-muted' />)}
-              </div>
-            ) : visibleProducts.length === 0 ? (
-              <div className='flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed px-5 text-center'>
-                <Search className='size-6 text-muted-foreground' />
-                <p className='mt-3 text-sm font-medium'>{search ? 'No medicines found' : 'No sellable medicines yet'}</p>
-                <p className='mt-1 max-w-sm text-xs text-muted-foreground'>{search ? 'Try another name, active ingredient or barcode.' : 'Products with available pharmacy stock will appear here.'}</p>
+            {showSearchResults ? (
+              <div id='pos-medicine-results' role='listbox' aria-label='Medicine search results' className='overflow-hidden rounded-xl border bg-card shadow-sm'>
+                {debouncedSearch !== search.trim() || productsQuery.isFetching ? (
+                  <div className='px-4 py-5 text-center text-sm text-muted-foreground'>Searching medicines…</div>
+                ) : products.length === 0 ? (
+                  <div className='px-4 py-6 text-center'>
+                    <p className='text-sm font-medium'>No matching medicines</p>
+                    <p className='mt-1 text-xs text-muted-foreground'>Try a brand name, active ingredient, strength or barcode</p>
+                  </div>
+                ) : (
+                  <div className='max-h-[min(62vh,520px)] divide-y overflow-y-auto'>
+                    {products.map((product) => {
+                      const inCart = cart.find((line) => line.product.id === product.id)
+                      const unavailable = product.stock < 1
+                      return (
+                        <button
+                          key={product.id}
+                          type='button'
+                          role='option'
+                          aria-selected={false}
+                          aria-label={`Add ${product.name} to sale`}
+                          disabled={unavailable || Boolean(inCart && inCart.quantity >= product.stock)}
+                          onClick={() => void selectProduct(product)}
+                          className='flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+                        >
+                          <span className='min-w-0'>
+                            <span className='block truncate text-sm font-medium'>{product.name}</span>
+                            <span className='mt-0.5 block truncate text-xs text-muted-foreground'>
+                              {[product.dosage_strength, product.dosage_form, product.manufacturer || product.inn_name].filter(Boolean).join(' · ') || `SKU ${product.sku}`}
+                            </span>
+                            <span className='mt-1 block text-[11px] text-muted-foreground'>
+                              {unavailable ? 'Out of stock' : `${product.stock} available`}
+                              {inCart ? ` · ${inCart.quantity} already in sale` : ''}
+                            </span>
+                          </span>
+                          <span className='shrink-0 text-right'>
+                            <span className='block text-sm font-semibold tabular-nums'>{amount(product.price)}</span>
+                            <span className='mt-1 block text-[11px] text-primary'>{unavailable ? 'Unavailable' : inCart ? 'Add another' : 'Add to sale'}</span>
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
             ) : (
-              <div className='grid gap-3 sm:grid-cols-2 2xl:grid-cols-3'>
-                {visibleProducts.map((product) => {
-                  const inCart = cart.find((line) => line.product.id === product.id)
-                  const unavailable = product.stock < 1
-                  return (
-                    <Card key={product.id} className='group flex min-w-0 flex-col rounded-xl p-4 shadow-none transition-colors hover:border-primary/40 hover:bg-muted/20'>
-                      <div className='flex items-start justify-between gap-2'>
-                        <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'><Package className='size-4' /></span>
-                        <Badge variant={unavailable ? 'destructive' : 'secondary'}>{unavailable ? 'Out of stock' : `${product.stock} in stock`}</Badge>
-                      </div>
-                      <h3 className='mt-3 line-clamp-2 text-sm font-semibold leading-5'>{product.name}</h3>
-                      <p className='mt-1 min-h-4 text-xs text-muted-foreground'>{[product.dosage_strength, product.dosage_form].filter(Boolean).join(' · ') || product.inn_name || 'Medicine'}</p>
-                      <p className='mt-1 truncate text-xs text-muted-foreground'>{product.manufacturer || product.inn_name || `SKU ${product.sku}`}</p>
-                      <div className='mt-auto flex items-end justify-between gap-2 pt-4'>
-                        <div><p className='text-[11px] text-muted-foreground'>Unit price</p><p className='text-base font-semibold tabular-nums'>{amount(product.price)}</p></div>
-                        <Button size='sm' onClick={() => void addProduct(product)} disabled={unavailable || Boolean(inCart && inCart.quantity >= product.stock)}>
-                          <Plus className='size-4' /> {inCart ? 'Add one' : 'Add to sale'}
-                        </Button>
-                      </div>
-                    </Card>
-                  )
-                })}
+              <div className='flex min-h-52 flex-col items-center justify-center rounded-xl border border-dashed px-5 text-center'>
+                <Search className='size-6 text-muted-foreground' />
+                <p className='mt-3 text-sm font-medium'>Start typing to find a medicine</p>
+                <p className='mt-1 max-w-sm text-xs text-muted-foreground'>Search by trade name, active ingredient, strength, manufacturer or barcode</p>
               </div>
             )}
           </section>
