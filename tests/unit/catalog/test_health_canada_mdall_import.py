@@ -1,6 +1,9 @@
 """Tests for Health Canada's official MDALL medical-device normalizer."""
 
 import pytest
+from sqlalchemy import inspect
+
+from src.pharmaviyum.models.medical_device import MedicalDevice
 
 from scripts.import_health_canada_mdall import normalize_mdall_records
 
@@ -138,3 +141,21 @@ def test_identifiers_are_joined_by_licence_and_device_pair():
     by_license = {row["source_record_id"]: row for row in rows}
     assert by_license["MDALL:100:7"]["identifiers"][0]["identifier_value"] == "UDI-A"
     assert by_license["MDALL:200:7"]["identifiers"][0]["identifier_value"] == "UDI-B"
+
+
+
+def test_new_medical_device_relationship_collections_are_initialized():
+    device = MedicalDevice(
+        source_name="Health Canada MDALL",
+        source_record_id="MDALL:12345:9001",
+        country="CA",
+        name="Example Implant",
+        raw_payload={},
+        identifiers=[],
+        authorizations=[],
+    )
+
+    state = inspect(device)
+
+    assert state.attrs.identifiers.loaded_value == []
+    assert state.attrs.authorizations.loaded_value == []
