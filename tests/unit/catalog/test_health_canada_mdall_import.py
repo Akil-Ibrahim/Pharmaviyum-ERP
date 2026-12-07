@@ -3,9 +3,8 @@
 import pytest
 from sqlalchemy import inspect
 
-from src.pharmaviyum.models.medical_device import MedicalDevice
-
 from scripts.import_health_canada_mdall import normalize_mdall_records
+from src.pharmaviyum.models.medical_device import MedicalDevice
 
 pytestmark = pytest.mark.unit
 
