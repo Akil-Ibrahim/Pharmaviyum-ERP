@@ -72,7 +72,7 @@ test.describe('Pharmacy POS workspace', () => {
   }, testInfo) => {
     await openPos(page)
 
-    await expect(page.getByText('12 in stock')).toBeVisible()
+    await expect(page.getByText('12 available')).toBeVisible()
     await page.getByRole('option', { name: /Amoxicillin 500 mg/ }).click()
 
     await expect(
