@@ -60,9 +60,10 @@ async function openPos(page: import('@playwright/test').Page) {
     page.getByRole('heading', { name: 'Point of sale' })
   ).toBeVisible()
   await expect(
-    page.getByRole('heading', { name: 'Medicine catalogue' })
+    page.getByRole('heading', { name: 'Add medicine' })
   ).toBeVisible()
-  await expect(page.getByText('Amoxicillin 500 mg')).toBeVisible()
+  await page.getByRole('textbox', { name: 'Search pharmacy medicines' }).fill('Amoxicillin')
+  await expect(page.getByRole('option', { name: /Amoxicillin 500 mg/ })).toBeVisible()
 }
 
 test.describe('Pharmacy POS workspace', () => {
@@ -72,7 +73,7 @@ test.describe('Pharmacy POS workspace', () => {
     await openPos(page)
 
     await expect(page.getByText('12 in stock')).toBeVisible()
-    await page.getByRole('button', { name: 'Add to sale' }).click()
+    await page.getByRole('option', { name: /Amoxicillin 500 mg/ }).click()
 
     await expect(
       page.getByRole('heading', { name: 'Current sale' })
