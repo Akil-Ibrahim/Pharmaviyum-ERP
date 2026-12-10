@@ -6,8 +6,15 @@ This directory is the engineering documentation home for Pharmaviyum ERP/CRM. Th
 
 ## Start here
 
-| Product ecosystem | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | Pharmaviyum ERP, integrated Mortarium AI, and VERIDARIUM boundaries |
+## Product ecosystem
+
+| Product | English | Русский | What it covers |
+|---|---|---|---|
+| Pharmaviyum ecosystem | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | Pharmaviyum ERP, integrated Mortarium AI, and VERIDARIUM boundaries |
 | VERIDARIUM — Engineering the Flow of Quality | [Full product and engineering description](./quality/VERIDARIUM.md) · [Product implementation guide](./ai/agentic-testing-demo.md) · [Backend implementation audit](./quality/VERIDARIUM_BACKEND_AUDIT_2026-11-29.md) · [Run API & Evidence architecture](./quality/VERIDARIUM_RUN_API_ARCHITECTURE.md) · [Execution acceptance matrix](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.md) · [Brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | [Полное описание](./quality/VERIDARIUM.ru.md) · [Матрица приёмки](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.ru.md) | Quality Engineering, Agentic Testing, verified implementation status, evidence-driven lifecycle and acceptance gates |
+
+## Documentation index
+
 | Area | English | Русский | What it covers |
 |---|---|---|---|
 | Pharmacy workflows | [Workflow specification](./workflows/pharmacy-workflow.en.md) | [Спецификация аптечного процесса](./workflows/pharmacy-workflow.ru.md) | Pharmacy operations, POS, dispensing, inventory, procurement, audit and offline boundaries |
