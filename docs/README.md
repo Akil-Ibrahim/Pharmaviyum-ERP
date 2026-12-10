@@ -4,8 +4,6 @@
 
 This directory is the engineering documentation home for Pharmaviyum ERP/CRM. The English documentation is canonical for engineering and operations; a Russian pharmacy workflow companion is maintained where useful. The repository-wide rules for documentation ownership, evidence labels, environment boundaries and link validation are defined in [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md).
 
-## Start here
-
 ## Product ecosystem
 
 | Product | English | Русский | What it covers |
