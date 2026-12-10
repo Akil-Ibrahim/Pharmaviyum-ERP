@@ -97,7 +97,7 @@ A green badge is not a substitute for the underlying workflow result. Always dis
 - Do not claim HIPAA, GDPR or other regulatory compliance from architecture documents or technical controls alone. Compliance requires jurisdictional assessment, accountable processes and evidence.
 - Do not disable security gates to make a pipeline green. Resolve findings or document an explicit, time-bounded risk acceptance by an authorized owner.
 
-See [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md), [PHI Read Surface Inventory](./security/PHI_READ_SURFACE_INVENTORY.md) and [Production Operations Runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md).
+See [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md), [PHI Read Surface Inventory](./security/PHI_READ_SURFACE_INVENTORY.md), [orjson dependency security advisory](./security/ORJSON_SECURITY_ADVISORY.md) and [Production Operations Runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md).
 
 ## 7. Environment-specific release paths
 
