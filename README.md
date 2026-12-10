@@ -356,13 +356,6 @@ The repository is organized by responsibility, with clear boundaries between app
 
 For directory ownership, root-level configuration rules, and safe file-movement procedures, use the canonical [Repository Structure Guide](docs/architecture/repository-structure.md) · [Русская версия](docs/architecture/repository-structure.ru.md).
 
-## Demo System Status
-
-Open the public Demo system status page:
-
-- **Demo system status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
-- **Demo access:** Use the public Demo test account listed above. Production access and credentials are managed separately and are not part of this repository.
-
 ## Deployment
 
 The public Demo application is hosted on **FastAPI Cloud**. Production uses the same application technology stack and is deployed to the pharmacy server through **Ansible**. Real Production host details, inventory and credentials remain private and are never committed. See the [deployment boundary](docs/deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) and [Pharmacy Edge Ansible rollout plan](docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md).
