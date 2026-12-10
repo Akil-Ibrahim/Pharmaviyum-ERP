@@ -65,6 +65,8 @@ dependencies = [
     "python-dotenv==1.2.3",
     "email-validator==2.3.0",
     "protobuf==7.36.2",
+    # Temporary, security-patched orjson-compatible fork for LangGraph/LangSmith transitive imports.
+    "meteorjson[orjson]==3.13.0",
 
     # Observability
     "prometheus-client==0.26.0",
@@ -110,6 +112,8 @@ eval = [
 # pyproject.toml is the dependency source of truth; uv.lock pins resolved versions.
 # Keep the transitive development-tool dependency off vulnerable filelock releases.
 constraint-dependencies = ["filelock>=4.3.3"]
+# Prevent LangGraph/LangSmith from reinstalling the vulnerable upstream package.
+exclude-dependencies = ["orjson"]
 
 [tool.ruff]
 line-length = 88
