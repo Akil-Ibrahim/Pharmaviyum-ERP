@@ -15,6 +15,8 @@ This directory is the engineering documentation home for Pharmaviyum ERP/CRM. Th
 
 | Area | English | Русский | What it covers |
 |---|---|---|---|
+| Engineering handbook |
+| Dependency security | [orjson security advisory](./security/ORJSON_SECURITY_ADVISORY.md) | [Уведомление безопасности orjson](./security/ORJSON_SECURITY_ADVISORY.ru.md) | Transitive dependency exposure, affected versions, temporary mitigation and acceptance evidence |
 | Engineering handbook | [Engineering Handbook](./ENGINEERING_HANDBOOK.md) | [Инженерный справочник](./ENGINEERING_HANDBOOK.ru.md) | Change lifecycle, architecture invariants, evidence levels, review checklist, security and environment-specific release gates |\n| Pharmacy workflows | [Workflow specification](./workflows/pharmacy-workflow.en.md) | [Спецификация аптечного процесса](./workflows/pharmacy-workflow.ru.md) | Pharmacy operations, POS, dispensing, inventory, procurement, audit and offline boundaries |
 | Business value & KPIs | [Business value and KPI specification](./workflows/PHARMACY_BUSINESS_VALUE_AND_KPIS.md) | [Бизнес-ценность и KPI](./workflows/PHARMACY_BUSINESS_VALUE_AND_KPIS.ru.md) | Business outcomes, KPI definitions, measurement contracts, NDA and CV evidence rules |
 | Workflow implementation audit | [Implementation traceability](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.md) | [Трассировка реализации](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.ru.md) | Evidence-based mapping of pharmacy processes to models, APIs, UI routes, tests and implementation status |
