@@ -38,7 +38,8 @@ def main() -> None:
 
     payload = {"pharmacy": "synthetic", "active": True, "items": [1, 2, 3]}
     encoded = orjson.dumps(payload, option=orjson.OPT_SORT_KEYS)
-    if orjson.loads(encoded) != payload:
+    expected = b'{"active":true,"items":[1,2,3],"pharmacy":"synthetic"}'
+    if encoded != expected or orjson.loads(encoded) != payload:
         raise SystemExit("meteorjson compatibility JSON round-trip failed")
 
     # Import the direct transitive consumers after the startup hook is installed.
