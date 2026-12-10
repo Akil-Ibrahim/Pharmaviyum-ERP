@@ -97,7 +97,7 @@
 - Не заявляйте HIPAA, GDPR или иное regulatory compliance только на основании архитектурных документов или технических контролей. Требуются оценка юрисдикции, ответственные процессы и доказательства.
 - Не отключайте security gates ради зелёного pipeline. Устраняйте findings либо фиксируйте явное ограниченное по времени принятие риска уполномоченным владельцем.
 
-См. [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md), [PHI Read Surface Inventory](./security/PHI_READ_SURFACE_INVENTORY.md) и [Production Operations Runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md).
+См. [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md), [PHI Read Surface Inventory](./security/PHI_READ_SURFACE_INVENTORY.md), [уведомление безопасности зависимости orjson](./security/ORJSON_SECURITY_ADVISORY.ru.md) и [Production Operations Runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md).
 
 ## 7. Release paths по окружениям
 
