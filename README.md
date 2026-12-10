@@ -52,12 +52,7 @@ Use the demo environment to review the current Pharmaviyum system status:
 
 - **System Status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
 
-**Public Demo credentials (test account only):**
-
-- **Demo login:** `admin`
-- **Demo password:** `V9#qL2!mR7@xP4$kT8&nW5zB`
-
-These published credentials are a shared test account for the isolated public Demo only. They are not Production credentials and must never be reused in Production or any other environment. The account's permissions apply only to synthetic Demo data and must not expose any Production resource. The Demo environment must contain synthetic data only; do not store real patient, prescription, customer, or other confidential information in it.
+**Demo access:** Credentials are not published in this repository. Request a temporary Demo account from the repository maintainer through an approved channel. Use synthetic data only; never enter real patient, prescription, customer, or other confidential information.
 
 ## Contents
 
@@ -74,6 +69,7 @@ These published credentials are a shared test account for the isolated public De
 - [Pharmacy Edge Automation](#pharmacy-edge-automation-ansible)
 - [Project Structure](#project-structure)
 - [Deployment](#deployment)
+- [Quick Start](#quick-start)
 - [Development](#development)
 - [Quality & CI](#quality--ci)
 - [Testing](#testing)
@@ -371,6 +367,25 @@ Open the public Demo system status page:
 
 The public Demo application is hosted on **FastAPI Cloud**. Production uses the same application technology stack and is deployed to the pharmacy server through **Ansible**. Real Production host details, inventory and credentials remain private and are never committed. See the [deployment boundary](docs/deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) and [Pharmacy Edge Ansible rollout plan](docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md).
 
+## Quick Start
+
+The quickest reproducible local setup uses Docker Compose. This starts the local development stack; it is not a Production deployment.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Verify the API and open the interactive API documentation:
+
+```bash
+curl --fail http://localhost:8000/health
+```
+
+- API: `http://localhost:8000`
+- OpenAPI / Swagger UI: `http://localhost:8000/docs`
+
+The Compose API service applies Alembic migrations during local container startup. Configure an LLM provider in `.env` only when you need AI/RAG functionality; never commit `.env` or provider credentials. For GitHub Codespaces, use the dedicated [Codespaces guide](docs/guides/CODESPACES_GUIDE.md), which documents its own setup and verification flow.
 ## Development
 
 ### Prerequisites
