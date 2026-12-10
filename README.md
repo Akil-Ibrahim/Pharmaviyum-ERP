@@ -517,7 +517,7 @@ The development approach is **pilot-first**: where appropriate, Pharmaviyum can 
 
 Browse the documentation in your preferred language. Repository-wide documentation rules, evidence labels and the Demo/Production boundary are defined in [Documentation Governance](docs/DOCUMENTATION_GOVERNANCE.md):
 
-- **English:** [Engineering documentation index](docs/README.md)
+- **Engineering handbook:** [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md)\n- **English:** [Engineering documentation index](docs/README.md)
 - **Русский:** [Индекс инженерной документации](docs/README.ru.md)
 
 | Topic | English | Русский |
