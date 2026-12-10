@@ -378,7 +378,7 @@ curl --fail http://localhost:8000/health
 - API: `http://localhost:8000`
 - OpenAPI / Swagger UI: `http://localhost:8000/docs`
 
-The Compose API service applies Alembic migrations during local container startup. Configure an LLM provider in `.env` only when you need AI/RAG functionality; never commit `.env` or provider credentials. For GitHub Codespaces, use the dedicated [Codespaces guide](docs/guides/CODESPACES_GUIDE.md), which documents its own setup and verification flow.
+The Compose API service applies Alembic migrations during local container startup. The checked-in Compose API configuration wires the local Ollama service; it does not currently forward cloud-provider selection or API-key variables from `.env` into the API container. Therefore, adding a cloud provider key to `.env` alone does not enable cloud LLM calls in this Compose profile. Use the documented local Ollama configuration, or separately update and validate Compose environment wiring before using a cloud provider. Never commit `.env` or provider credentials. For GitHub Codespaces, use the dedicated [Codespaces guide](docs/guides/CODESPACES_GUIDE.md), which documents its own setup and verification flow.
 ## Development
 
 ### Prerequisites
