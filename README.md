@@ -52,7 +52,7 @@ Use the demo environment to review the current Pharmaviyum system status:
 
 - **System Status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
 
-**Demo access:** Credentials are not published in this repository. Request a temporary Demo account from the repository maintainer through an approved channel. Use synthetic data only; never enter real patient, prescription, customer, or other confidential information.
+**Demo access:** Credentials are not published in this repository. Request a temporary, individually scoped Demo account from the repository maintainer through an approved channel. Use synthetic data only; never enter real patient, prescription, customer, or other confidential information.
 
 ## Contents
 
