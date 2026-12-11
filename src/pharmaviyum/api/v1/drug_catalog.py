@@ -421,9 +421,7 @@ async def search_drug_catalog(
     q: str = Query(..., min_length=2, max_length=100),
     limit: int = Query(20, ge=1, le=100),
     country: str | None = Query(None, min_length=2, max_length=100),
-    product_type: str | None = Query(
-        None, pattern="^(reference|branded|generic)$"
-    ),
+    product_type: str | None = Query(None, pattern="^(reference|branded|generic)$"),
     review_status: str | None = Query(None, pattern="^pending_review$"),
 ) -> list[DrugCatalogResult]:
     term_text = q.strip()
@@ -471,11 +469,7 @@ async def search_drug_catalog(
             )
         if product_type:
             stmt = stmt.where(MedicinalProduct.product_type == product_type)
-        stmt = (
-            stmt.distinct()
-            .order_by(MedicinalProduct.brand_name.asc())
-            .limit(limit)
-        )
+        stmt = stmt.distinct().order_by(MedicinalProduct.brand_name.asc()).limit(limit)
         result = await db.execute(stmt)
         products = result.scalars().unique().all()
 
@@ -539,9 +533,7 @@ async def search_drug_catalog(
                     DrugCatalogSourceRecord.normalized_payload["country"]
                     .as_string()
                     .ilike(country_value),
-                    DrugCatalogSourceRecord.normalized_payload[
-                        "authorization_country"
-                    ]
+                    DrugCatalogSourceRecord.normalized_payload["authorization_country"]
                     .as_string()
                     .ilike(country_value),
                 )
