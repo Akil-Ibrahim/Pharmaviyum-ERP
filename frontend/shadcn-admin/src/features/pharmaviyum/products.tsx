@@ -263,7 +263,9 @@ export function Products() {
             <span className='text-sm text-muted-foreground' aria-live='polite'>
               {loading || loadedQuery !== normalizedQuery
                 ? 'Loading products...'
-                : `${table.getFilteredRowModel().rows.length} matching products`}
+                : normalizedQuery.length >= SEARCH_MIN_LENGTH
+                ? `${table.getFilteredRowModel().rows.length} results shown (maximum ${SEARCH_LIMIT} per search)`
+                : `${table.getFilteredRowModel().rows.length} products shown`}
             </span>
           </div>
         </CardHeader>
@@ -271,6 +273,8 @@ export function Products() {
           <DataTableToolbar
             table={table}
             searchPlaceholder='Search medicines, ingredients, strength, barcode...'
+            searchInputValue={query}
+            onSearchInputChange={setQuery}
           />
 
           {normalizedQuery.length === 1 && (
