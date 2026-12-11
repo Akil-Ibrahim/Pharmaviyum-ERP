@@ -10,6 +10,7 @@ USES_LINE = re.compile(
 )
 FULL_SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 VERSION_COMMENT = re.compile(r"(?:v\d+(?:\.\d+){0,2}|\d+\.\d+(?:\.\d+)?)")
+PERMISSION_SCOPE = re.compile(r"^  ([a-z-]+): (read|write|none)$")
 
 
 def main() -> int:
