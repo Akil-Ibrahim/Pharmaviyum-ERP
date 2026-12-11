@@ -98,6 +98,41 @@ async def test_search_filters_staged_sources_by_product_type(
     } == expected_ids
 
 
+async def test_search_applies_country_filter_to_staged_sources(
+    authenticated_client: AsyncClient,
+    test_db: AsyncSession,
+):
+    records = [
+        ("Canada", f"country-canada-{next(_source_ids)}"),
+        ("Germany", f"country-germany-{next(_source_ids)}"),
+    ]
+    for country, source_record_id in records:
+        test_db.add(
+            DrugCatalogSourceRecord(
+                source_name="test-source",
+                source_record_id=source_record_id,
+                source_version="2026-01",
+                extracted_at=datetime.now(timezone.utc).replace(tzinfo=None),
+                normalized_payload={
+                    "ingredient_name": "paracetamol",
+                    "country": country,
+                },
+                review_status="pending_review",
+            )
+        )
+    await test_db.flush()
+
+    response = await authenticated_client.get(
+        "/drug-catalog/search",
+        params={"q": "paracetamol", "country": "Canada", "limit": 20},
+    )
+
+    assert response.status_code == 200, response.text
+    assert {
+        item["source_record_id"] for item in response.json()
+    } == {records[0][1]}
+
+
 class TestDrugCatalogSourceReviewAuthorization:
     async def test_sources_require_superuser(self, client: AsyncClient):
         response = await client.get("/api/v1/drug-catalog/sources")
