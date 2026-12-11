@@ -52,25 +52,41 @@ async def test_search_filters_staged_sources_by_product_type(
     test_db: AsyncSession,
 ):
     records = [
-        ("branded", "rxnorm", {
-            "ingredient_name": "paracetamol",
-            "brand_name": "Panadol",
-            "tty": "SBD",
-        }),
-        ("ema-branded", "ema", {
-            "ingredient_name": "paracetamol",
-            "product_name": "Panadol EMA",
-            "tty": "SBD",
-        }),
-        ("reference", "rxnorm", {
-            "ingredient_name": "paracetamol",
-            "brand_name": "Paracetamol reference",
-            "tty": "SCD",
-        }),
-        ("generic", "rxnorm", {
-            "ingredient_name": "paracetamol",
-            "tty": "SCD",
-        }),
+        (
+            "branded",
+            "rxnorm",
+            {
+                "ingredient_name": "paracetamol",
+                "brand_name": "Panadol",
+                "tty": "SBD",
+            },
+        ),
+        (
+            "ema-branded",
+            "ema",
+            {
+                "ingredient_name": "paracetamol",
+                "product_name": "Panadol EMA",
+                "tty": "SBD",
+            },
+        ),
+        (
+            "reference",
+            "rxnorm",
+            {
+                "ingredient_name": "paracetamol",
+                "brand_name": "Paracetamol reference",
+                "tty": "SCD",
+            },
+        ),
+        (
+            "generic",
+            "rxnorm",
+            {
+                "ingredient_name": "paracetamol",
+                "tty": "SCD",
+            },
+        ),
     ]
     expected_ids = set()
     for kind, source_name, normalized_payload in records:
@@ -93,9 +109,7 @@ async def test_search_filters_staged_sources_by_product_type(
     )
 
     assert response.status_code == 200, response.text
-    assert {
-        item["source_record_id"] for item in response.json()
-    } == expected_ids
+    assert {item["source_record_id"] for item in response.json()} == expected_ids
 
 
 async def test_search_applies_country_filter_to_staged_sources(
@@ -128,9 +142,7 @@ async def test_search_applies_country_filter_to_staged_sources(
     )
 
     assert response.status_code == 200, response.text
-    assert {
-        item["source_record_id"] for item in response.json()
-    } == {records[0][1]}
+    assert {item["source_record_id"] for item in response.json()} == {records[0][1]}
 
 
 class TestDrugCatalogSourceReviewAuthorization:
