@@ -542,7 +542,7 @@ React frontend можно запускать отдельно командами
 
 ## Документация
 
-Краткая точка входа для разработки, review, тестирования, безопасности и release gates: [Инженерный справочник](docs/ENGINEERING_HANDBOOK.ru.md). Текущий dependency security blocker описан в [уведомлении безопасности orjson](docs/security/ORJSON_SECURITY_ADVISORY.ru.md). Полный каталог инженерной документации доступен в [русском индексе документации](docs/README.ru.md). Английский оригинал: [Documentation index](docs/README.md). Общие правила ведения документации и единой правды описаны в [Политике документации](docs/DOCUMENTATION_GOVERNANCE.md).
+Краткая точка входа для разработки, review, тестирования, безопасности и release gates: [Инженерный справочник](docs/ENGINEERING_HANDBOOK.ru.md). Историческая уязвимость зависимости и оставшиеся assurance-задачи описаны в [уведомлении безопасности orjson](docs/security/ORJSON_SECURITY_ADVISORY.ru.md). Полный каталог инженерной документации доступен в [русском индексе документации](docs/README.ru.md). Английский оригинал: [Documentation index](docs/README.md). Общие правила ведения документации и единой правды описаны в [Политике документации](docs/DOCUMENTATION_GOVERNANCE.md).
 
 | Раздел | Русская версия | Английский оригинал | Содержание |
 |---|---|---|---|
