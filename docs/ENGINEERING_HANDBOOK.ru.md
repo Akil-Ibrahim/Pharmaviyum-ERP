@@ -40,7 +40,7 @@
 5. **Реализовать и проверить.** Добавлять negative, failure-path и regression tests, а не только happy path. Использовать синтетические данные.
 6. **Обновить документацию в том же изменении.** Обновить канонический документ и EN/RU-компаньон, если он существует, а также индексы и ссылки.
 7. **Проверить доказательства.** Указать точный commit SHA, команды и проверки, результаты, пропущенные проверки и нерешённые риски.
-8. **Выпустить через правильное окружение.** Demo использует вручную запускаемый workflow FastAPI Cloud. Production — отдельно утверждённые Pharmacy Edge/Ansible-процедуры и inventory под контролем оператора.
+8. **Выпустить через правильное окружение.** Push в `main` автоматически запускает gated workflow FastAPI Cloud Demo; `workflow_dispatch` — дополнительный ручной способ запуска. Production — отдельно утверждённые Pharmacy Edge/Ansible-процедуры и inventory под контролем оператора.
 9. **Проверить после релиза.** Проверить идентичность версии, health/readiness, границы авторизации, критические процессы, telemetry и готовность rollback.
 
 ## 4. Архитектурные и data-инварианты
@@ -104,7 +104,7 @@
 ### Публичная Demo
 
 1. Выполняйте merge только после успешных обязательных проверок и review.
-2. Вручную запускайте `.github/workflows/deploy-fastapi-cloud.yml` из `main`.
+2. Push в `main` автоматически запускает `.github/workflows/deploy-fastapi-cloud.yml` после прохождения CI, environment и runtime gates workflow. Используйте `workflow_dispatch` из `main` только при необходимости явно запрошенного ручного запуска.
 3. Используйте только защищённое окружение `demo-pharmaviyum-erp` и Demo-specific credentials/resources.
 4. Убедитесь, что deployed `/version` соответствует ожидаемому SHA и Demo runtime profile.
 5. Проверьте `/health`, `/ready`, frontend routes, negative auth paths и защищённые workflows.
