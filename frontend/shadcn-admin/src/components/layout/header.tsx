@@ -31,7 +31,6 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { useProfileAvatar } from '@/features/settings/profile/use-profile-avatar'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { ConfigDrawer } from '@/components/config-drawer'
 
 type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   fixed?: boolean
@@ -90,9 +89,6 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
         <div className='ms-auto flex min-w-0 items-center gap-1 sm:gap-2'>
           <div className='hidden sm:block'>
             <ThemeSwitch />
-          </div>
-          <div className='hidden sm:block'>
-            <ConfigDrawer />
           </div>
           <Button
             type='button'
