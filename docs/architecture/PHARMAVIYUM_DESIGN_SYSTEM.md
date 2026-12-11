@@ -89,7 +89,7 @@ This source-level snapshot was checked against the feature branch after the init
 ### Verified component reuse and duplication candidates
 
 - `DataTableToolbar`, `DataTablePagination` and `DataTableColumnHeader` are reused by the Tasks and Users tables.
-- The shared data-table barrel exports a generic `DataTableBulkActions`, while Tasks and Users each import a feature-local `data-table-bulk-actions.tsx`. This is a duplication candidate, not an automatic refactor: compare confirmation behavior, permissions, copy and mutation semantics before consolidating.
+- The shared data-table barrel exports the generic selection/keyboard-accessible `DataTableBulkActions` shell. Tasks and Users each compose that shell from a feature-local `data-table-bulk-actions.tsx` that owns its distinct action set and confirmation dialog. This is a sound separation of shared interaction mechanics from feature-specific commands, not duplicate implementation; preserve it unless a concrete API gap is demonstrated.
 - The POS feature tree contains both `index.tsx` and `workspace.tsx`. The authenticated POS route imports `PosWorkspace` from `workspace.tsx`. A repository code search did not identify a route importing the separate `Pos` export from `index.tsx`; confirm with a full local reference search before removing or merging either implementation.
 - The generic `src/components/ui/table.tsx` already wraps tables in a responsive horizontal-overflow container and exports `TableCaption`. Prefer using the existing caption rather than creating another table primitive.
 
