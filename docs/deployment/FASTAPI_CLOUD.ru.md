@@ -12,7 +12,7 @@
 
 ## 2. Workflow развёртывания Demo
 
-Workflow автоматически запускается после push в main; для явно запрошенного ручного запуска также поддерживается workflow_dispatch. Ограниченный pull_request trigger для ready_for_review/synchronize доступен только для указанной ветки feat/agentic-testing-demo. Workflow собирает frontend, проверяет CI для точного выбранного commit, выполняет read-only проверку схемы изолированной Demo БД, развёртывает приложение в Demo FastAPI Cloud и запускает HTTP smoke checks.
+Workflow запускается по push в `main`, через `workflow_dispatch`, а также по событиям `ready_for_review`/`synchronize` для pull request, направленных в `main`. Сам pull_request trigger может создать workflow run и для PR с другими head branches; именно условие job `deploy` является gate, разрешающим pre-merge Demo deployment только для non-draft PR из того же repository с head branch, точно равной `feat/agentic-testing-demo`. Для остальных PR run может создаться, но deploy job будет пропущен. Job собирает frontend, проверяет CI для точного выбранного commit, выполняет read-only проверку схемы изолированной Demo БД, развёртывает приложение в Demo FastAPI Cloud и запускает HTTP smoke checks.
 
 Порядок:
 
