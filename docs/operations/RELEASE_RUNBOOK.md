@@ -2,7 +2,7 @@
 
 ## Scope
 
-FastAPI Cloud hosts the public Pharmaviyum Demo only. GitHub Actions runs CI and the manually dispatched `.github/workflows/deploy-fastapi-cloud.yml` deploys only the isolated Demo application. Production uses the same application technology stack deployed to the pharmacy server through Ansible. Its implementation/source and release artifacts are private under NDA and are produced by the controlled Production release pipeline. Public Ansible playbooks define the deployment automation contract; real Production inventory, per-site secrets, host access and execution approvals remain operator-controlled and are never committed.
+FastAPI Cloud hosts the public Pharmaviyum Demo only. GitHub Actions runs CI; a push to `main` automatically triggers `.github/workflows/deploy-fastapi-cloud.yml` for the isolated Demo application. `workflow_dispatch` is also available for explicitly requested manual runs. Production uses the same application technology stack deployed to the pharmacy server through Ansible. Its implementation/source and release artifacts are private under NDA and are produced by the controlled Production release pipeline. Public Ansible playbooks define the deployment automation contract; real Production inventory, per-site secrets, host access and execution approvals remain operator-controlled and are never committed.
 
 This runbook describes the repository's Demo workflow. It does not claim that a deployment has succeeded or that Production readiness has been verified.
 
@@ -20,7 +20,7 @@ This runbook describes the repository's Demo workflow. It does not claim that a 
 1. Open a pull request targeting main.
 2. Review changes and wait for required GitHub Actions checks to pass.
 3. Merge only after required checks are green.
-4. Manually start Deploy Demo to FastAPI Cloud from main with an approved Demo change reference.
+4. After merge, monitor the automatically triggered Deploy Demo to FastAPI Cloud run. Use `workflow_dispatch` from `main` only for an explicitly requested manual Demo run with an approved change reference.
 5. Complete the Demo environment approval if configured.
 6. Inspect deployment status and logs.
 7. Verify /version, /health, /ready, authentication negative-path handling, frontend routes and protected POS access.

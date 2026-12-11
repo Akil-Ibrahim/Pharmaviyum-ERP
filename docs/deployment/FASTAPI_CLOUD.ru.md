@@ -12,13 +12,13 @@
 
 ## 2. Workflow развёртывания Demo
 
-Workflow запускается вручную из main. Он собирает frontend, проверяет CI для точного выбранного commit, выполняет read-only проверку схемы изолированной Demo БД, развёртывает приложение в Demo FastAPI Cloud и запускает HTTP smoke checks.
+Workflow автоматически запускается после push в main; для явно запрошенного ручного запуска также поддерживается workflow_dispatch. Ограниченный pull_request trigger для ready_for_review/synchronize доступен только для указанной ветки feat/agentic-testing-demo. Workflow собирает frontend, проверяет CI для точного выбранного commit, выполняет read-only проверку схемы изолированной Demo БД, развёртывает приложение в Demo FastAPI Cloud и запускает HTTP smoke checks.
 
 Порядок:
 
-Pull Request -> обязательные CI и security checks -> merge в main -> ручной запуск Deploy Demo to FastAPI Cloud -> approval Demo environment (если настроен) -> deployment и Demo smoke checks -> проверка логов и live Demo.
+Pull Request -> обязательные CI и security checks -> merge в main -> автоматический запуск Deploy Demo to FastAPI Cloud -> approval Demo environment (если настроен) -> deployment и Demo smoke checks -> проверка логов и live Demo. Для явно запрошенного ручного запуска из main доступен workflow_dispatch.
 
-Push или merge сами по себе не запускают deployment. Этот workflow не развёртывает Production и не выполняет Alembic migrations.
+Push в main автоматически запускает Demo workflow. workflow_dispatch остаётся доступным для явно запрошенного ручного запуска. Этот workflow не развёртывает Production и не выполняет Alembic migrations.
 
 ## 3. GitHub Actions secrets
 
@@ -51,11 +51,15 @@ Push или merge сами по себе не запускают deployment. Э�
 
 База Demo, vector store и Redis должны быть provisioned независимо. FastAPI Cloud не создаёт эти сервисы автоматически. Фактические версии hosted-БД и расширения проверяются отдельно; целевые версии совместимости нельзя выдавать за наблюдаемые версии.
 
+## 4. Статус опубликованных Demo credentials
+
+Исторический общий Demo credential ранее присутствовал в Git history. Удаление значения из текущего README не отзывает его и не является ротацией. На момент последней проверки ротация hosted Demo credential, проверка отказа старого значения и анализ authentication logs не подтверждены доступными GitHub-данными. До получения операторского подтверждения Issue #489 остаётся открытым security gate. Выполните ротацию вне репозитория, проверьте отказ старого credential, scope аккаунта и access logs; не публикуйте секреты или содержимое чувствительных логов в GitHub.
+
 ## 5. Ручная процедура deployment
 
 1. Влейте проверенное изменение в main после успешного прохождения обязательных CI checks.
 2. Откройте workflow Deploy Demo to FastAPI Cloud в GitHub Actions.
-3. Запустите workflow вручную из main, указав утверждённый Demo change/ticket reference.
+3. После merge в `main` контролируйте автоматически запущенный gated Demo workflow и дождитесь завершения всех CI, environment и runtime gates. `workflow_dispatch` используйте только для отдельно запрошенного ручного запуска из `main` с утверждённым Demo change/ticket reference.
 4. Пройдите approval для environment demo-pharmaviyum-erp, если он настроен.
 5. Убедитесь, что workflow завершился успешно, и проверьте live Demo.
 
