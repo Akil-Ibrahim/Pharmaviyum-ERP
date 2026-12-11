@@ -49,7 +49,7 @@ jobs:
       DEMO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ env.DEMO_SHA }}
 
@@ -62,7 +62,7 @@ jobs:
 
       - name: Set up Bun
         id: setup-bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         continue-on-error: true
         with:
           bun-version: "1.4.4"
@@ -94,7 +94,7 @@ jobs:
           echo "Staged $(find static -type f | wc -l) frontend files for the FastAPI Cloud upload."
 
       - name: Set up uv and managed Python
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           version: "0.13.8"
           python-version: "3.15.0"
