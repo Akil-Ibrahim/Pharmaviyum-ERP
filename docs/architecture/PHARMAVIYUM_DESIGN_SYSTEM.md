@@ -123,7 +123,7 @@ Adopt and improve existing components in this order. This is a priority map, not
 
 Do not create duplicate components where an existing primitive or shared component already meets the requirement. Use wrappers to add a Pharmaviyum-specific API only when they encode a stable cross-feature convention.
 
-## 6. Pharmacy domain components — gated proposals
+## 7. Pharmacy domain components — gated proposals
 
 The following domain components are candidates for later feature work. They are not to be added as decorative mockups or populated with fabricated values.
 
@@ -141,7 +141,7 @@ The following domain components are candidates for later feature work. They are 
 
 Domain components require the adjacent API contract, authorization rules, feature code and tests to be inspected before implementation. POS, dispensing, patient, inventory, batch/expiry and FEFO work is high risk and requires negative/boundary tests plus relevant integration/E2E and domain review.
 
-## 7. Design-token governance
+## 8. Design-token governance
 
 Use the existing semantic CSS variables as the only shared color source:
 
@@ -162,7 +162,7 @@ Rules:
 - Do not introduce per-page theme systems or uncontrolled CSS overrides.
 - Do not change the established brand identity or dashboard visual language as a side effect of primitive upgrades.
 
-## 8. Accessibility and responsive acceptance
+## 9. Accessibility and responsive acceptance
 
 Target WCAG 2.2 AA. For each changed interactive component, verify:
 
@@ -176,7 +176,7 @@ Target WCAG 2.2 AA. For each changed interactive component, verify:
 
 Automated accessibility checks are necessary but not sufficient. Record known exceptions and validate critical workflows manually.
 
-## 9. Implementation sequence
+## 10. Implementation sequence
 
 ### Phase 0 — Baseline and inventory
 
@@ -213,7 +213,7 @@ Automated accessibility checks are necessary but not sufficient. Record known ex
 - Establish performance budgets only after reproducible baselines.
 - Review upstream shadcn changes selectively; pin and test updates through normal dependency governance.
 
-## 10. Pull-request acceptance checklist
+## 11. Pull-request acceptance checklist
 
 A design-system PR is ready for review only when applicable items are evidenced:
 
@@ -230,7 +230,7 @@ A design-system PR is ready for review only when applicable items are evidenced:
 - [ ] Changed files, exact commit SHA, checks and unresolved risks are reported.
 - [ ] No automatic merge or deployment.
 
-## 11. Explicit non-goals
+## 12. Explicit non-goals
 
 This initiative does not:
 
@@ -242,7 +242,7 @@ This initiative does not:
 - fabricate pharmacy data or replace backend validation;
 - change authentication, tenant isolation, database schema, production configuration or deployment.
 
-## 12. References
+## 13. References
 
 - Project rules: `AGENTS.md` and `frontend/shadcn-admin/AGENTS.md`.
 - Frontend standards: `docs/development/FRONTEND_ENGINEERING_STANDARDS.md`.
