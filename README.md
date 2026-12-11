@@ -52,7 +52,7 @@ Use the demo environment to review the current Pharmaviyum system status:
 
 - **System Status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
 
-**Demo access:** Credentials are not published in this repository. Request a temporary, individually scoped Demo account from the repository maintainer through an approved channel. Use synthetic data only; never enter real patient, prescription, customer, or other confidential information.
+**Demo access:** Credentials are not published in this repository. A shared Demo credential was previously present in Git history; removing it from the current README does not revoke it. Hosted credential rotation, rejection of the old value and authentication-log review are not yet verified in this repository. Do not assume the historical credential is invalid. Issue [#489](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/489) remains an operator-owned security gate until rotation and verification evidence are recorded without secret values. Request a temporary, individually scoped Demo account through an approved channel. Use synthetic data only; never enter real patient, prescription, customer, or other confidential information.
 
 ## Contents
 
