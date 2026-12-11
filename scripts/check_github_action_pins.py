@@ -75,7 +75,8 @@ def main() -> int:
             print(f" - {failure}")
         return 1
 
-    print(\n        f"GitHub Actions policy passed: {scanned} immutable action references and "
+    print(
+        f"GitHub Actions policy passed: {scanned} immutable action references and "
         f"{workflows_checked} workflows with explicit token permissions checked."
     )
     return 0
