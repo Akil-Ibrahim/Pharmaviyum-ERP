@@ -16,8 +16,10 @@ PERMISSION_SCOPE = re.compile(r"^  ([a-z-]+): (read|write|none)$")
 def main() -> int:
     failures: list[str] = []
     scanned = 0
+    workflows_checked = 0
 
     for workflow in sorted((*WORKFLOWS_DIR.rglob("*.yml"), *WORKFLOWS_DIR.rglob("*.yaml"))):
+        workflows_checked += 1
         lines = workflow.read_text(encoding="utf-8").splitlines()
         permission_index = next(
             (index for index, line in enumerate(lines) if line == "permissions:"),
@@ -73,7 +75,9 @@ def main() -> int:
             print(f" - {failure}")
         return 1
 
-    print(f"GitHub Actions pin policy passed: {scanned} immutable action references checked.")
+    print(\n        f"GitHub Actions policy passed: {scanned} immutable action references and "
+        f"{workflows_checked} workflows with explicit token permissions checked."
+    )
     return 0
 
 
