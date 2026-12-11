@@ -157,9 +157,7 @@ async def test_search_country_aliases_match_approved_and_staged_records(
     assert response.status_code == 200, response.text
     results = response.json()
     assert {
-        item["source_record_id"]
-        for item in results
-        if item.get("source_record_id")
+        item["source_record_id"] for item in results if item.get("source_record_id")
     } == {records[0][1], records[1][1]}
     assert any(
         item.get("medicinal_product_id") == approved_product.id for item in results
