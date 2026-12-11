@@ -1,7 +1,8 @@
+from collections.abc import Sequence
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import String, cast, or_, select
+from sqlalchemy import String, and_, case, cast, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
@@ -32,6 +33,30 @@ from src.pharmaviyum.services.drug_catalog_matching import (
 router = APIRouter(prefix="/drug-catalog", tags=["Drug Catalog"])
 
 review_router = APIRouter(prefix="/api/v1/drug-catalog", tags=["Drug Catalog Review"])
+
+# Health Canada DPD/MDALL use ISO alpha-2 country codes, while users and
+# other source feeds commonly use display names. Keep these aliases at the
+# query boundary; do not rewrite source provenance or persisted source values.
+_COUNTRY_SEARCH_ALIASES: dict[str, tuple[str, ...]] = {
+    "ca": ("CA", "Canada"),
+    "canada": ("Canada", "CA"),
+    "gb": ("GB", "UK", "United Kingdom", "Great Britain"),
+    "uk": ("UK", "GB", "United Kingdom", "Great Britain"),
+    "united kingdom": ("United Kingdom", "GB", "UK", "Great Britain"),
+    "us": ("US", "USA", "United States"),
+    "usa": ("USA", "US", "United States"),
+    "united states": ("United States", "US", "USA"),
+    "ua": ("UA", "Ukraine"),
+    "ukraine": ("Ukraine", "UA"),
+}
+
+
+def _country_search_values(country: str) -> tuple[str, ...]:
+    value = country.strip()
+    if not value:
+        return ()
+    aliases = _COUNTRY_SEARCH_ALIASES.get(value.casefold(), (value,))
+    return tuple(dict.fromkeys(aliases))
 
 
 @review_router.post(
@@ -421,49 +446,63 @@ async def search_drug_catalog(
     q: str = Query(..., min_length=2, max_length=100),
     limit: int = Query(20, ge=1, le=100),
     country: str | None = Query(None, min_length=2, max_length=100),
+    product_type: str | None = Query(None, pattern="^(reference|branded|generic)$"),
+    review_status: str | None = Query(None, pattern="^pending_review$"),
 ) -> list[DrugCatalogResult]:
     term_text = q.strip()
     if len(term_text) < 2:
         return []
     term = f"%{term_text}%"
-    stmt = (
-        select(MedicinalProduct)
-        .join(MedicinalProduct.drug_reference)
-        .outerjoin(
-            DrugReferenceIngredient,
-            DrugReferenceIngredient.drug_reference_id == DrugReference.id,
+    products: Sequence[MedicinalProduct] = ()
+    if review_status != "pending_review":
+        stmt = (
+            select(MedicinalProduct)
+            .join(MedicinalProduct.drug_reference)
+            .outerjoin(
+                DrugReferenceIngredient,
+                DrugReferenceIngredient.drug_reference_id == DrugReference.id,
+            )
+            .outerjoin(
+                MedicinalProductIngredient,
+                MedicinalProductIngredient.medicinal_product_id == MedicinalProduct.id,
+            )
+            .options(
+                selectinload(MedicinalProduct.drug_reference).selectinload(
+                    DrugReference.ingredients
+                ),
+                selectinload(MedicinalProduct.ingredients),
+            )
+            .where(
+                or_(
+                    DrugReference.inn_name.ilike(term),
+                    DrugReference.atc_code.ilike(term),
+                    DrugReferenceIngredient.ingredient_name.ilike(term),
+                    MedicinalProductIngredient.ingredient_name.ilike(term),
+                    MedicinalProduct.brand_name.ilike(term),
+                    MedicinalProduct.manufacturer.ilike(term),
+                    MedicinalProduct.strength.ilike(term),
+                    MedicinalProduct.dosage_form.ilike(term),
+                    MedicinalProduct.package_description.ilike(term),
+                    MedicinalProduct.gtin.ilike(term),
+                    MedicinalProduct.regulatory_id.ilike(term),
+                ),
+            )
         )
-        .outerjoin(
-            MedicinalProductIngredient,
-            MedicinalProductIngredient.medicinal_product_id == MedicinalProduct.id,
-        )
-        .options(
-            selectinload(MedicinalProduct.drug_reference).selectinload(
-                DrugReference.ingredients
-            ),
-            selectinload(MedicinalProduct.ingredients),
-        )
-        .where(
-            or_(
-                DrugReference.inn_name.ilike(term),
-                DrugReference.atc_code.ilike(term),
-                DrugReferenceIngredient.ingredient_name.ilike(term),
-                MedicinalProductIngredient.ingredient_name.ilike(term),
-                MedicinalProduct.brand_name.ilike(term),
-                MedicinalProduct.manufacturer.ilike(term),
-                MedicinalProduct.strength.ilike(term),
-                MedicinalProduct.dosage_form.ilike(term),
-                MedicinalProduct.package_description.ilike(term),
-                MedicinalProduct.gtin.ilike(term),
-                MedicinalProduct.regulatory_id.ilike(term),
-            ),
-        )
-    )
-    if country:
-        stmt = stmt.where(MedicinalProduct.authorization_country.ilike(country.strip()))
-    stmt = stmt.distinct().order_by(MedicinalProduct.brand_name.asc()).limit(limit * 3)
-    result = await db.execute(stmt)
-    products = result.scalars().unique().all()
+        if country:
+            country_values = _country_search_values(country)
+            stmt = stmt.where(
+                or_(
+                    *[
+                        MedicinalProduct.authorization_country.ilike(value)
+                        for value in country_values
+                    ]
+                )
+            )
+        if product_type:
+            stmt = stmt.where(MedicinalProduct.product_type == product_type)
+        stmt = stmt.distinct().order_by(MedicinalProduct.brand_name.asc()).limit(limit)
+        result = await db.execute(stmt)
+        products = result.scalars().unique().all()
 
     catalog_results = [
         DrugCatalogResult(
@@ -512,19 +551,70 @@ async def search_drug_catalog(
 
     # Show imported source variants before approval as reference-only records.
     # A staged regulatory record is never converted into a local sellable Product.
-    staged_stmt = (
-        select(DrugCatalogSourceRecord)
-        .where(
+    staged_rows: Sequence[DrugCatalogSourceRecord] = ()
+    if review_status in (None, "pending_review"):
+        staged_conditions = [
             DrugCatalogSourceRecord.review_status == "pending_review",
             cast(DrugCatalogSourceRecord.normalized_payload, String).ilike(term),
+        ]
+        if country:
+            country_values = _country_search_values(country)
+            staged_conditions.append(
+                or_(
+                    *[
+                        column.as_string().ilike(value)
+                        for column in (
+                            DrugCatalogSourceRecord.normalized_payload["country"],
+                            DrugCatalogSourceRecord.normalized_payload[
+                                "authorization_country"
+                            ],
+                        )
+                        for value in country_values
+                    ]
+                )
+            )
+        if product_type:
+            brand_name = func.nullif(
+                DrugCatalogSourceRecord.normalized_payload["brand_name"].as_string(),
+                "",
+            )
+            ema_product_name = func.nullif(
+                DrugCatalogSourceRecord.normalized_payload["product_name"].as_string(),
+                "",
+            )
+            effective_brand_name = case(
+                (
+                    DrugCatalogSourceRecord.source_name.ilike("%ema%"),
+                    func.coalesce(brand_name, ema_product_name),
+                ),
+                else_=brand_name,
+            )
+            tty = func.upper(
+                func.coalesce(
+                    DrugCatalogSourceRecord.normalized_payload["tty"].as_string(),
+                    "",
+                )
+            )
+            if product_type == "branded":
+                staged_conditions.append(
+                    and_(effective_brand_name.is_not(None), tty == "SBD")
+                )
+            elif product_type == "generic":
+                staged_conditions.append(effective_brand_name.is_(None))
+            else:
+                staged_conditions.append(
+                    and_(effective_brand_name.is_not(None), tty != "SBD")
+                )
+        staged_stmt = (
+            select(DrugCatalogSourceRecord)
+            .where(*staged_conditions)
+            .order_by(
+                DrugCatalogSourceRecord.extracted_at.desc(),
+                DrugCatalogSourceRecord.id.desc(),
+            )
+            .limit(limit if review_status == "pending_review" else limit * 5)
         )
-        .order_by(
-            DrugCatalogSourceRecord.extracted_at.desc(),
-            DrugCatalogSourceRecord.id.desc(),
-        )
-        .limit(limit * 5)
-    )
-    staged_rows = (await db.execute(staged_stmt)).scalars().all()
+        staged_rows = (await db.execute(staged_stmt)).scalars().all()
     seen_source_ids: set[tuple[str, str]] = set()
     for record in staged_rows:
         source_identity = (record.source_name, record.source_record_id)

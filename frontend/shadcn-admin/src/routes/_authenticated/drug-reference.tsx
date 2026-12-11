@@ -1,11 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { RoutePlaceholder } from '@/components/route-placeholder'
+import { DrugReferenceSearch } from '@/features/drug-catalog/search'
 
 export const Route = createFileRoute('/_authenticated/drug-reference')({
-  component: () => (
-    <RoutePlaceholder
-      title='Drug Catalog'
-      description='Medication reference catalog and medicine lookup.'
-    />
-  ),
+  component: DrugReferenceSearch,
 })

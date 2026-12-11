@@ -37,6 +37,133 @@ async def create_source_record(
     return record
 
 
+@pytest.mark.parametrize(
+    ("product_type", "expected_kinds"),
+    [
+        ("branded", {"branded", "ema-branded"}),
+        ("reference", {"reference"}),
+        ("generic", {"generic"}),
+    ],
+)
+async def test_search_filters_staged_sources_by_product_type(
+    product_type: str,
+    expected_kinds: set[str],
+    authenticated_client: AsyncClient,
+    test_db: AsyncSession,
+):
+    records = [
+        (
+            "branded",
+            "rxnorm",
+            {
+                "ingredient_name": "paracetamol",
+                "brand_name": "Panadol",
+                "tty": "SBD",
+            },
+        ),
+        (
+            "ema-branded",
+            "ema",
+            {
+                "ingredient_name": "paracetamol",
+                "product_name": "Panadol EMA",
+                "tty": "SBD",
+            },
+        ),
+        (
+            "reference",
+            "rxnorm",
+            {
+                "ingredient_name": "paracetamol",
+                "brand_name": "Paracetamol reference",
+                "tty": "SCD",
+            },
+        ),
+        (
+            "generic",
+            "rxnorm",
+            {
+                "ingredient_name": "paracetamol",
+                "tty": "SCD",
+            },
+        ),
+    ]
+    expected_ids = set()
+    for kind, source_name, normalized_payload in records:
+        record = DrugCatalogSourceRecord(
+            source_name=source_name,
+            source_record_id=f"product-type-{kind}-{next(_source_ids)}",
+            source_version="2026-01",
+            extracted_at=datetime.now(timezone.utc).replace(tzinfo=None),
+            normalized_payload=normalized_payload,
+            review_status="pending_review",
+        )
+        test_db.add(record)
+        if kind in expected_kinds:
+            expected_ids.add(record.source_record_id)
+    await test_db.flush()
+
+    response = await authenticated_client.get(
+        "/drug-catalog/search",
+        params={"q": "paracetamol", "product_type": product_type, "limit": 20},
+    )
+
+    assert response.status_code == 200, response.text
+    assert {item["source_record_id"] for item in response.json()} == expected_ids
+
+
+@pytest.mark.parametrize("country_query", ["Canada", "CA"])
+async def test_search_country_aliases_match_approved_and_staged_records(
+    country_query: str,
+    authenticated_client: AsyncClient,
+    test_db: AsyncSession,
+):
+    reference = DrugReference(inn_name="paracetamol")
+    test_db.add(reference)
+    await test_db.flush()
+    approved_product = MedicinalProduct(
+        drug_reference_id=reference.id,
+        brand_name="Canada approved example",
+        authorization_country="CA",
+    )
+    test_db.add(approved_product)
+
+    records = [
+        ("Canada", f"country-canada-{next(_source_ids)}"),
+        ("CA", f"country-ca-{next(_source_ids)}"),
+        ("Germany", f"country-germany-{next(_source_ids)}"),
+    ]
+    for country, source_record_id in records:
+        test_db.add(
+            DrugCatalogSourceRecord(
+                source_name="test-source",
+                source_record_id=source_record_id,
+                source_version="2026-01",
+                extracted_at=datetime.now(timezone.utc).replace(tzinfo=None),
+                normalized_payload={
+                    "ingredient_name": "paracetamol",
+                    "country": country,
+                },
+                review_status="pending_review",
+            )
+        )
+    await test_db.flush()
+
+    response = await authenticated_client.get(
+        "/drug-catalog/search",
+        params={"q": "paracetamol", "country": country_query, "limit": 20},
+    )
+
+    assert response.status_code == 200, response.text
+    results = response.json()
+    assert {
+        item["source_record_id"] for item in results if item.get("source_record_id")
+    } == {records[0][1], records[1][1]}
+    assert any(
+        item.get("medicinal_product_id") == approved_product.id for item in results
+    )
+
+
 class TestDrugCatalogSourceReviewAuthorization:
     async def test_sources_require_superuser(self, client: AsyncClient):
         response = await client.get("/api/v1/drug-catalog/sources")
