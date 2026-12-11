@@ -482,7 +482,9 @@ Local Compose is disposable and must not be treated as the hosted data plane. Ph
 Start the development stack with:
 
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose exec ollama ollama pull qwen3.5:9b
+docker compose exec ollama ollama pull mxbai-embed-large
 ```
 
 The React frontend can be developed separately using the frontend commands above.
