@@ -50,6 +50,7 @@ _COUNTRY_SEARCH_ALIASES: dict[str, tuple[str, ...]] = {
     "ukraine": ("Ukraine", "UA"),
 }
 
+
 def _country_search_values(country: str) -> tuple[str, ...]:
     value = country.strip()
     if not value:
@@ -82,6 +83,7 @@ async def create_drug_catalog_source(
     await db.refresh(record)
     return DrugCatalogSourceResult.model_validate(record)
 
+
 @review_router.get("/sources", response_model=list[DrugCatalogSourceResult])
 async def list_drug_catalog_sources(
     db: SessionDep,
@@ -101,6 +103,7 @@ async def list_drug_catalog_sources(
     result = await db.execute(stmt.limit(limit))
     records = result.scalars().all()
     return [DrugCatalogSourceResult.model_validate(record) for record in records]
+
 
 @review_router.get(
     "/sources/{record_id}/matches",
@@ -158,6 +161,7 @@ async def suggest_drug_catalog_source_matches(
     return [
         DrugCatalogMatchCandidate.model_validate(candidate) for candidate in candidates
     ]
+
 
 @review_router.patch(
     "/sources/{record_id}/review",
@@ -433,6 +437,7 @@ async def review_drug_catalog_source(
     await db.commit()
     await db.refresh(record)
     return DrugCatalogSourceResult.model_validate(record)
+
 
 @router.get("/search", response_model=list[DrugCatalogResult])
 async def search_drug_catalog(
