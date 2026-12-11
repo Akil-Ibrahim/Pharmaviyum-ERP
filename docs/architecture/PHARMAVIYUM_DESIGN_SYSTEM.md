@@ -1,0 +1,216 @@
+# Pharmaviyum Design System — Foundation and Adoption Plan
+
+**Status:** Proposed implementation baseline  
+**Date:** 2026-12-11  
+**Baseline commit audited:** `3de1874b6bd537998264a318e5f0f80af078f1e7`  
+**Scope:** `frontend/shadcn-admin/`  
+**Owner:** Pharmaviyum engineering
+
+## 1. Purpose
+
+Establish one governed, accessible, pharmacy-workflow-oriented design system for the Pharmaviyum ERP frontend. The system must improve consistency and implementation speed without introducing a second UI framework, replacing working application architecture, or changing pharmacy business behavior.
+
+This document is an adoption plan, not evidence that every listed domain component or accessibility criterion is already implemented.
+
+## 2. Audited source of truth
+
+The repository's root `AGENTS.md` identifies `frontend/shadcn-admin/` as the application frontend. The sibling `frontend/src/` directory is a small separate tree and is not the configured application target in the project instructions.
+
+The audited frontend already contains:
+
+- React 19, TypeScript 6 and Vite 8.
+- TanStack Router and TanStack Query.
+- TanStack Table for advanced tabular interactions.
+- Tailwind CSS v4.
+- shadcn/ui configured as `new-york`, `rsc: false`, CSS-variable theming, Lucide icons and Radix UI primitives.
+- React Hook Form and Zod.
+- Recharts, Sonner, CVA, clsx and tailwind-merge.
+- Bun with a committed `bun.lock`.
+- Vitest Browser and Playwright.
+
+The existing shadcn configuration is `frontend/shadcn-admin/components.json`. The semantic theme source is `src/styles/theme.css`; the Tailwind entry and global styles are `src/styles/index.css`.
+
+The local `src/components/ui/` directory already contains 30 shadcn-style primitives:
+
+- alert-dialog, alert, avatar, badge, button, calendar, card;
+- checkbox, collapsible, command, dialog, dropdown-menu, form;
+- input-otp, input, label, popover, radio-group, scroll-area;
+- select, separator, sheet, sidebar, skeleton, sonner;
+- switch, table, tabs, textarea and tooltip.
+
+The application also has shared layout, navigation, data-table, command-menu, date-picker, page-header and error-state components, plus feature areas for dashboard, POS, pharmacist workspace, products/catalogue, settings, users and other workflows.
+
+**Conclusion:** shadcn/ui is already part of the application. The immediate task is to govern, audit and compose the existing implementation—not to install a second copy or scaffold another admin application.
+
+## 3. Technology decision
+
+### Retain the current Radix-based shadcn implementation
+
+Keep the current `new-york` style, Radix primitives, Lucide icons, Tailwind v4, CSS-variable tokens and existing component paths.
+
+Do not migrate the existing application to Base UI or React Aria as part of this initiative. The official shadcn/ui project made Base UI the default for new projects in July 2026, while explicitly continuing to support Radix and advising existing working applications that migration is not required. A primitive-library migration is a separate, explicitly reviewed architecture decision—not an incidental result of adding components.
+
+References:
+- https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default
+- https://ui.shadcn.com/docs/installation
+- https://ui.shadcn.com/docs/components
+
+### No dependency expansion in the foundation phase
+
+The audited package manifest already includes the principal capabilities needed for the initial design-system work: TanStack Table, Recharts, React Hook Form, Zod, Sonner, Lucide, CVA, clsx and tailwind-merge.
+
+Do not add another table, chart, form, icon, toast, state-management or component framework without a documented gap and dependency review. Do not update dependency versions or lockfiles merely to adopt upstream examples.
+
+## 4. Layered component architecture
+
+Use four explicit layers:
+
+1. **Primitives —** local shadcn components in `src/components/ui/`. They provide accessible interaction behavior and theme-aware visual building blocks. Keep them generic and free of pharmacy business rules.
+2. **Shared application components —** composition patterns such as page headers, data-table controls, navigation, empty/loading/error states and reusable form layouts. Promote a component here only after a real cross-feature reuse case exists.
+3. **Domain components —** pharmacy-specific presentation and interaction components owned by their feature or domain. They consume typed API/domain contracts and must not become a second source of business truth.
+4. **Feature routes —** dashboard, POS, catalogue, inventory, procurement, suppliers, users and settings. Routes orchestrate feature workflows and data; they do not redefine primitive behavior.
+
+Dependency direction is one-way: feature routes may compose domain and shared components; domain components may use shared components and primitives; primitives must never import feature code or backend business modules.
+
+## 5. Component adoption priorities
+
+Adopt and improve existing components in this order. This is a priority map, not a claim that every capability is complete.
+
+| Priority | Component group | Intended use |
+|---|---|---|
+| P0 | Sidebar, navigation, breadcrumb, page header | Stable ERP navigation and consistent page framing |
+| P0 | Table, TanStack Table data-table patterns, pagination, filters, column visibility | Drug catalogue, stock, batches, sales, suppliers and audit records |
+| P0 | Form, input, select, calendar, popover, label, checkbox, radio, validation | Receiving, procurement, catalogue maintenance and settings |
+| P0 | Dialog, alert-dialog, sheet, dropdown-menu, command | Confirmed actions, contextual operations and keyboard-driven navigation |
+| P0 | Card, badge, skeleton, alert, sonner, tooltip | Metrics and explicit loading, status, success and failure feedback |
+| P1 | Tabs, collapsible, scroll-area, switch, avatar | Dense operational workspaces and settings |
+| P1 | Recharts wrappers and chart containers | Analytics only when data provenance and units are defined |
+
+Do not create duplicate components where an existing primitive or shared component already meets the requirement. Use wrappers to add a Pharmaviyum-specific API only when they encode a stable cross-feature convention.
+
+## 6. Pharmacy domain components — gated proposals
+
+The following domain components are candidates for later feature work. They are not to be added as decorative mockups or populated with fabricated values.
+
+| Candidate | Required source of truth / acceptance boundary |
+|---|---|
+| DrugIdentity | Typed catalogue contract; keep generic/brand, ingredient, strength, form and pack presentation distinct |
+| StockStatus | Server-provided stock semantics, location and freshness; never infer availability |
+| BatchExpiryCell | Batch/lot and expiry from authoritative API response; no client-created batch facts |
+| FEFOAllocationSummary | Backend allocation result; frontend must not implement competing FEFO rules |
+| MoneyDisplay | API-provided amount and currency; no hardcoded currency or client-recomputed totals |
+| POSCartLine / POSConfirmation | Server-calculated pricing, discount, tax and transaction outcome; no success before server confirmation |
+| InventoryMovementRow | Authoritative movement and audit identifiers; immutable event history |
+| SupplierReference | Typed supplier contract and permission-aware actions |
+| AuditTimeline | Sanitized audit events; never expose patient or tenant secrets |
+
+Domain components require the adjacent API contract, authorization rules, feature code and tests to be inspected before implementation. POS, dispensing, patient, inventory, batch/expiry and FEFO work is high risk and requires negative/boundary tests plus relevant integration/E2E and domain review.
+
+## 7. Design-token governance
+
+Use the existing semantic CSS variables as the only shared color source:
+
+- surfaces: `background`, `card`, `popover`;
+- text: `foreground`, `muted-foreground`;
+- controls: `primary`, `secondary`, `accent`, `destructive`;
+- structure: `border`, `input`, `ring`;
+- data visualization: `chart-1` through `chart-5`;
+- navigation: `sidebar-*`;
+- geometry: `--radius` and derived radius tokens.
+
+Rules:
+
+- Preserve light and dark themes.
+- Use semantic tokens in components; do not add arbitrary one-off colors when a semantic token or status treatment exists.
+- Status must not be communicated by color alone; pair it with text, iconography or another non-color cue.
+- Keep typography, spacing, density, focus, border and elevation patterns consistent.
+- Do not introduce per-page theme systems or uncontrolled CSS overrides.
+- Do not change the established brand identity or dashboard visual language as a side effect of primitive upgrades.
+
+## 8. Accessibility and responsive acceptance
+
+Target WCAG 2.2 AA. For each changed interactive component, verify:
+
+- semantic HTML and accessible name/description;
+- keyboard operation, logical tab order and visible focus;
+- focus entry, containment and restoration for dialogs/sheets;
+- screen-reader announcement of meaningful async status and errors;
+- text and non-text contrast in light and dark themes;
+- zoom/reflow and narrow viewport behavior;
+- touch target usability where the workflow is used on mobile.
+
+Automated accessibility checks are necessary but not sufficient. Record known exceptions and validate critical workflows manually.
+
+## 9. Implementation sequence
+
+### Phase 0 — Baseline and inventory
+
+- Confirm the active frontend entry points, current component inventory and usage.
+- Map existing primitives to actual routes and features.
+- Identify duplicate, unused, missing and inconsistent components.
+- Record the initial build, lint, format and test baseline in a real checkout.
+- Do not change application dependencies or primitive library.
+
+### Phase 1 — Foundation consistency
+
+- Define and document component naming, variants, composition and token usage.
+- Align shared page framing, navigation, feedback and empty/loading/error patterns.
+- Add or improve component tests for changed behavior.
+- Verify light/dark and responsive states.
+
+### Phase 2 — Data-heavy ERP patterns
+
+- Standardize table toolbar, filtering, sorting, pagination and column visibility on TanStack Table.
+- Keep server-side pagination/filtering for large catalogues and inventory datasets where the API supports it.
+- Define typed, reusable formatting for dates, quantities and money without assuming a locale or currency.
+- Verify empty, loading, error, stale-data and permission-denied states.
+
+### Phase 3 — Pharmacy domain composition
+
+- Introduce domain components only alongside real feature/API work.
+- Preserve server authority for medication identity, inventory, batches, expiry, FEFO, dispensing and POS totals.
+- Add workflow-level tests and human domain review for critical operations.
+
+### Phase 4 — Governance and measurement
+
+- Track component adoption and duplication.
+- Run visual regression and accessibility checks on critical routes.
+- Establish performance budgets only after reproducible baselines.
+- Review upstream shadcn changes selectively; pin and test updates through normal dependency governance.
+
+## 10. Pull-request acceptance checklist
+
+A design-system PR is ready for review only when applicable items are evidenced:
+
+- [ ] Change is made on a feature branch; no direct commit to `main`.
+- [ ] Existing local primitive and feature patterns were inspected first.
+- [ ] No competing UI framework, package manager or token system was introduced.
+- [ ] No unnecessary dependency or lockfile changes.
+- [ ] No backend contract, authorization, patient, tenant, POS or inventory behavior was changed incidentally.
+- [ ] Semantic tokens, light/dark theme and responsive behavior are preserved.
+- [ ] Keyboard, focus and accessible naming were checked for changed interactions.
+- [ ] Focused tests and applicable lint/format/build checks were actually run.
+- [ ] Critical workflow E2E and domain review were added when risk requires them.
+- [ ] No synthetic/demo metrics are presented as production facts.
+- [ ] Changed files, exact commit SHA, checks and unresolved risks are reported.
+- [ ] No automatic merge or deployment.
+
+## 11. Explicit non-goals
+
+This initiative does not:
+
+- migrate Radix to Base UI or React Aria;
+- replace React, Vite, TanStack Router/Query/Table, Tailwind or Bun;
+- copy an upstream admin template wholesale;
+- add a second frontend application or duplicate UI dependency tree;
+- redesign or replace the Dashboard or POS business workflows;
+- fabricate pharmacy data or replace backend validation;
+- change authentication, tenant isolation, database schema, production configuration or deployment.
+
+## 12. References
+
+- Project rules: `AGENTS.md` and `frontend/shadcn-admin/AGENTS.md`.
+- Frontend standards: `docs/development/FRONTEND_ENGINEERING_STANDARDS.md`.
+- Frontend maturity model: `docs/development/FRONTEND_ENGINEERING_MATURITY_MODEL.md`.
+- Project skill integration: `docs/development/FRONTEND_PROJECT_SKILL_INTEGRATION.md`.
+- shadcn/ui source and documentation: https://github.com/shadcn-ui/ui and https://ui.shadcn.com/docs.
