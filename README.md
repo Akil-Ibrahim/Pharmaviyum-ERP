@@ -36,7 +36,7 @@ The platform brings connected workflows for patients, prescriptions, product ref
 
 Its pilot-first approach is intended to support gradual adoption alongside existing pharmacy systems, rather than requiring an immediate replacement.
 
-The canonical integration branch is `main`. Changes are reviewed through pull requests and validated by GitHub Actions before merge. Public Demo releases are manually dispatched to FastAPI Cloud. Production releases use the reviewed Ansible playbooks to deploy the same application technology stack to the pharmacy server; live host inventory, per-site credentials and execution approvals remain under operator control.
+The canonical integration branch is `main`. Changes are reviewed through pull requests and validated by GitHub Actions before merge. A push to `main` automatically starts the gated public Demo deployment workflow; `workflow_dispatch` is also available for an explicitly requested run. Production releases use the reviewed Ansible playbooks to deploy the same application technology stack to the pharmacy server; live host inventory, per-site credentials and execution approvals remain under operator control.
 
 ## At a Glance
 
@@ -366,7 +366,9 @@ The quickest reproducible local setup uses Docker Compose. This starts the local
 
 ```bash
 cp .env.example .env
-docker compose up --build
+docker compose up --build -d
+docker compose exec ollama ollama pull qwen3.5:9b
+docker compose exec ollama ollama pull mxbai-embed-large
 ```
 
 Verify the API and open the interactive API documentation:
@@ -378,7 +380,7 @@ curl --fail http://localhost:8000/health
 - API: `http://localhost:8000`
 - OpenAPI / Swagger UI: `http://localhost:8000/docs`
 
-The Compose API service applies Alembic migrations during local container startup. The checked-in Compose API configuration wires the local Ollama service; it does not currently forward cloud-provider selection or API-key variables from `.env` into the API container. Therefore, adding a cloud provider key to `.env` alone does not enable cloud LLM calls in this Compose profile. Use the documented local Ollama configuration, or separately update and validate Compose environment wiring before using a cloud provider. Never commit `.env` or provider credentials. For GitHub Codespaces, use the dedicated [Codespaces guide](docs/guides/CODESPACES_GUIDE.md), which documents its own setup and verification flow.
+On a fresh `ollama_data` volume, the first startup does not contain the configured models. The two `ollama pull` commands above download the default chat model (`qwen3.5:9b`) and embedding model (`mxbai-embed-large`); wait for both downloads to finish before testing chat or retrieval. If you override `OLLAMA_FAST_MODEL`, `OLLAMA_MAIN_MODEL`, `OLLAMA_COMPLEX_MODEL`, or `OLLAMA_EMBEDDING_MODEL` in `.env`, pull the corresponding model names instead. The Compose API service applies Alembic migrations during local container startup. The checked-in Compose API configuration wires the local Ollama service; it does not currently forward cloud-provider selection or API-key variables from `.env` into the API container. Therefore, adding a cloud provider key to `.env` alone does not enable cloud LLM calls in this Compose profile. Use the documented local Ollama configuration, or separately update and validate Compose environment wiring before using a cloud provider. Never commit `.env` or provider credentials. For GitHub Codespaces, use the dedicated [Codespaces guide](docs/guides/CODESPACES_GUIDE.md), which documents its own setup and verification flow.
 ## Development
 
 ### Prerequisites
