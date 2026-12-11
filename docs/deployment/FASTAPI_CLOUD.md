@@ -12,7 +12,7 @@ This runbook documents the public Demo deployment only. The workflow at .github/
 
 ## 2. Demo deployment workflow
 
-The workflow automatically runs after a push to main and also supports workflow_dispatch for an explicitly requested manual run. A restricted ready_for_review/synchronize pull_request path is available only for the named feat/agentic-testing-demo branch. It builds the frontend, verifies CI for the exact selected commit, checks the isolated Demo database schema without changing it, deploys to the Demo FastAPI Cloud application, and runs HTTP smoke checks.
+The workflow is triggered by pushes to `main`, `workflow_dispatch`, and `ready_for_review`/`synchronize` pull-request events targeting `main`. The pull-request trigger can create a workflow run for other PR head branches too; the `deploy` job condition is the gate that permits an actual pre-merge Demo deployment only for a non-draft PR from the same repository whose head branch is exactly `feat/agentic-testing-demo`. Other PR events may create a run with the deploy job skipped. The job builds the frontend, verifies CI for the exact selected commit, checks the isolated Demo database schema without changing it, deploys to the Demo FastAPI Cloud application, and runs HTTP smoke checks.
 
 The workflow path is:
 
