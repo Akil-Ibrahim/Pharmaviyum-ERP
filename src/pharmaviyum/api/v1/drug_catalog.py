@@ -57,6 +57,7 @@ def _country_search_values(country: str) -> tuple[str, ...]:
     aliases = _COUNTRY_SEARCH_ALIASES.get(value.casefold(), (value,))
     return tuple(dict.fromkeys(aliases))
 
+
 @review_router.post(
     "/sources",
     response_model=DrugCatalogSourceResult,
