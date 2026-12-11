@@ -12,13 +12,13 @@
 
 ## 2. Workflow развёртывания Demo
 
-Workflow запускается вручную из main. Он собирает frontend, проверяет CI для точного выбранного commit, выполняет read-only проверку схемы изолированной Demo БД, развёртывает приложение в Demo FastAPI Cloud и запускает HTTP smoke checks.
+Workflow автоматически запускается после push в main; для явно запрошенного ручного запуска также поддерживается workflow_dispatch. Ограниченный pull_request trigger для ready_for_review/synchronize доступен только для указанной ветки feat/agentic-testing-demo. Workflow собирает frontend, проверяет CI для точного выбранного commit, выполняет read-only проверку схемы изолированной Demo БД, развёртывает приложение в Demo FastAPI Cloud и запускает HTTP smoke checks.
 
 Порядок:
 
-Pull Request -> обязательные CI и security checks -> merge в main -> ручной запуск Deploy Demo to FastAPI Cloud -> approval Demo environment (если настроен) -> deployment и Demo smoke checks -> проверка логов и live Demo.
+Pull Request -> обязательные CI и security checks -> merge в main -> автоматический запуск Deploy Demo to FastAPI Cloud -> approval Demo environment (если настроен) -> deployment и Demo smoke checks -> проверка логов и live Demo. Для явно запрошенного ручного запуска из main доступен workflow_dispatch.
 
-Push или merge сами по себе не запускают deployment. Этот workflow не развёртывает Production и не выполняет Alembic migrations.
+Push в main автоматически запускает Demo workflow. workflow_dispatch остаётся доступным для явно запрошенного ручного запуска. Этот workflow не развёртывает Production и не выполняет Alembic migrations.
 
 ## 3. GitHub Actions secrets
 
