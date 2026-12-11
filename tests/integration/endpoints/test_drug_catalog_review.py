@@ -112,12 +112,25 @@ async def test_search_filters_staged_sources_by_product_type(
     assert {item["source_record_id"] for item in response.json()} == expected_ids
 
 
-async def test_search_applies_country_filter_to_staged_sources(
+@pytest.mark.parametrize("country_query", ["Canada", "CA"])
+async def test_search_country_aliases_match_approved_and_staged_records(
+    country_query: str,
     authenticated_client: AsyncClient,
     test_db: AsyncSession,
 ):
+    reference = DrugReference(inn_name="paracetamol")
+    test_db.add(reference)
+    await test_db.flush()
+    approved_product = MedicinalProduct(
+        drug_reference_id=reference.id,
+        brand_name="Canada approved example",
+        authorization_country="CA",
+    )
+    test_db.add(approved_product)
+
     records = [
         ("Canada", f"country-canada-{next(_source_ids)}"),
+        ("CA", f"country-ca-{next(_source_ids)}"),
         ("Germany", f"country-germany-{next(_source_ids)}"),
     ]
     for country, source_record_id in records:
@@ -138,11 +151,19 @@ async def test_search_applies_country_filter_to_staged_sources(
 
     response = await authenticated_client.get(
         "/drug-catalog/search",
-        params={"q": "paracetamol", "country": "Canada", "limit": 20},
+        params={"q": "paracetamol", "country": country_query, "limit": 20},
     )
 
     assert response.status_code == 200, response.text
-    assert {item["source_record_id"] for item in response.json()} == {records[0][1]}
+    results = response.json()
+    assert {
+        item["source_record_id"]
+        for item in results
+        if item.get("source_record_id")
+    } == {records[0][1], records[1][1]}
+    assert any(
+        item.get("medicinal_product_id") == approved_product.id for item in results
+    )
 
 
 class TestDrugCatalogSourceReviewAuthorization:
