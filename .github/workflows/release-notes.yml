@@ -1,5 +1,9 @@
 name: Generate Release Notes
 
+permissions:
+  contents: write
+  pull-requests: read
+
 on:
   push:
     tags: ['v*']
@@ -8,11 +12,11 @@ jobs:
   generate:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
-      - uses: tiangolo/latest-changes@0.4.0
+      - uses: tiangolo/latest-changes@dd39d11d7dd4f4ebf30206448ad4baff5c477eca # 0.4.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           latest_changes_file: release-notes.md
