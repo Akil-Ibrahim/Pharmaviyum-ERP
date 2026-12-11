@@ -4,12 +4,19 @@
 
 Этот каталог — центральный индекс инженерной документации Pharmaviyum ERP/CRM. Здесь собраны архитектура, AI/RAG, разработка, эксплуатация, развёртывание и Pharmacy Edge. Общие правила единой правды, доказательности, границ Demo/Production и синхронизации переводов описаны в [Политике документации](./DOCUMENTATION_GOVERNANCE.md).
 
-## С чего начать
+## Экосистема продуктов
 
-| Экосистема продуктов | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | Pharmaviyum ERP, интегрированный Mortarium AI и границы VERIDARIUM |
+| Продукт | Русская версия | English | Содержание |
+|---|---|---|---|
+| Экосистема Pharmaviyum | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | Pharmaviyum ERP, интегрированный Mortarium AI и границы VERIDARIUM |
 | VERIDARIUM — Engineering the Flow of Quality | [Полное описание продукта и инженерной модели](./quality/VERIDARIUM.ru.md) · [Руководство по реализации](./ai/agentic-testing-demo.md) · [Архитектура Run API и Evidence](./quality/VERIDARIUM_RUN_API_ARCHITECTURE.ru.md) · [Матрица приёмки выполнения](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.ru.md) · [Философия бренда](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | [English canonical guide](./quality/VERIDARIUM.md) | Quality Engineering, Agentic Testing, жизненный цикл качества, доказательства и human review |
+
+## Индекс документации
+
 | Раздел | Русская версия | Английский оригинал | Содержание |
 |---|---|---|---|
+| Безопасность зависимостей | [Уведомление безопасности orjson](./security/ORJSON_SECURITY_ADVISORY.ru.md) | [orjson security advisory](./security/ORJSON_SECURITY_ADVISORY.md) | Транзитивная зависимость, затронутые версии, временное снижение риска и критерии приёмки |
+| Инженерный справочник | [Инженерный справочник](./ENGINEERING_HANDBOOK.ru.md) | [Engineering Handbook](./ENGINEERING_HANDBOOK.md) | Жизненный цикл изменений, архитектурные инварианты, уровни доказательств, review checklist, безопасность и release gates по окружениям |
 | Технологии | [Стек и глоссарий](./technology-stack.ru.md) | [Technology Stack & Glossary](./technology-stack.md) | Определения технологий, роли в архитектуре, версии и управление зависимостями |
 | Архитектура инфраструктуры | [Production и Demo](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.ru.md) | [Production and Demo Infrastructure Baseline](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) | Границы хостинга, версии сервисов данных, изоляция окружений и правила проверки |
 | Структура репозитория | [Руководство](./architecture/repository-structure.ru.md) | [Repository Structure Guide](./architecture/repository-structure.md) | Назначение каталогов, правила размещения файлов и безопасные перемещения |

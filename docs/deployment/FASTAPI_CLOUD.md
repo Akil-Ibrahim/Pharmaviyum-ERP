@@ -12,13 +12,13 @@ This runbook documents the public Demo deployment only. The workflow at .github/
 
 ## 2. Demo deployment workflow
 
-The workflow is manually dispatched from main. It builds the frontend, verifies CI for the exact selected commit, checks the isolated Demo database schema without changing it, deploys to the Demo FastAPI Cloud application, and runs HTTP smoke checks.
+The workflow is triggered by pushes to `main`, `workflow_dispatch`, and `ready_for_review`/`synchronize` pull-request events targeting `main`. The pull-request trigger can create a workflow run for other PR head branches too; the `deploy` job condition is the gate that permits an actual pre-merge Demo deployment only for a non-draft PR from the same repository whose head branch is exactly `feat/agentic-testing-demo`. Other PR events may create a run with the deploy job skipped. The job builds the frontend, verifies CI for the exact selected commit, checks the isolated Demo database schema without changing it, deploys to the Demo FastAPI Cloud application, and runs HTTP smoke checks.
 
 The workflow path is:
 
-Pull request -> required CI and security checks -> merge to main -> manually dispatch Deploy Demo to FastAPI Cloud -> Demo environment approval (if configured) -> deploy and Demo smoke checks -> inspect logs and verify the live Demo.
+Pull request -> required CI and security checks -> merge to main -> automatic Deploy Demo to FastAPI Cloud workflow -> Demo environment approval (if configured) -> deploy and Demo smoke checks -> inspect logs and verify the live Demo. An explicitly requested manual run may use workflow_dispatch from main.
 
-A push or merge does not deploy automatically. This workflow does not deploy Production and does not apply Alembic migrations.
+A push to main does trigger the Demo workflow automatically. workflow_dispatch remains available for an explicitly requested manual run. This workflow does not deploy Production and does not apply Alembic migrations.
 
 ## 3. GitHub Actions secrets
 
@@ -50,6 +50,10 @@ Configure the Demo application Environment Variables separately from Production:
 | QwenCloud variables | Demo API key, endpoint, model, timeout and quota guard according to the QwenCloud Demo guide |
 
 The Demo database, vector store and Redis must be provisioned independently. FastAPI Cloud hosting does not provision these services. Verify actual hosted database and extension versions separately; do not treat compatibility targets as observed versions.
+
+## 4. Legacy Demo credential incident status
+
+A shared Demo credential was previously present in Git history. Removing its value from the current README does not revoke it and is not credential rotation. As of the latest repository-only verification, hosted Demo credential rotation, rejection of the old value, and authentication-log review have not been confirmed. Issue #489 therefore remains an open security gate until an operator completes rotation outside this repository, verifies the old credential is rejected, reviews account scope and access logs, and records non-secret evidence. Never post secret values or sensitive log contents in GitHub.
 
 ## 5. Manual deployment procedure
 

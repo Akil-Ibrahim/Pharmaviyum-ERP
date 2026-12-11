@@ -2,7 +2,7 @@
 
 **Status:** Canonical documentation policy  
 **Applies to:** Public Pharmaviyum repository, Demo documentation, Production deployment documentation and engineering evidence  
-**Last reviewed:** 2026-11-22
+**Last reviewed:** 2026-12-11
 
 ## 1. Purpose
 
@@ -89,7 +89,7 @@ The three cashier workflows are included within the six employee positions. The 
 - External links must point to the canonical upstream/vendor or primary project source where possible.
 - Commands must be safe for the stated environment. Label destructive, migration, restore, secret rotation and live deployment commands explicitly and require the appropriate approval.
 - Examples must use placeholders or synthetic values. Never place real passwords, tokens, private endpoints, customer/patient data or unredacted logs in documentation.
-- Public Demo credentials may be published only when explicitly approved by the repository owner. They must be clearly marked as Demo-only, isolated from Production, backed only by synthetic data and never reused in Production. Do not describe their privilege level unless it has been verified.
+- Never publish reusable Demo or Production usernames, passwords, API keys, tokens, connection strings, recovery codes or other credentials in README files, documentation, examples, screenshots or issue/PR content. Demo access must be provisioned through a controlled channel using temporary, individually scoped accounts. If a credential is exposed, treat it as compromised: revoke or rotate it promptly, inspect its scope and access history, and assess whether repository history, forks, caches or release artifacts also require remediation. Removing a value from the current file does not revoke it.
 
 ## 8. Required documentation review checklist
 
