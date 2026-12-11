@@ -97,6 +97,12 @@ A green badge is not a substitute for the underlying workflow result. Always dis
 - Do not claim HIPAA, GDPR or other regulatory compliance from architecture documents or technical controls alone. Compliance requires jurisdictional assessment, accountable processes and evidence.
 - Do not disable security gates to make a pipeline green. Resolve findings or document an explicit, time-bounded risk acceptance by an authorized owner.
 
+## 6.1 GitHub merge-governance status
+
+The last read-only ruleset inventory recorded the active `protect-main` ruleset as requiring pull requests, review-thread resolution, deletion protection and non-fast-forward protection. It did **not** require CI status checks or an approving review: the observed approval count was zero, required status-check contexts were empty, and Code Owner review was disabled.
+
+Consequently, successful CI and independent review remain mandatory engineering release criteria, but they are not yet enforced by the observed branch ruleset. Track the configuration gap in [Issue #488](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/488). Do not describe the branch as protected by required CI/approval until the effective ruleset has been updated and verified with a test PR. The ruleset itself is an operator-controlled repository setting and is not changed by this documentation work.
+
 See [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md), [PHI Read Surface Inventory](./security/PHI_READ_SURFACE_INVENTORY.md), [orjson dependency security advisory](./security/ORJSON_SECURITY_ADVISORY.md) and [Production Operations Runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md).
 
 ## 7. Environment-specific release paths
