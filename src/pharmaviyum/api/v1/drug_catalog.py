@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import String, cast, or_, select
+from sqlalchemy import String, and_, cast, case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
@@ -527,7 +527,7 @@ async def search_drug_catalog(
     # Show imported source variants before approval as reference-only records.
     # A staged regulatory record is never converted into a local sellable Product.
     staged_rows = []
-    if product_type is None and review_status in (None, "pending_review"):
+    if review_status in (None, "pending_review"):
         staged_conditions = [
             DrugCatalogSourceRecord.review_status == "pending_review",
             cast(DrugCatalogSourceRecord.normalized_payload, String).ilike(term),
@@ -546,6 +546,38 @@ async def search_drug_catalog(
                     .ilike(country_value),
                 )
             )
+        if product_type:
+            brand_name = func.nullif(
+                DrugCatalogSourceRecord.normalized_payload["brand_name"].as_string(),
+                "",
+            )
+            ema_product_name = func.nullif(
+                DrugCatalogSourceRecord.normalized_payload["product_name"].as_string(),
+                "",
+            )
+            effective_brand_name = case(
+                (
+                    DrugCatalogSourceRecord.source_name.ilike("%ema%"),
+                    func.coalesce(brand_name, ema_product_name),
+                ),
+                else_=brand_name,
+            )
+            tty = func.upper(
+                func.coalesce(
+                    DrugCatalogSourceRecord.normalized_payload["tty"].as_string(),
+                    "",
+                )
+            )
+            if product_type == "branded":
+                staged_conditions.append(
+                    and_(effective_brand_name.is_not(None), tty == "SBD")
+                )
+            elif product_type == "generic":
+                staged_conditions.append(effective_brand_name.is_(None))
+            else:
+                staged_conditions.append(
+                    and_(effective_brand_name.is_not(None), tty != "SBD")
+                )
         staged_stmt = (
             select(DrugCatalogSourceRecord)
             .where(*staged_conditions)
