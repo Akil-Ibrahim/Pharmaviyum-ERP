@@ -7,9 +7,9 @@
 
 ## Executive summary
 
-The CI dependency audit fails because the resolved environment contains `orjson==3.13.0`. The lockfile shows it is pulled transitively by at least `langgraph-sdk==0.4.14` and `langsmith==0.14.17`. The Security Scan job reports four advisories (`PYSEC-2026-4403` through `PYSEC-2026-4406`).
+At the pre-remediation revision reviewed in PR #485, the CI dependency audit failed because the resolved environment contained `orjson==3.13.0`. The lockfile showed it was pulled transitively by at least `langgraph-sdk==0.4.14` and `langsmith==0.14.17`; the Security Scan job reported four advisories (`PYSEC-2026-4403` through `PYSEC-2026-4406`). This is historical evidence, not the current `main` dependency state.
 
-This is a real security blocker, not a scanner false positive. On 2026-12-10, Trail of Bits and OpenAI publicly disclosed multiple serious vulnerabilities in upstream orjson, including memory-safety issues during serialization and unsafe JSON parsing behavior. CERT/CC independently published VU#691395 and reported heap out-of-bounds writes affecting upstream versions through 3.13.0. The public disclosure states that no patched upstream orjson release was available at publication time.
+At that historical revision, this was a real dependency security blocker, not a scanner false positive. On 2026-12-10, Trail of Bits and OpenAI publicly disclosed multiple serious vulnerabilities in upstream orjson, including memory-safety issues during serialization and unsafe JSON parsing behavior. CERT/CC independently published VU#691395 and reported heap out-of-bounds writes affecting upstream versions through 3.13.0. The public disclosure stated that no patched upstream orjson release was available at publication time. PR #493 subsequently mitigated the vulnerable upstream distribution on `main`; release-path SBOM and reachability assurance remain follow-up work, not evidence that the original dependency finding is still failing CI.
 
 Do not downgrade to an older upstream orjson release as a workaround. The disclosed affected range includes older releases; downgrading is not a remediation.
 
