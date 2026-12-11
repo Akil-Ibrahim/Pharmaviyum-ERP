@@ -4,9 +4,11 @@ import {
   AlertTriangle,
   CalendarDays,
   CheckCircle2,
+  ClipboardList,
   Clock3,
   Package,
   RefreshCw,
+  Receipt,
   ShoppingCart,
   TrendingUp,
   UsersRound,
@@ -584,7 +586,7 @@ export function Dashboard() {
         ) : null}
 
         {selectedPharmacyId !== null ? <>
-        <section className='dashboard-layout-full grid gap-3 md:grid-cols-3' aria-label='Pharmacy key performance indicators'>
+        <section className='dashboard-layout-full grid gap-3 md:grid-cols-2 xl:grid-cols-5' aria-label='Pharmacy key performance indicators'>
           <MetricCard
             title={`Sales · Last ${periodDays} days`}
             value={formatNumber(summary?.sales.selected_period.revenue, 2)}
@@ -592,6 +594,20 @@ export function Dashboard() {
             icon={ShoppingCart}
             tone='green'
             change={summary?.sales.selected_period.growth_pct}
+          />
+          <MetricCard
+            title={`Orders · Last ${periodDays} days`}
+            value={formatNumber(summary?.sales.selected_period.orders)}
+            caption='Completed receipts'
+            icon={ClipboardList}
+            tone='blue'
+          />
+          <MetricCard
+            title='Average receipt'
+            value={formatNumber(summary?.sales.selected_period.average_order_value, 2)}
+            caption='Average completed sale'
+            icon={Receipt}
+            tone='amber'
           />
           <MetricCard
             title='Active Patients'
