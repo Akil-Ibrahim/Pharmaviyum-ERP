@@ -37,6 +37,10 @@ The installed local components and the project-owned frontend standards remain a
 
 Marketing-only sections (hero pages, testimonials, pricing, portfolios, blogs and landing-page conversion blocks) are out of scope for the authenticated ERP.
 
+## Implemented shell refinement
+
+The authenticated header no longer renders the separate theme-settings gear drawer. Theme switching remains available in the header, while the application settings route remains available from the profile menu. This removes a duplicate settings entry point without removing the primary settings navigation. The dashboard E2E scenario asserts that the redundant gear control is absent.
+
 ## Implemented first workflow: sellable product catalog
 
 The Products route is the first domain table to adopt the shared data-table pattern:
