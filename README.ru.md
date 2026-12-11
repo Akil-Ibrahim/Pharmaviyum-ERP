@@ -505,7 +505,9 @@ bun run build
 Запуск локального стека:
 
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose exec ollama ollama pull qwen3.5:9b
+docker compose exec ollama ollama pull mxbai-embed-large
 ```
 
 React frontend можно запускать отдельно командами, указанными выше.
