@@ -8,7 +8,7 @@ import {
   Clock3,
   Package,
   RefreshCw,
-  Receipt,
+  ReceiptText,
   ShoppingCart,
   TrendingUp,
   UsersRound,
@@ -606,7 +606,7 @@ export function Dashboard() {
             title='Average receipt'
             value={formatNumber(summary?.sales.selected_period.average_order_value, 2)}
             caption='Average completed sale'
-            icon={Receipt}
+            icon={ReceiptText}
             tone='amber'
           />
           <MetricCard
