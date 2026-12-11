@@ -17,7 +17,25 @@ def main() -> int:
     scanned = 0
 
     for workflow in sorted((*WORKFLOWS_DIR.rglob("*.yml"), *WORKFLOWS_DIR.rglob("*.yaml"))):
-        for line_number, line in enumerate(workflow.read_text(encoding="utf-8").splitlines(), 1):
+        lines = workflow.read_text(encoding="utf-8").splitlines()
+        permission_index = next(
+            (index for index, line in enumerate(lines) if line == "permissions:"),
+            None,
+        )
+        if permission_index is None:
+            failures.append(f"{workflow}: workflow-level permissions must be explicit")
+        else:
+            scopes: list[str] = []
+            for permission_line in lines[permission_index + 1 :]:
+                if permission_line and not permission_line.startswith(" "):
+                    break
+                scope_match = PERMISSION_SCOPE.match(permission_line)
+                if scope_match:
+                    scopes.append(scope_match.group(1))
+            if not scopes:
+                failures.append(f"{workflow}: explicit permissions must declare token scopes")
+
+        for line_number, line in enumerate(lines, 1):
             if "uses:" not in line:
                 continue
             match = USES_LINE.match(line)
