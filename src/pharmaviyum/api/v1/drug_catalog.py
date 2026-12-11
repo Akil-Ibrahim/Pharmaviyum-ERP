@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -32,6 +33,32 @@ from src.pharmaviyum.services.drug_catalog_matching import (
 router = APIRouter(prefix="/drug-catalog", tags=["Drug Catalog"])
 
 review_router = APIRouter(prefix="/api/v1/drug-catalog", tags=["Drug Catalog Review"])
+
+# Health Canada DPD/MDALL use ISO alpha-2 country codes, while users and
+# other source feeds commonly use display names. Keep these aliases at the
+# query boundary; do not rewrite source provenance or persisted source values.
+_COUNTRY_SEARCH_ALIASES: dict[str, tuple[str, ...]] = {
+    "ca": ("CA", "Canada"),
+    "canada": ("Canada", "CA"),
+    "gb": ("GB", "UK", "United Kingdom", "Great Britain"),
+    "uk": ("UK", "GB", "United Kingdom", "Great Britain"),
+    "united kingdom": ("United Kingdom", "GB", "UK", "Great Britain"),
+    "us": ("US", "USA", "United States"),
+    "usa": ("USA", "US", "United States"),
+    "united states": ("United States", "US", "USA"),
+    "ua": ("UA", "Ukraine"),
+    "ukraine": ("Ukraine", "UA"),
+}
+
+
+def _country_search_values(country: str) -> tuple[str, ...]:
+    value = country.strip()
+    if not value:
+        return ()
+    aliases = _COUNTRY_SEARCH_ALIASES.get(value.casefold(), (value,))
+    return tuple(dict.fromkeys(aliases))
+
+
 
 
 @review_router.post(
@@ -428,7 +455,7 @@ async def search_drug_catalog(
     if len(term_text) < 2:
         return []
     term = f"%{term_text}%"
-    products = []
+    products: Sequence[MedicinalProduct] = ()
     if review_status != "pending_review":
         stmt = (
             select(MedicinalProduct)
@@ -464,8 +491,14 @@ async def search_drug_catalog(
             )
         )
         if country:
+            country_values = _country_search_values(country)
             stmt = stmt.where(
-                MedicinalProduct.authorization_country.ilike(country.strip())
+                or_(
+                    *[
+                        MedicinalProduct.authorization_country.ilike(value)
+                        for value in country_values
+                    ]
+                )
             )
         if product_type:
             stmt = stmt.where(MedicinalProduct.product_type == product_type)
@@ -520,22 +553,26 @@ async def search_drug_catalog(
 
     # Show imported source variants before approval as reference-only records.
     # A staged regulatory record is never converted into a local sellable Product.
-    staged_rows = []
+    staged_rows: Sequence[DrugCatalogSourceRecord] = ()
     if review_status in (None, "pending_review"):
         staged_conditions = [
             DrugCatalogSourceRecord.review_status == "pending_review",
             cast(DrugCatalogSourceRecord.normalized_payload, String).ilike(term),
         ]
         if country:
-            country_value = country.strip()
+            country_values = _country_search_values(country)
             staged_conditions.append(
                 or_(
-                    DrugCatalogSourceRecord.normalized_payload["country"]
-                    .as_string()
-                    .ilike(country_value),
-                    DrugCatalogSourceRecord.normalized_payload["authorization_country"]
-                    .as_string()
-                    .ilike(country_value),
+                    *[
+                        column.as_string().ilike(value)
+                        for column in (
+                            DrugCatalogSourceRecord.normalized_payload["country"],
+                            DrugCatalogSourceRecord.normalized_payload[
+                                "authorization_country"
+                            ],
+                        )
+                        for value in country_values
+                    ]
                 )
             )
         if product_type:
