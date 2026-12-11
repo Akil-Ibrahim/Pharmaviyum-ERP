@@ -71,7 +71,7 @@ async def test_country_filter_matches_name_and_iso_code(
         str(statement.compile(compile_kwargs={"literal_binds": True})).lower()
         for statement in statements
     ]
-    sql = "\\n".join(compiled)
+    sql = "\n".join(compiled)
     for value in expected_values:
         assert value in sql
     assert len(statements) == 2
