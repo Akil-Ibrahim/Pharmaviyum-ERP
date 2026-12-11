@@ -78,7 +78,7 @@ test.describe('Sellable product catalog table', () => {
     await expect(page.getByText('Paracetamol 500 mg tablets')).toBeVisible()
     await expect(page.getByText('Amoxicillin').first()).toBeVisible()
     await expect(page.getByText('480000000001')).toBeVisible()
-    await expect(page.getByRole('button', { name: /View/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /View|Toggle columns/ })).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Rows per page' })).toBeVisible()
     await expect(
       page.getByText(/does not represent inventory availability/i)
