@@ -99,7 +99,7 @@ A green badge is not a substitute for the underlying workflow result. Always dis
 
 ## 6.1 GitHub merge-governance status
 
-The last read-only ruleset inventory recorded the active `protect-main` ruleset as requiring pull requests, review-thread resolution, deletion protection and non-fast-forward protection. It did **not** require CI status checks or an approving review: the observed approval count was zero, required status-check contexts were empty, and Code Owner review was disabled.
+A read-only GitHub ruleset inspection on **2026-12-11** recorded the active `protect-main` ruleset as requiring pull requests, review-thread resolution, deletion protection and non-fast-forward protection. At that observation time, it did **not** require CI status checks or an approving review: the observed approval count was zero, required status-check contexts were empty, and Code Owner review was disabled. This is a dated observation, not a guarantee of the current live configuration; re-inspect the effective ruleset before relying on it. Evidence and remediation tracking: [Issue #488](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/488).
 
 Consequently, successful CI and independent review remain mandatory engineering release criteria, but they are not yet enforced by the observed branch ruleset. Track the configuration gap in [Issue #488](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/488). Do not describe the branch as protected by required CI/approval until the effective ruleset has been updated and verified with a test PR. The ruleset itself is an operator-controlled repository setting and is not changed by this documentation work.
 
