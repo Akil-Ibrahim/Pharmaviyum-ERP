@@ -56,6 +56,15 @@ Next.js, React Server Components, Next.js routing, and React Router patterns are
 
 ### 2. Design and implement
 
+#### Official shadcn/ui source-of-truth policy
+
+- Use the official [shadcn/ui repository](https://github.com/shadcn-ui/ui) as the primary upstream source for UI primitives, component implementations, variants, composition patterns, registries, and theming guidance. Official shadcn/ui takes precedence over third-party block collections and unofficial component packs.
+- Inspect the local `components.json`, installed versions, and actual component source under `src/components/ui/` before applying upstream examples. The checked-in implementation and lockfile are authoritative; adapt upstream code to the installed API instead of copying examples blindly.
+- Preserve Pharmaviyum's current shadcn `new-york` setup, Radix primitives, Tailwind CSS v4, CSS-variable tokens, Lucide icons, React 19, and Vite 8. No migration to Base UI, React Aria, a different shadcn style, or a different framework without an explicit architecture decision.
+- Treat shadcn/ui as source code to own and adapt, not as a reason to add a runtime component-library dependency. Compose existing local primitives first; add only the smallest missing component or wrapper.
+- Apply the same design-system foundation to Dashboard, POS, catalog/products, inventory, batch/expiry, receiving, procurement, sales, customers, users, reports, settings, and future entity workflows. Shared primitives stay generic; pharmacy-specific behavior belongs in domain/feature components above them.
+- For each upstream adoption: identify the exact source; review API, accessibility, dependencies, and license; compare with local equivalents; adapt only required code; retain required notices/attribution; and add focused tests. Do not run shadcn CLI initialization, component-add, registry mutation, dependency installation, or bulk-copy operations unless the task explicitly authorizes them.
+
 - Preserve the Pharmaviyum design system. Use semantic CSS variables and Tailwind theme tokens.
 - Compose existing primitives; create feature-level wrappers when a real capability gap exists.
 - Keep components focused and colocate feature-specific code.
