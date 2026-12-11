@@ -29,13 +29,25 @@ The installed local components and the project-owned frontend standards remain a
 | Priority | Block family | Pharmaviyum target | Adoption rule |
 |---|---|---|---|
 | P0 | Dashboard / KPI cards | Authenticated pharmacy dashboard | Retain the existing API-backed dashboard and its pharmacy/period selection, loading/error/empty states, and operational metrics. Borrow layout, hierarchy and compact-card patterns only. |
-| P0 | Data tables | Drug catalog, inventory, batches, suppliers, procurement and sales | Compose existing TanStack Table and shared data-table primitives. Keep server pagination/search authoritative for large datasets; preserve batch, expiry and stock semantics. |
+| P0 | Data tables | Drug catalog first; inventory, batches, suppliers, procurement and sales after their API contracts are verified | The sellable product catalog now uses the existing TanStack Table and shared toolbar, column visibility, sorting and pagination primitives. Its search remains server-backed; the current API result cap (50 list / 100 search) is explicit. Do not imply this catalog is an inventory/lot/dispensing view. Extend other entities only after their endpoint schemas and server-side pagination/filter contracts are verified. |
 | P0 | Application shell | Sidebar, topbar, breadcrumbs, page headers and contextual actions | Improve the current shell incrementally. Do not replace navigation wholesale or add duplicate headers, settings controls, theme systems or icon libraries. |
 | P0 | Forms and dialogs | Drug maintenance, receiving, purchasing, stock adjustment and administrative workflows | Use local shadcn primitives with React Hook Form + Zod. Keep mutations explicit, server-validated and recoverable; show success only after server confirmation. |
 | P1 | Analytics | Sales, revenue, stock and expiry analysis | Use the installed Recharts package and backend-returned aggregates. Define units, periods and comparison baselines from the API contract. |
 | P2 | Supporting interaction patterns | Drawers, confirmation dialogs, empty states and notification surfaces | Adopt only where they improve an existing workflow and do not duplicate local primitives. |
 
 Marketing-only sections (hero pages, testimonials, pricing, portfolios, blogs and landing-page conversion blocks) are out of scope for the authenticated ERP.
+
+## Implemented first workflow: sellable product catalog
+
+The Products route is the first domain table to adopt the shared data-table pattern:
+
+- TanStack Table owns column sorting, column visibility and page navigation.
+- Shared toolbar and pagination components are reused; no second table implementation or dependency is introduced.
+- Search continues to call the existing catalog API after the minimum query length and debounce. The page does not silently treat the first 50 records as the complete catalog.
+- The current backend contract caps the initial list at 50 and search at 100 results. This is a known API scalability boundary, not server-side pagination; do not claim exhaustive results for larger catalogs.
+- The table is explicitly the sellable product catalog. It does not expose inventory balances, lots, expiry, reservations, or dispensing eligibility.
+
+Next table candidates require a contract-first audit of the corresponding inventory, batch, supplier, purchasing and sales endpoints. In particular, server-side pagination, sorting and filtering must be added to or verified in the backend before a client-side table is presented as complete for unbounded operational data.
 
 ## Pharmacy and data-integrity constraints
 
