@@ -51,11 +51,15 @@ Push в main автоматически запускает Demo workflow. workfl
 
 База Demo, vector store и Redis должны быть provisioned независимо. FastAPI Cloud не создаёт эти сервисы автоматически. Фактические версии hosted-БД и расширения проверяются отдельно; целевые версии совместимости нельзя выдавать за наблюдаемые версии.
 
+## 4. Статус опубликованных Demo credentials
+
+Исторический общий Demo credential ранее присутствовал в Git history. Удаление значения из текущего README не отзывает его и не является ротацией. На момент последней проверки ротация hosted Demo credential, проверка отказа старого значения и анализ authentication logs не подтверждены доступными GitHub-данными. До получения операторского подтверждения Issue #489 остаётся открытым security gate. Выполните ротацию вне репозитория, проверьте отказ старого credential, scope аккаунта и access logs; не публикуйте секреты или содержимое чувствительных логов в GitHub.
+
 ## 5. Ручная процедура deployment
 
 1. Влейте проверенное изменение в main после успешного прохождения обязательных CI checks.
 2. Откройте workflow Deploy Demo to FastAPI Cloud в GitHub Actions.
-3. Запустите workflow вручную из main, указав утверждённый Demo change/ticket reference.
+3. После merge в `main` контролируйте автоматически запущенный gated Demo workflow и дождитесь завершения всех CI, environment и runtime gates. `workflow_dispatch` используйте только для отдельно запрошенного ручного запуска из `main` с утверждённым Demo change/ticket reference.
 4. Пройдите approval для environment demo-pharmaviyum-erp, если он настроен.
 5. Убедитесь, что workflow завершился успешно, и проверьте live Demo.
 
