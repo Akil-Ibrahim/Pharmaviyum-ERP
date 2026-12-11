@@ -4,9 +4,9 @@
 **Scope:** Python runtime dependencies in Pharmaviyum ERP  
 **Reviewed:** 2026-12-11
 
-## Finding
+## Historical finding (pre-remediation)
 
-The committed dependency graph resolved `orjson==3.13.0` transitively through:
+The pre-remediation dependency graph resolved `orjson==3.13.0` transitively through:
 
 - `langgraph-checkpoint-postgres`
 - `langgraph-sdk`
