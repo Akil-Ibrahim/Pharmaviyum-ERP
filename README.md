@@ -36,7 +36,7 @@ The platform brings connected workflows for patients, prescriptions, product ref
 
 Its pilot-first approach is intended to support gradual adoption alongside existing pharmacy systems, rather than requiring an immediate replacement.
 
-The canonical integration branch is `main`. Changes are reviewed through pull requests and validated by GitHub Actions before merge. Public Demo releases are manually dispatched to FastAPI Cloud. Production releases use the reviewed Ansible playbooks to deploy the same application technology stack to the pharmacy server; live host inventory, per-site credentials and execution approvals remain under operator control.
+The canonical integration branch is `main`. Changes are reviewed through pull requests and validated by GitHub Actions before merge. A push to `main` automatically starts the gated public Demo deployment workflow; `workflow_dispatch` is also available for an explicitly requested run. Production releases use the reviewed Ansible playbooks to deploy the same application technology stack to the pharmacy server; live host inventory, per-site credentials and execution approvals remain under operator control.
 
 ## At a Glance
 
@@ -52,12 +52,7 @@ Use the demo environment to review the current Pharmaviyum system status:
 
 - **System Status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
 
-**Public Demo credentials (test account only):**
-
-- **Demo login:** `admin`
-- **Demo password:** `V9#qL2!mR7@xP4$kT8&nW5zB`
-
-These published credentials are a shared test account for the isolated public Demo only. They are not Production credentials and must never be reused in Production or any other environment. The account's permissions apply only to synthetic Demo data and must not expose any Production resource. The Demo environment must contain synthetic data only; do not store real patient, prescription, customer, or other confidential information in it.
+**Demo access:** Credentials are not published in this repository. Request a temporary, individually scoped Demo account from the repository maintainer through an approved channel. Use synthetic data only; never enter real patient, prescription, customer, or other confidential information.
 
 ## Contents
 
@@ -74,6 +69,7 @@ These published credentials are a shared test account for the isolated public De
 - [Pharmacy Edge Automation](#pharmacy-edge-automation-ansible)
 - [Project Structure](#project-structure)
 - [Deployment](#deployment)
+- [Quick Start](#quick-start)
 - [Development](#development)
 - [Quality & CI](#quality--ci)
 - [Testing](#testing)
@@ -360,17 +356,31 @@ The repository is organized by responsibility, with clear boundaries between app
 
 For directory ownership, root-level configuration rules, and safe file-movement procedures, use the canonical [Repository Structure Guide](docs/architecture/repository-structure.md) · [Русская версия](docs/architecture/repository-structure.ru.md).
 
-## Demo System Status
-
-Open the public Demo system status page:
-
-- **Demo system status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
-- **Demo access:** Use the public Demo test account listed above. Production access and credentials are managed separately and are not part of this repository.
-
 ## Deployment
 
 The public Demo application is hosted on **FastAPI Cloud**. Production uses the same application technology stack and is deployed to the pharmacy server through **Ansible**. Real Production host details, inventory and credentials remain private and are never committed. See the [deployment boundary](docs/deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) and [Pharmacy Edge Ansible rollout plan](docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md).
 
+## Quick Start
+
+The quickest reproducible local setup uses Docker Compose. This starts the local development stack; it is not a Production deployment.
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose exec ollama ollama pull qwen3.5:9b
+docker compose exec ollama ollama pull mxbai-embed-large
+```
+
+Verify the API and open the interactive API documentation:
+
+```bash
+curl --fail http://localhost:8000/health
+```
+
+- API: `http://localhost:8000`
+- OpenAPI / Swagger UI: `http://localhost:8000/docs`
+
+On a fresh `ollama_data` volume, the first startup does not contain the configured models. The two `ollama pull` commands above download the default chat model (`qwen3.5:9b`) and embedding model (`mxbai-embed-large`); wait for both downloads to finish before testing chat or retrieval. If you override `OLLAMA_FAST_MODEL`, `OLLAMA_MAIN_MODEL`, `OLLAMA_COMPLEX_MODEL`, or `OLLAMA_EMBEDDING_MODEL` in `.env`, pull the corresponding model names instead. The Compose API service applies Alembic migrations during local container startup. The checked-in Compose API configuration wires the local Ollama service; it does not currently forward cloud-provider selection or API-key variables from `.env` into the API container. Therefore, adding a cloud provider key to `.env` alone does not enable cloud LLM calls in this Compose profile. Use the documented local Ollama configuration, or separately update and validate Compose environment wiring before using a cloud provider. Never commit `.env` or provider credentials. For GitHub Codespaces, use the dedicated [Codespaces guide](docs/guides/CODESPACES_GUIDE.md), which documents its own setup and verification flow.
 ## Development
 
 ### Prerequisites
@@ -472,7 +482,9 @@ Local Compose is disposable and must not be treated as the hosted data plane. Ph
 Start the development stack with:
 
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose exec ollama ollama pull qwen3.5:9b
+docker compose exec ollama ollama pull mxbai-embed-large
 ```
 
 The React frontend can be developed separately using the frontend commands above.
@@ -509,6 +521,7 @@ The development approach is **pilot-first**: where appropriate, Pharmaviyum can 
 
 Browse the documentation in your preferred language. Repository-wide documentation rules, evidence labels and the Demo/Production boundary are defined in [Documentation Governance](docs/DOCUMENTATION_GOVERNANCE.md):
 
+- **Engineering handbook:** [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md)
 - **English:** [Engineering documentation index](docs/README.md)
 - **Русский:** [Индекс инженерной документации](docs/README.ru.md)
 
