@@ -40,7 +40,7 @@ Every non-trivial change should follow this sequence:
 5. **Implement and test.** Add negative, failure-path and regression tests—not only happy-path tests. Use synthetic data.
 6. **Update documentation in the same change.** Update the canonical document and its EN/RU companion when one exists, plus indexes and cross-links.
 7. **Review evidence.** Report exact commit SHA, commands/checks run, results, skipped checks and unresolved risks.
-8. **Release through the correct environment path.** Demo uses the manually dispatched FastAPI Cloud workflow. Production uses separately approved Pharmacy Edge/Ansible procedures and operator-controlled inventory.
+8. **Release through the correct environment path.** A push to `main` automatically triggers the gated FastAPI Cloud Demo workflow; `workflow_dispatch` is an additional manual trigger. Production uses separately approved Pharmacy Edge/Ansible procedures and operator-controlled inventory.
 9. **Verify after release.** Check version identity, health/readiness, authentication boundaries, critical workflows, telemetry and rollback readiness.
 
 ## 4. Architecture and data invariants
@@ -104,7 +104,7 @@ See [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md), [PHI Read Surface
 ### Public Demo
 
 1. Merge only after required checks and reviews pass.
-2. Manually dispatch `.github/workflows/deploy-fastapi-cloud.yml` from `main`.
+2. A push to `main` automatically triggers `.github/workflows/deploy-fastapi-cloud.yml` after the workflow's CI, environment and runtime gates pass. Use `workflow_dispatch` from `main` only when an explicitly requested manual run is needed.
 3. Use only the protected `demo-pharmaviyum-erp` environment and Demo-specific credentials/resources.
 4. Confirm the deployed `/version` matches the expected SHA and Demo runtime profile.
 5. Verify `/health`, `/ready`, frontend routes, authentication negative paths and protected workflows.
