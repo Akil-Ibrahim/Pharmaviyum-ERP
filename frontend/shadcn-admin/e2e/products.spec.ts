@@ -85,6 +85,26 @@ test.describe('Sellable product catalog table', () => {
     ).toBeVisible()
   })
 
+  test('preserves a trailing space while typing a multiword server search', async ({
+    page,
+  }) => {
+    let searchRequest: string | null = null
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (url.pathname.endsWith('/search')) {
+        searchRequest = url.searchParams.get('q')
+      }
+    })
+
+    await page.goto('/products')
+    const search = page.getByRole('textbox', { name: 'Search table' })
+    await search.fill('Amoxicillin ')
+    await expect(search).toHaveValue('Amoxicillin ')
+    await search.pressSequentially('500')
+    await expect(search).toHaveValue('Amoxicillin 500')
+    await expect.poll(() => searchRequest).toBe('Amoxicillin 500')
+  })
+
   test('uses the server catalog search instead of filtering only the first page', async ({
     page,
   }) => {
