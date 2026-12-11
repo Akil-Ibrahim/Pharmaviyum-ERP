@@ -1,9 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RefreshCw, Search } from 'lucide-react'
+import {
+  type ColumnDef,
+  type SortingState,
+  type VisibilityState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from '@tanstack/react-table'
+import { RefreshCw } from 'lucide-react'
+import { DataTableColumnHeader } from '@/components/data-table/column-header'
+import {
+  DataTablePagination,
+  DataTableToolbar,
+} from '@/components/data-table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { apiFetch } from '@/lib/api-client'
 
 type Product = {
@@ -26,6 +49,91 @@ type Product = {
 const SEARCH_MIN_LENGTH = 2
 const SEARCH_LIMIT = 100
 
+const columns: ColumnDef<Product>[] = [
+  {
+    id: 'product',
+    accessorFn: (product) => `${product.name} ${product.sku}`,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Product' />
+    ),
+    cell: ({ row }) => (
+      <div className='min-w-44'>
+        <div className='font-medium'>{row.original.name}</div>
+        <div className='text-xs text-muted-foreground'>
+          SKU: {row.original.sku}
+        </div>
+      </div>
+    ),
+  },
+  {
+    accessorKey: 'inn_name',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Active ingredient' />
+    ),
+    cell: ({ row }) => row.original.inn_name || '—',
+  },
+  {
+    accessorKey: 'dosage_strength',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Strength' />
+    ),
+    cell: ({ row }) => row.original.dosage_strength || '—',
+  },
+  {
+    accessorKey: 'dosage_form',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Dosage form' />
+    ),
+    cell: ({ row }) => row.original.dosage_form || '—',
+  },
+  {
+    accessorKey: 'units_per_pack',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Units / pack' />
+    ),
+    cell: ({ row }) => (
+      <span className='tabular-nums'>{row.original.units_per_pack}</span>
+    ),
+  },
+  {
+    accessorKey: 'manufacturer',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Manufacturer' />
+    ),
+    cell: ({ row }) => row.original.manufacturer || '—',
+  },
+  {
+    id: 'identifiers',
+    accessorFn: (product) =>
+      [product.barcode, product.gtin, product.regulatory_id]
+        .filter(Boolean)
+        .join(' '),
+    header: 'Identifiers',
+    enableHiding: true,
+    cell: ({ row }) => (
+      <div className='min-w-32'>
+        <div>{row.original.barcode || row.original.gtin || '—'}</div>
+        {row.original.regulatory_id && (
+          <div className='text-xs text-muted-foreground'>
+            {row.original.regulatory_id}
+          </div>
+        )}
+      </div>
+    ),
+  },
+  {
+    id: 'catalog_link',
+    accessorFn: (product) => product.medicinal_product_id ?? 0,
+    header: 'Catalog link',
+    cell: ({ row }) => (
+      <Badge variant='outline'>
+        {row.original.medicinal_product_id ? 'Linked' : 'Local product'}
+      </Badge>
+    ),
+  },
+]
+
+
 function searchableFields(product: Product) {
   return [
     product.name,
@@ -47,6 +155,8 @@ export function Products() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [loadedQuery, setLoadedQuery] = useState<string | null>(null)
   const normalizedQuery = query.trim()
@@ -99,6 +209,35 @@ export function Products() {
     )
   }, [loadedQuery, normalizedQuery, products])
 
+  const table = useReactTable({
+    data: displayedProducts,
+    columns,
+    state: {
+      sorting,
+      columnVisibility,
+      globalFilter: normalizedQuery,
+    },
+    onSortingChange: setSorting,
+    onColumnVisibilityChange: setColumnVisibility,
+    onGlobalFilterChange: (updater) => {
+      setQuery((current) =>
+        typeof updater === 'function' ? updater(current) : updater
+      )
+    },
+    globalFilterFn: (row, _columnId, filterValue) => {
+      const term = String(filterValue).trim().toLowerCase()
+      if (term.length < SEARCH_MIN_LENGTH) return true
+      return searchableFields(row.original).some((value) =>
+        value.toLowerCase().includes(term)
+      )
+    },
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    initialState: { pagination: { pageSize: 20 } },
+  })
+
   const refresh = () => setRefreshVersion((version) => version + 1)
 
   return (
@@ -121,105 +260,81 @@ export function Products() {
         <CardHeader>
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <CardTitle>Product catalog</CardTitle>
-            <div className='relative w-full sm:max-w-md'>
-              <Search
-                className='absolute left-2.5 top-2.5 size-4 text-muted-foreground'
-                aria-hidden='true'
-              />
-              <Input
-                aria-label='Search sellable pharmacy products'
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder='Search medicines, ingredients, strength, barcode...'
-                className='pl-9'
-              />
-            </div>
+            <span className='text-sm text-muted-foreground' aria-live='polite'>
+              {loading || loadedQuery !== normalizedQuery
+                ? 'Loading products...'
+                : `${table.getFilteredRowModel().rows.length} matching products`}
+            </span>
           </div>
         </CardHeader>
         <CardContent className='space-y-3'>
+          <DataTableToolbar
+            table={table}
+            searchPlaceholder='Search medicines, ingredients, strength, barcode...'
+          />
+
           {normalizedQuery.length === 1 && (
             <p className='text-sm text-muted-foreground'>
               Enter at least {SEARCH_MIN_LENGTH} characters to search the full
               sellable product catalog.
             </p>
           )}
-          <div className='flex items-center justify-between gap-3 text-sm text-muted-foreground'>
-            <span>
-              {normalizedQuery.length >= SEARCH_MIN_LENGTH
-                ? `Up to ${SEARCH_LIMIT} matching products`
-                : 'Recently available products'}
-            </span>
-            <span aria-live='polite' aria-atomic='true'>
-              {loading || loadedQuery !== normalizedQuery
-                ? 'Loading products...'
-                : `${displayedProducts.length} shown`}
-            </span>
-          </div>
 
           {error && (
             <p role='alert' className='text-sm text-destructive'>
               {error}
             </p>
           )}
-          {!loading && !error && displayedProducts.length === 0 && (
+          {!loading && !error && table.getFilteredRowModel().rows.length === 0 && (
             <p className='py-8 text-center text-sm text-muted-foreground'>
               No sellable products match this search.
             </p>
           )}
-          {displayedProducts.length > 0 && (
+          {table.getFilteredRowModel().rows.length > 0 && (
             <div className='overflow-x-auto rounded-md border'>
-              <table className='w-full text-sm'>
+              <Table className='min-w-[64rem]'>
                 <caption className='sr-only'>
                   Sellable pharmacy products and medication identifiers
                 </caption>
-                <thead>
-                  <tr className='border-b bg-muted/40 text-left text-muted-foreground'>
-                    <th scope='col' className='p-3'>Product</th>
-                    <th scope='col' className='p-3'>Active ingredient</th>
-                    <th scope='col' className='p-3'>Strength</th>
-                    <th scope='col' className='p-3'>Dosage form</th>
-                    <th scope='col' className='p-3'>Pack</th>
-                    <th scope='col' className='p-3'>Manufacturer</th>
-                    <th scope='col' className='p-3'>Identifiers</th>
-                    <th scope='col' className='p-3'>Catalog link</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {displayedProducts.map((product) => (
-                    <tr
-                      key={product.id}
-                      className='border-b last:border-0 hover:bg-muted/30'
-                    >
-                      <td className='p-3'>
-                        <div className='font-medium'>{product.name}</div>
-                        <div className='text-xs text-muted-foreground'>
-                          SKU: {product.sku}
-                        </div>
-                      </td>
-                      <td className='p-3'>{product.inn_name || '—'}</td>
-                      <td className='p-3'>{product.dosage_strength || '—'}</td>
-                      <td className='p-3'>{product.dosage_form || '—'}</td>
-                      <td className='p-3 tabular-nums'>{product.units_per_pack}</td>
-                      <td className='p-3'>{product.manufacturer || '—'}</td>
-                      <td className='p-3'>
-                        <div>{product.barcode || product.gtin || '—'}</div>
-                        {product.regulatory_id && (
-                          <div className='text-xs text-muted-foreground'>
-                            {product.regulatory_id}
-                          </div>
-                        )}
-                      </td>
-                      <td className='p-3'>
-                        <Badge variant='outline'>
-                          {product.medicinal_product_id ? 'Linked' : 'Local product'}
-                        </Badge>
-                      </td>
-                    </tr>
+                <TableHeader>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <TableHead key={header.id}>
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(
+                                header.column.columnDef.header,
+                                header.getContext()
+                              )}
+                        </TableHead>
+                      ))}
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableHeader>
+                <TableBody>
+                  {table.getRowModel().rows.map((row) => (
+                    <TableRow key={row.original.id}>
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           )}
+          <DataTablePagination table={table} />
+          <p className='text-xs text-muted-foreground'>
+            Search results are supplied by the pharmacy catalog API. This page
+            does not represent inventory availability, batch eligibility, or
+            dispensing stock.
+          </p>
         </CardContent>
       </Card>
     </div>
