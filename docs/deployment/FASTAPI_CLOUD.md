@@ -51,6 +51,10 @@ Configure the Demo application Environment Variables separately from Production:
 
 The Demo database, vector store and Redis must be provisioned independently. FastAPI Cloud hosting does not provision these services. Verify actual hosted database and extension versions separately; do not treat compatibility targets as observed versions.
 
+## 4. Legacy Demo credential incident status
+
+A shared Demo credential was previously present in Git history. Removing its value from the current README does not revoke it and is not credential rotation. As of the latest repository-only verification, hosted Demo credential rotation, rejection of the old value, and authentication-log review have not been confirmed. Issue #489 therefore remains an open security gate until an operator completes rotation outside this repository, verifies the old credential is rejected, reviews account scope and access logs, and records non-secret evidence. Never post secret values or sensitive log contents in GitHub.
+
 ## 5. Manual deployment procedure
 
 1. Merge the reviewed change to main after all required CI checks pass.
