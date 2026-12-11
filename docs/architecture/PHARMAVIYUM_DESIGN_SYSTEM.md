@@ -249,3 +249,33 @@ This initiative does not:
 - Frontend maturity model: `docs/development/FRONTEND_ENGINEERING_MATURITY_MODEL.md`.
 - Project skill integration: `docs/development/FRONTEND_PROJECT_SKILL_INTEGRATION.md`.
 - shadcn/ui source and documentation: https://github.com/shadcn-ui/ui and https://ui.shadcn.com/docs.
+
+## 14. External block-library adoption: shadcn-ui-blocks
+
+Reviewed source: `https://github.com/shadcnblocks/shadcn-ui-blocks` (default branch `master`, repository snapshot checked 2026-12-11). The upstream README describes 55 free marketing blocks built with shadcn/ui, Tailwind CSS 4 and React. This is a pattern/source collection, not a pharmacy ERP domain library.
+
+### Compatibility and licensing gate
+
+- The source project uses shadcn-style primitives and Tailwind CSS 4, which makes selective source adaptation technically plausible. Its `components.json` is configured for Next.js/RSC (`rsc: true`) and a different alias map; Pharmaviyum is a Vite SPA (`rsc: false`). Never copy its project configuration, package manifest or Next.js assumptions into the active app.
+- The repository metadata reports `license: other`; its `LICENSE.md` is titled `MIT + Commons Clause License Condition v1.0`. The text permits commercial use but prohibits selling, sublicensing or redistributing the components themselves, whether standalone, bundled or ported. Treat this as a per-component legal review gate; preserve required copyright/license notices and obtain legal review if the intended distribution model is unclear.
+- Do not import the repository wholesale, add it as a runtime dependency, or bulk-copy its blocks. Copy only an individually reviewed source block when its structure materially improves an identified Pharmaviyum workflow. Check its assets, fonts, icons, animation dependencies and any third-party licenses separately.
+- The upstream package manifest contains a broad dependency set (including Next.js, Three.js, Framer Motion and several carousel/globe libraries). None of that is justification to add dependencies to Pharmaviyum. Reuse the existing React, Tailwind, Radix, Lucide, Recharts and motion capabilities where compatible; add a dependency only for a concrete, tested requirement.
+
+### Suitable and unsuitable adoption targets
+
+Potentially useful as visual/layout references after adaptation: page headers, responsive content grids, empty states, filters/toolbars, metric-card compositions and structured settings layouts.
+
+Do not adopt marketing hero sections, pricing tables, testimonials, logo clouds, animated promotional sections or decorative 3D/globe blocks into core ERP workflows. They do not solve pharmacy operations and can add visual noise, bundle cost and accessibility risk.
+
+### Required review before importing any block
+
+1. Identify the exact Pharmaviyum route and user task the block improves; reject generic visual additions without a workflow benefit.
+2. Verify the license and provenance of the exact source file and any embedded assets.
+3. Replace hard-coded copy, sample metrics, mock records and placeholder actions with typed feature data and real, permission-checked handlers. Never ship demo values as pharmacy operational data.
+4. Map all colors, typography, radii, spacing and focus states to Pharmaviyum semantic tokens; preserve the current Radix primitives and `new-york` component conventions.
+5. Check responsive behavior, keyboard navigation, screen-reader labels, reduced motion and loading/empty/error states.
+6. Add component tests and route-level browser coverage appropriate to the interaction; run lint, format, TypeScript, production build and E2E checks.
+7. Record the upstream source URL, source revision, license and local adaptations in the relevant file header or third-party notices.
+
+Decision: use shadcn-ui-blocks selectively as a visual implementation reference. Do not install or bulk-integrate the collection. No upstream block has been copied into the product in this documentation phase.
+
