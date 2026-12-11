@@ -39,6 +39,44 @@ async def test_search_includes_medicinal_product_strength() -> None:
     assert "israel" not in sql
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("country", "expected_values"),
+    [
+        ("Canada", ("canada", "ca")),
+        ("CA", ("ca", "canada")),
+    ],
+)
+async def test_country_filter_matches_name_and_iso_code(
+    country: str, expected_values: tuple[str, str]
+) -> None:
+    scalars = MagicMock()
+    scalars.unique.return_value.all.return_value = []
+    scalars.all.return_value = []
+    result = MagicMock()
+    result.scalars.return_value = scalars
+    db = SimpleNamespace(execute=AsyncMock(return_value=result))
+
+    products = await search_drug_catalog(
+        db=db,
+        _=SimpleNamespace(id=1, is_superuser=False),
+        q="aspirin",
+        limit=20,
+        country=country,
+    )
+
+    assert products == []
+    statements = [call.args[0] for call in db.execute.await_args_list]
+    compiled = [
+        str(statement.compile(compile_kwargs={"literal_binds": True})).lower()
+        for statement in statements
+    ]
+    sql = "\\n".join(compiled)
+    for value in expected_values:
+        assert value in sql
+    assert len(statements) == 2
+
+
 @pytest.mark.parametrize(
     ("kwargs", "description"),
     [
