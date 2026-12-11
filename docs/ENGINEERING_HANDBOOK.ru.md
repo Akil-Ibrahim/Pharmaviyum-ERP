@@ -97,6 +97,12 @@
 - Не заявляйте HIPAA, GDPR или иное regulatory compliance только на основании архитектурных документов или технических контролей. Требуются оценка юрисдикции, ответственные процессы и доказательства.
 - Не отключайте security gates ради зелёного pipeline. Устраняйте findings либо фиксируйте явное ограниченное по времени принятие риска уполномоченным владельцем.
 
+## 6.1 Статус merge governance в GitHub
+
+Последняя read-only инвентаризация ruleset зафиксировала, что активный `protect-main` требует pull request, разрешения review threads, защиты от удаления и non-fast-forward updates. При этом обязательные CI status checks и approving review **не требовались**: наблюдаемое число approvals было равно нулю, список required status-check contexts был пуст, а Code Owner review был отключён.
+
+Следовательно, успешный CI и независимый review остаются обязательными инженерными release criteria, но пока не обеспечиваются наблюдавшейся конфигурацией branch ruleset. Разрыв отслеживается в [Issue #488](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/488). Не заявляйте, что branch защищена обязательными CI/approval, пока effective ruleset не будет изменён и проверен тестовым PR. Сам ruleset — operator-controlled настройка репозитория; эта работа с документацией его не изменяет.
+
 См. [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md), [PHI Read Surface Inventory](./security/PHI_READ_SURFACE_INVENTORY.md), [уведомление безопасности зависимости orjson](./security/ORJSON_SECURITY_ADVISORY.ru.md) и [Production Operations Runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md).
 
 ## 7. Release paths по окружениям
