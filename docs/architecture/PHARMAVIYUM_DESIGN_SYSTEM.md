@@ -72,7 +72,42 @@ Use four explicit layers:
 
 Dependency direction is one-way: feature routes may compose domain and shared components; domain components may use shared components and primitives; primitives must never import feature code or backend business modules.
 
-## 5. Component adoption priorities
+## 5. Current implementation usage snapshot
+
+This source-level snapshot was checked against the feature branch after the initial baseline documentation commit. It is intentionally narrower than a full frontend audit and does not claim runtime verification.
+
+### Existing composition patterns
+
+| Area | Source evidence | Current conclusion |
+|---|---|---|
+| Dashboard | `src/routes/_authenticated/index.tsx`, `src/features/dashboard/index.tsx`, `src/features/dashboard/api.ts` | The authenticated index renders the Dashboard feature. The feature consumes typed dashboard context/summary API responses and composes Card, Badge, Button, Select and Recharts. Do not scaffold a replacement dashboard as part of primitive adoption. |
+| POS | `src/routes/_authenticated/pos.tsx`, `src/features/pos/workspace.tsx` | The route renders `PosWorkspace`. The workspace uses React Query for pharmacy, medicine search and lot retrieval, local cart state, and a checkout mutation. It composes existing Badge, Button, Card and Input primitives. Do not replace or reimplement the POS workflow as a design-system exercise. |
+| Data tables | `src/components/data-table/` and `src/features/tasks/components/tasks-table.tsx`, `src/features/users/components/users-table.tsx` | Shared TanStack Table toolbar, pagination and column-header patterns are already consumed by more than one feature. Prefer these over feature-local reimplementations where behavior matches. |
+| Navigation | `src/components/layout/app-sidebar.tsx`, `src/components/layout/nav-group.tsx`, `src/components/layout/data/sidebar-data.ts` | The application sidebar is already composed from the local Sidebar primitive and shared navigation components. Preserve the current information architecture unless a separate product decision changes it. |
+| Theme | `src/styles/theme.css`, `src/styles/index.css` | Light/dark semantic tokens, chart/sidebar tokens and selectable accent themes already exist. New components must consume these tokens rather than adding independent palettes. |
+
+### Verified component reuse and duplication candidates
+
+- `DataTableToolbar`, `DataTablePagination` and `DataTableColumnHeader` are reused by the Tasks and Users tables.
+- The shared data-table barrel exports a generic `DataTableBulkActions`, while Tasks and Users each import a feature-local `data-table-bulk-actions.tsx`. This is a duplication candidate, not an automatic refactor: compare confirmation behavior, permissions, copy and mutation semantics before consolidating.
+- The POS feature tree contains both `index.tsx` and `workspace.tsx`. The authenticated POS route imports `PosWorkspace` from `workspace.tsx`. A repository code search did not identify a route importing the separate `Pos` export from `index.tsx`; confirm with a full local reference search before removing or merging either implementation.
+- The generic `src/components/ui/table.tsx` already wraps tables in a responsive horizontal-overflow container and exports `TableCaption`. Prefer using the existing caption rather than creating another table primitive.
+
+### Test coverage observed in source
+
+- Playwright specs exist for authentication, Dashboard and POS (`e2e/auth.spec.ts`, `e2e/dashboard.spec.ts`, `e2e/pos.spec.ts`).
+- Dashboard E2E covers unauthenticated redirect and a dashboard render using intercepted API responses.
+- POS E2E covers medicine search/add-to-cart, an underpayment guard, cash checkout and receipt confirmation using intercepted API responses.
+- These are useful browser-level tests, but mocked API tests do not establish backend transaction correctness, live integration behavior, tenant isolation or complete failure-path coverage. Do not describe them as proof of production readiness.
+
+### Domain and consistency review items
+
+1. POS currently derives a pre-checkout subtotal and change preview in the browser from catalogue price and cart quantity. Keep this explicitly a preview; the backend response remains authoritative for completed sale totals, allocations and receipt state. Review stale-price/stock and server-rejection paths before expanding POS abstractions.
+2. The shared DataTable toolbar uses TanStack Table's client-side filter state. Do not apply it unchanged to large pharmacy catalogues where the API contract requires server-side filtering, sorting or pagination.
+3. The 2026-11-25 route-readiness audit predates the currently inspected Dashboard and POS implementations. Its Dashboard/POS `return null` findings are stale for this branch snapshot. Re-audit its other route findings against the current branch before using that report as a release gate.
+4. The design-system audit does not establish WCAG 2.2 AA conformance, keyboard/screen-reader behavior, real API behavior or production domain correctness. Those require dedicated tests and runtime review.
+
+## 6. Component adoption priorities
 
 Adopt and improve existing components in this order. This is a priority map, not a claim that every capability is complete.
 
