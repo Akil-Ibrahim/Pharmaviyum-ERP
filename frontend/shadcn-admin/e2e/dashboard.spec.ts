@@ -192,6 +192,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
 
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Open theme settings' })).toHaveCount(0)
     await expect(page.getByText('Sales · Last 30 days')).toBeVisible()
     await expect.poll(() => requestedPeriod).toBe('30')
     await expect.poll(() => requestedPharmacyId).toBe('42')

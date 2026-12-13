@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/sheet'
 import { useSidebar } from './ui/sidebar'
 
-export function ConfigDrawer() {
+export function ConfigDrawer({ triggerLabel }: { triggerLabel?: string } = {}) {
   const { setOpen } = useSidebar()
   const { resetDir } = useDirection()
   const { resetTheme } = useTheme()
@@ -43,14 +43,20 @@ export function ConfigDrawer() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button
-          size='icon'
-          variant='ghost'
-          aria-label='Open theme settings'
-          className='rounded-full'
-        >
-          <Settings aria-hidden='true' />
-        </Button>
+        {triggerLabel ? (
+          <Button type='button' variant='outline' size='sm'>
+            {triggerLabel}
+          </Button>
+        ) : (
+          <Button
+            size='icon'
+            variant='ghost'
+            aria-label='Open theme settings'
+            className='rounded-full'
+          >
+            <Settings aria-hidden='true' />
+          </Button>
+        )}
       </SheetTrigger>
       <SheetContent className='flex w-full flex-col sm:max-w-sm'>
         <SheetHeader className='pb-0 text-start'>
