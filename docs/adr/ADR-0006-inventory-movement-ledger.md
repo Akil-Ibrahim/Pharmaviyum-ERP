@@ -12,7 +12,7 @@ The current model enforces non-negative quantities and reserved_quantity <= quan
 
 SaleItemAllocation records which lots were allocated to a sale, and the transactional outbox records integration events. Neither is a general inventory audit ledger: allocation does not represent receipts, adjustments or reservation lifecycle; outbox is an integration-delivery mechanism, not the authoritative stock journal.
 
-## Current implementation status (2026-11-16)
+## Current implementation status (reviewed 2026-12-14)
 
 The append-only ledger has been introduced in the codebase. This is a code-level status, not a production-readiness claim.
 
@@ -34,7 +34,7 @@ The API write paths above no longer directly assign on-hand or reserved balances
 
 ## Remaining validation and rollout gaps
 
-- The existing integration suite covers service-level atomic movement, idempotent replay, conflicting key reuse, reservation bounds, receipt replay, POS checkout/payment/cancellation journal entries, and concurrent same-key/distinct-key operations. PR #377 adds PostgreSQL trigger tests for UPDATE/DELETE/TRUNCATE rejection, caller-transaction rollback atomicity, and zero-baseline ledger-to-balance reconciliation. These new checks are code-reviewed but remain unverified until the integration CI job passes on the PR head. Failure injection at the wider sale/payment/outbox transaction boundary and production-schema trigger verification remain release gates.
+- The existing integration suite covers service-level atomic movement, idempotent replay, conflicting key reuse, reservation bounds, receipt replay, POS checkout/payment/cancellation journal entries, and concurrent same-key/distinct-key operations. PR #377 (`5546bfb4f090e9227cacf2a357faa5c185278994`) added PostgreSQL trigger tests for UPDATE/DELETE/TRUNCATE rejection, caller-transaction rollback atomicity, and zero-baseline ledger-to-balance reconciliation. The PR was merged; its CI run completed successfully, including Integration Tests, Unit Tests, Security Scan, CPython 3.15 compatibility, and RAG Safety Regression. This verifies those checks on the PR head, not the production schema or deployment. Failure injection at the wider sale/payment/outbox transaction boundary and production-schema trigger verification remain release gates.
 - Verify the migration against a clean PostgreSQL database and the existing production schema before rollout; do not infer production migration success from the migration file alone.
 - Add an operator-approved opening-balance process for legacy stock. Do not fabricate historical movements from unverified balances.
 - Add lot archival/closure semantics before removing historical lots from operational views.
