@@ -126,7 +126,7 @@ GitHub Codespace
       +--> configured LLM provider / Ollama
 ```
 
-Codespaces is a development environment. The manually triggered FastAPI Cloud GitHub Actions workflow deploys the public Demo only. Production application releases target the pharmacy server through the reviewed Ansible playbooks; real Production inventory, credentials, host access and approvals remain operator-controlled.
+Codespaces is a development environment. A push to `main` automatically triggers the FastAPI Cloud GitHub Actions workflow for the public Demo after its configured gates pass; `workflow_dispatch` from `main` is an explicit manual alternative. The narrowly allowlisted pre-merge path is restricted to the same-repository, non-Draft `feat/agentic-testing-demo` PR and its exact-head checks. Production application releases target the pharmacy server through the reviewed Ansible playbooks; real Production inventory, credentials, host access and approvals remain operator-controlled.
 
 ## 8. Troubleshooting
 
