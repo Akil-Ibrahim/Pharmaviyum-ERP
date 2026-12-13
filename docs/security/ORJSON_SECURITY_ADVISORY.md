@@ -1,7 +1,7 @@
 # Security Advisory: `orjson` dependency exposure
 
 **Status:** Mitigated on `main`; temporary compatibility fork requires lifecycle monitoring  
-**Reviewed:** 2026-12-11  
+**Reviewed:** 2026-12-13  
 **Original finding:** pre-remediation dependency graph reviewed in PR #485. **Mitigation:** merged in PR #493 (`8ae0b23b0a948baca9fe68028d47965325d23684`).  
 **Scope:** Python dependency graph used by the Pharmaviyum application and CI
 
@@ -61,7 +61,7 @@ Use the current official Trail of Bits migration instructions as the source of t
 
 ### Long-term direction
 
-Prefer removing the dependency on the orjson API where practical, using the Python standard-library `json` module or `pydantic_core` when their semantics and performance satisfy the consuming code. For third-party libraries that still require orjson, track upstream support and reassess the compatibility fork before its stated maintenance window ends.
+Prefer removing the dependency on the orjson API where practical. The updated Trail of Bits recommendation is to use the Python standard-library `json` module or `jiter` when their APIs and performance satisfy the consuming code; evaluate parsing and serialization requirements separately rather than assuming either is a drop-in replacement. For third-party libraries that still require orjson, track upstream support and reassess the compatibility fork before its stated maintenance window ends.
 
 ## Required acceptance evidence
 
@@ -85,7 +85,7 @@ PR #493 merged the temporary `meteorjson[orjson]` compatibility mitigation to `m
 
 ## References
 
-- [Trail of Bits: Unpatched critical vulnerabilities in orjson (2026-12-10)](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)
+- [Trail of Bits: Unpatched critical vulnerabilities in orjson (2026-12-10; recommendation updated 2026-12-11)](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)
 - [CERT/CC VU#691395](https://kb.cert.org/vuls/id/691395)
 - [Trail of Bits meteorjson repository and migration guide](https://github.com/trailofbits/meteorjson)
 - [meteorjson 3.13.0 release](https://github.com/trailofbits/meteorjson/releases/tag/v3.13.0)
