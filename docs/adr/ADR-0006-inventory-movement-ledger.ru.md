@@ -30,7 +30,7 @@ SaleItemAllocation хранит распределение партий по п�
 | Корректировка остатка | Endpoint с обязательными причиной, actor attribution и idempotency использует общий movement service. |
 | Удаление партии | Разрешено только при нулевых остатках и отсутствии истории движений. |
 
-Перечисленные API write paths больше не присваивают физический остаток или резерв напрямую вне общего movement service. Demo seed script создаёт синтетические opening balances через movement service и теперь аварийно завершается в production/staging. Однако повторный запуск в dev/test всё ещё может переписывать синтетические балансы напрямую; его нельзя запускать повторно после появления операционных движений до отдельного исправления seed lifecycle. Production opening balance требует отдельно утверждённой аудируемой процедуры миграции и reconciliation.
+Перечисленные API write paths больше не присваивают физический остаток или резерв напрямую вне общего movement service. Demo seed script создаёт синтетические opening balances через movement service и аварийно завершается в production/staging. Повторный запуск текущего seed path не перезаписывает существующие остатки Inventory или резервы; обновляются только настроенные метаданные партии и reorder level. Для новой Demo-партии создаётся идемпотентное opening movement. Это bootstrap для синтетической development/Demo-среды, а не процедура начального наполнения Production. Production opening balance требует отдельно утверждённой аудируемой процедуры миграции и reconciliation.
 
 ## Оставшиеся проверки и пробелы перед rollout
 
