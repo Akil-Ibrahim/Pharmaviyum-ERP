@@ -1,7 +1,7 @@
 # Уведомление безопасности: транзитивная зависимость `orjson`
 
 **Статус:** риск устранён в `main`; требуется контроль жизненного цикла временного compatibility fork  
-**Проверено:** 2026-12-11  
+**Проверено:** 2026-12-13  
 **Исходное обнаружение:** dependency graph до исправления, проверенный в PR #485. **Исправление:** слито в PR #493 (`8ae0b23b0a948baca9fe68028d47965325d23684`).  
 **Область:** Python dependency graph приложения Pharmaviyum и CI
 
@@ -60,7 +60,7 @@ exclude-dependencies = ["orjson"]
 
 ### Долгосрочное направление
 
-Там, где это практически возможно, следует отказаться от зависимости на API orjson в пользу стандартного модуля Python `json` или `pydantic_core`, если их семантика и производительность подходят потребителям. Для сторонних библиотек, которые пока требуют orjson, необходимо отслеживать поддержку и пересмотреть использование compatibility fork до завершения заявленного периода сопровождения.
+Там, где это практически возможно, следует отказаться от зависимости на API orjson. Обновлённая рекомендация Trail of Bits — использовать стандартный модуль Python `json` или `jiter`, если их API и производительность соответствуют требованиям потребителей. Требования к parsing и serialization следует оценивать отдельно, не считая эти варианты полной заменой API orjson без проверки. Для сторонних библиотек, которые пока требуют orjson, необходимо отслеживать поддержку и пересмотреть использование compatibility fork до завершения заявленного периода сопровождения.
 
 ## Критерии приёмки
 
@@ -84,7 +84,7 @@ PR #493 перенёс временную compatibility mitigation `meteorjson[o
 
 ## Источники
 
-- [Trail of Bits: Unpatched critical vulnerabilities in orjson (2026-12-10)](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)
+- [Trail of Bits: Unpatched critical vulnerabilities in orjson (2026-12-10; рекомендация обновлена 2026-12-11)](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)
 - [CERT/CC VU#691395](https://kb.cert.org/vuls/id/691395)
 - [Репозиторий meteorjson и migration guide от Trail of Bits](https://github.com/trailofbits/meteorjson)
 - [Релиз meteorjson 3.13.0](https://github.com/trailofbits/meteorjson/releases/tag/v3.13.0)
