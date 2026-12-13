@@ -100,7 +100,7 @@ GitHub Codespace
       +--> configured LLM provider / Ollama
 ```
 
-Codespaces — среда разработки. Вручную запускаемый GitHub Actions workflow FastAPI Cloud развёртывает только публичную Demo. Релизы Production-приложения выполняются на аптечном сервере через проверенные Ansible playbooks; реальные Production inventory, credentials, host access и approvals остаются под контролем оператора.
+Codespaces — среда разработки. Push в `main` автоматически запускает GitHub Actions workflow FastAPI Cloud для публичной Demo после прохождения настроенных gates; `workflow_dispatch` из `main` — явно запрошенная ручная альтернатива. Строго ограниченный pre-merge путь доступен только для non-Draft PR `feat/agentic-testing-demo` из этого же репозитория и после проверок точного head SHA. Релизы Production-приложения выполняются на аптечном сервере через проверенные Ansible playbooks; реальные Production inventory, credentials, host access и approvals остаются под контролем оператора.
 
 ## 8. Устранение неполадок
 
