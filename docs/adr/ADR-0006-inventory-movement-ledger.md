@@ -30,7 +30,7 @@ The append-only ledger has been introduced in the codebase. This is a code-level
 | Inventory adjustment | A reasoned, actor-attributed, idempotent adjustment endpoint uses the shared movement service. |
 | Lot deletion | Requires zero balances and no movement history. |
 
-The API write paths above no longer directly assign on-hand or reserved balances outside the shared movement service. Demo seeding creates synthetic opening balances through the movement service and now fails closed in production/staging. However, a repeated dev/test seed run can still rewrite synthetic balances directly; do not rerun it after operational movements exist until the seed lifecycle is corrected. Production opening balances require a separately approved, auditable migration/reconciliation process.
+The API write paths above no longer directly assign on-hand or reserved balances outside the shared movement service. Demo seeding creates synthetic opening balances through the movement service and fails closed in production/staging. Re-running the current seed path does not overwrite existing inventory balances or reservations; it refreshes only the configured lot metadata and reorder level. Newly created demo lots receive an idempotent opening movement. This is a synthetic development/Demo bootstrap, not a Production opening-balance process. Production opening balances require a separately approved, auditable migration/reconciliation procedure.
 
 ## Remaining validation and rollout gaps
 
