@@ -6,10 +6,10 @@
 
 ## С чего начать
 
-| Экосистема продуктов | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | Pharmaviyum ERP, интегрированный Mortarium AI и границы VERIDARIUM |
-| VERIDARIUM — Engineering the Flow of Quality | [Полное описание продукта и инженерной модели](./quality/VERIDARIUM.ru.md) · [Руководство по реализации](./ai/agentic-testing-demo.md) · [Архитектура Run API и Evidence](./quality/VERIDARIUM_RUN_API_ARCHITECTURE.ru.md) · [Матрица приёмки выполнения](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.ru.md) · [Философия бренда](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | [English canonical guide](./quality/VERIDARIUM.md) | Quality Engineering, Agentic Testing, жизненный цикл качества, доказательства и human review |
 | Раздел | Русская версия | Английский оригинал | Содержание |
 |---|---|---|---|
+| Экосистема продуктов | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | Pharmaviyum ERP, интегрированный Mortarium AI и границы VERIDARIUM |
+| VERIDARIUM — Engineering the Flow of Quality | [Полное описание продукта и инженерной модели](./quality/VERIDARIUM.ru.md) · [Архитектура Run API и Evidence](./quality/VERIDARIUM_RUN_API_ARCHITECTURE.ru.md) · [Матрица приёмки выполнения](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.ru.md) | [English canonical guide](./quality/VERIDARIUM.md) · [Product implementation guide](./ai/agentic-testing-demo.md) · [Backend implementation audit](./quality/VERIDARIUM_BACKEND_AUDIT_2026-11-29.md) | Quality Engineering, Agentic Testing, жизненный цикл качества, доказательства и human review |
 | Инженерное руководство | [Инженерный справочник](./ENGINEERING_HANDBOOK.ru.md) · [Политика документации](./DOCUMENTATION_GOVERNANCE.md) | [Engineering Handbook](./ENGINEERING_HANDBOOK.md) | Жизненный цикл изменений, архитектурные инварианты, проверка, безопасность и release paths |
 | Безопасность зависимостей | [Уведомление безопасности ORJSON](./security/ORJSON_SECURITY_ADVISORY.ru.md) · [Запись о миграции ORJSON](./security/ORJSON_MIGRATION.md) | [ORJSON Security Advisory](./security/ORJSON_SECURITY_ADVISORY.md) | Историческая уязвимость, mitigation, оставшиеся assurance-задачи и срок сопровождения временного fork |
 | Технологии | [Стек и глоссарий](./technology-stack.ru.md) | [Technology Stack & Glossary](./technology-stack.md) | Определения технологий, роли в архитектуре, версии и управление зависимостями |
