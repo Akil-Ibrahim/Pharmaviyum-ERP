@@ -4,7 +4,7 @@
 
 # Pharmaviyum — Pharmacy ERP/CRM
 
-![Demo](https://img.shields.io/badge/Demo-Safe-green) ![NDA](https://img.shields.io/badge/NDA-Yes-blue) ![Python](https://img.shields.io/badge/Python-3.15.0-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.164.0-009688) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue) ![React](https://img.shields.io/badge/React-19.3.1-61DAFB) ![Vite](https://img.shields.io/badge/Vite-8.3.8-646CFF)
+![Demo](https://img.shields.io/badge/Demo-Safe-green) ![NDA](https://img.shields.io/badge/NDA-Yes-blue) ![Python](https://img.shields.io/badge/Python-3.15.0-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.168.0-009688) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue) ![React](https://img.shields.io/badge/React-19.3.1-61DAFB) ![Vite](https://img.shields.io/badge/Vite-8.3.8-646CFF)
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -36,7 +36,42 @@ The platform brings connected workflows for patients, prescriptions, product ref
 
 Its pilot-first approach is intended to support gradual adoption alongside existing pharmacy systems, rather than requiring an immediate replacement.
 
-The canonical integration branch is `main`. Changes are reviewed through pull requests and validated by GitHub Actions before merge. A push to `main` automatically starts the gated public Demo deployment workflow; `workflow_dispatch` is also available for an explicitly requested run. Production releases use the reviewed Ansible playbooks to deploy the same application technology stack to the pharmacy server; live host inventory, per-site credentials and execution approvals remain under operator control.
+The canonical integration branch is `main`. Changes are reviewed through pull requests and validated by GitHub Actions before merge. A push to `main` automatically starts the gated public Demo deployment workflow; `workflow_dispatch` remains available for explicitly requested runs. Production releases use the reviewed Ansible playbooks to deploy the same application technology stack to the pharmacy server; live host inventory, per-site credentials and execution approvals remain under operator control.
+
+## Quick Start
+
+The following path starts the repository's local Docker Compose development environment. It is not a Production deployment.
+
+### Prerequisites
+
+- Git
+- Docker Engine and Docker Compose v2
+- Sufficient disk space for the application and supporting service images
+
+For native backend/frontend development, also install the pinned CPython version from `.python-version`, `uv`, and Bun.
+
+### Start the local stack
+
+```bash
+git clone https://github.com/Akil-Ibrahim/Pharmaviyum-ERP.git
+cd Pharmaviyum-ERP
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+Review `.env` before starting. The tracked example is for local development only; replace any sample values before using external services. Docker Compose provisions disposable local services and must never be pointed at Demo or Production databases, Redis instances, credentials, or patient data.
+
+### Verify the application
+
+- API documentation: http://localhost:8000/docs
+- OpenAPI schema: http://localhost:8000/openapi.json
+- Mailpit UI: http://localhost:8025
+- Jaeger UI: http://localhost:16686
+
+Inspect startup logs with `docker compose logs -f api`. Stop the stack with `docker compose down`; this preserves named volumes. Use `docker compose down -v` only when you intentionally want to delete local persistent data.
+
+For the full configuration contract, troubleshooting steps, native development workflow, and test commands, use the [Environment Setup guide](docs/guides/ENVIRONMENT_SETUP.md) and [Development & Testing handbook](docs/guides/DEVELOPMENT_AND_TESTING.md).
 
 ## At a Glance
 
@@ -48,16 +83,18 @@ The canonical integration branch is `main`. Changes are reviewed through pull re
 
 ## Demo System Access
 
-Use the demo environment to review the current Pharmaviyum system status:
+- **Public Demo:** https://pharmaviyum-erp.fastapicloud.dev
+- **System status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
 
-- **System Status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
+Demo access is intentionally not published in this repository. Request an authorized, temporary Demo account through the project owner. The public Demo is isolated and must contain synthetic data only; never enter real patient, prescription, customer, pharmacy, or other confidential information.
 
-**Demo access:** Credentials are not published in this repository. A shared Demo credential was previously present in Git history; removing it from the current README does not revoke it. Hosted credential rotation, rejection of the old value and authentication-log review are not yet verified in this repository. Do not assume the historical credential is invalid. Issue [#489](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/489) remains an operator-owned security gate until rotation and verification evidence are recorded without secret values. Request a temporary, individually scoped Demo account through an approved channel. Use synthetic data only; never enter real patient, prescription, customer, or other confidential information.
+**Credential hygiene:** credentials previously exposed in repository history must be revoked or rotated at the identity provider. Removing a credential from the current README does not remove it from Git history or existing clones.
 
 ## Contents
 
 - [Product Ecosystem](#product-ecosystem)
 - [Overview](#overview)
+- [Quick Start](#quick-start)
 - [Repository Structure](#repository-structure)
 - [Core Pharmacy Workflow](#core-pharmacy-workflow)
 - [Core Capabilities](#core-capabilities)
@@ -69,7 +106,6 @@ Use the demo environment to review the current Pharmaviyum system status:
 - [Pharmacy Edge Automation](#pharmacy-edge-automation-ansible)
 - [Project Structure](#project-structure)
 - [Deployment](#deployment)
-- [Quick Start](#quick-start)
 - [Development](#development)
 - [Quality & CI](#quality--ci)
 - [Testing](#testing)
@@ -265,7 +301,7 @@ The pharmacist remains the professional decision-maker. Mortarium provides decis
                            Celery worker
 ```
 
-The main backend lives under `src/pharmaviyum`.
+The main backend lives under `src/pharmaviyum`. For component responsibilities, trust boundaries, deployment topology, and the Central/Edge model, see the [Architecture Vision](docs/architecture/pharmaviyum-architecture.en.md) and its [Russian version](docs/architecture/pharmaviyum-architecture.ru.md).
 
 The application combines a FastAPI backend, PostgreSQL/pgvector, Redis-compatible caching/state infrastructure, a React frontend, background processing, and the Mortarium AI/RAG layer.
 
@@ -356,31 +392,17 @@ The repository is organized by responsibility, with clear boundaries between app
 
 For directory ownership, root-level configuration rules, and safe file-movement procedures, use the canonical [Repository Structure Guide](docs/architecture/repository-structure.md) · [Русская версия](docs/architecture/repository-structure.ru.md).
 
+## Demo System Status
+
+Open the public Demo system status page:
+
+- **Demo system status:** https://pharmaviyum-erp.fastapicloud.dev/system-status
+- **Demo access:** Use the public Demo test account listed above. Production access and credentials are managed separately and are not part of this repository.
+
 ## Deployment
 
-The public Demo application is hosted on **FastAPI Cloud**. Production uses the same application technology stack and is deployed to the pharmacy server through **Ansible**. Real Production host details, inventory and credentials remain private and are never committed. See the [deployment boundary](docs/deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) and [Pharmacy Edge Ansible rollout plan](docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md).
+The public Demo application is hosted at https://pharmaviyum-erp.fastapicloud.dev on **FastAPI Cloud**. This is the Demo endpoint, not a Production endpoint. Production uses the same application technology stack and is deployed to the pharmacy server through **Ansible**. Real Production host details, inventory and credentials remain private and are never committed. See the [deployment boundary](docs/deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) and [Pharmacy Edge Ansible rollout plan](docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md).
 
-## Quick Start
-
-The quickest reproducible local setup uses Docker Compose. This starts the local development stack; it is not a Production deployment.
-
-```bash
-cp .env.example .env
-docker compose up --build -d
-docker compose exec ollama ollama pull qwen3.5:9b
-docker compose exec ollama ollama pull mxbai-embed-large
-```
-
-Verify the API and open the interactive API documentation:
-
-```bash
-curl --fail http://localhost:8000/health
-```
-
-- API: `http://localhost:8000`
-- OpenAPI / Swagger UI: `http://localhost:8000/docs`
-
-On a fresh `ollama_data` volume, the first startup does not contain the configured models. The two `ollama pull` commands above download the default chat model (`qwen3.5:9b`) and embedding model (`mxbai-embed-large`); wait for both downloads to finish before testing chat or retrieval. If you override `OLLAMA_FAST_MODEL`, `OLLAMA_MAIN_MODEL`, `OLLAMA_COMPLEX_MODEL`, or `OLLAMA_EMBEDDING_MODEL` in `.env`, pull the corresponding model names instead. The Compose API service applies Alembic migrations during local container startup. The checked-in Compose API configuration wires the local Ollama service; it does not currently forward cloud-provider selection or API-key variables from `.env` into the API container. Therefore, adding a cloud provider key to `.env` alone does not enable cloud LLM calls in this Compose profile. Use the documented local Ollama configuration, or separately update and validate Compose environment wiring before using a cloud provider. Never commit `.env` or provider credentials. For GitHub Codespaces, use the dedicated [Codespaces guide](docs/guides/CODESPACES_GUIDE.md), which documents its own setup and verification flow.
 ## Development
 
 ### Prerequisites
@@ -482,9 +504,7 @@ Local Compose is disposable and must not be treated as the hosted data plane. Ph
 Start the development stack with:
 
 ```bash
-docker compose up --build -d
-docker compose exec ollama ollama pull qwen3.5:9b
-docker compose exec ollama ollama pull mxbai-embed-large
+docker compose up --build
 ```
 
 The React frontend can be developed separately using the frontend commands above.
@@ -519,9 +539,11 @@ The development approach is **pilot-first**: where appropriate, Pharmaviyum can 
 
 ## Documentation
 
+- **Engineering handbook:** [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md)
+- **Security advisory:** [orjson dependency security advisory](docs/security/ORJSON_SECURITY_ADVISORY.md)
+
 Browse the documentation in your preferred language. Repository-wide documentation rules, evidence labels and the Demo/Production boundary are defined in [Documentation Governance](docs/DOCUMENTATION_GOVERNANCE.md):
 
-- **Engineering handbook:** [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md)
 - **English:** [Engineering documentation index](docs/README.md)
 - **Русский:** [Индекс инженерной документации](docs/README.ru.md)
 

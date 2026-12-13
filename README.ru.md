@@ -6,7 +6,7 @@
 
 # Pharmaviyum — аптечная ERP/CRM-система
 
-![Demo](https://img.shields.io/badge/Demo-Safe-green) ![NDA](https://img.shields.io/badge/NDA-Yes-blue) ![Python](https://img.shields.io/badge/Python-3.15.0-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.164.0-009688) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue) ![React](https://img.shields.io/badge/React-19.3.1-61DAFB) ![Vite](https://img.shields.io/badge/Vite-8.3.8-646CFF)
+![Demo](https://img.shields.io/badge/Demo-Safe-green) ![NDA](https://img.shields.io/badge/NDA-Yes-blue) ![Python](https://img.shields.io/badge/Python-3.15.0-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.168.0-009688) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue) ![React](https://img.shields.io/badge/React-19.3.1-61DAFB) ![Vite](https://img.shields.io/badge/Vite-8.3.8-646CFF)
 
 [English](README.md) · **Русский**
 
@@ -38,7 +38,42 @@ VERIDARIUM используется для повышения качества P
 
 Подход pilot-first предполагает постепенное внедрение платформы параллельно с существующими аптечными системами, а не их немедленную замену.
 
-Каноническая интеграционная ветка — `main`. Изменения проходят проверку через Pull Request и GitHub Actions до слияния. Push в `main` автоматически запускает gated workflow развёртывания публичной Demo; для явно запрошенного запуска также доступен `workflow_dispatch`. Production-релизы выполняются через проверенные Ansible playbooks на аптечном сервере с тем же технологическим стеком приложения; реальные host inventory, per-site credentials и approvals выполнения остаются под контролем оператора.
+Каноническая интеграционная ветка — `main`. Изменения проходят проверку через Pull Request и GitHub Actions до слияния. Push в `main` автоматически запускает gated workflow развёртывания публичной Demo; `workflow_dispatch` остаётся доступен для явно запрошенного запуска. Production-релизы выполняются через проверенные Ansible playbooks на аптечном сервере с тем же технологическим стеком приложения; реальные host inventory, per-site credentials и approvals выполнения остаются под контролем оператора.
+
+## Быстрый запуск
+
+Следующая инструкция запускает локальное development-окружение из Docker Compose. Это не Production-развёртывание.
+
+### Предварительные требования
+
+- Git
+- Docker Engine и Docker Compose v2
+- Достаточно места на диске для образов приложения и вспомогательных сервисов
+
+Для нативной разработки backend/frontend дополнительно установите закреплённую в `.python-version` версию CPython, `uv` и Bun.
+
+### Запуск локального стека
+
+```bash
+git clone https://github.com/Akil-Ibrahim/Pharmaviyum-ERP.git
+cd Pharmaviyum-ERP
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+Перед запуском проверьте `.env`. Шаблон предназначен только для локальной разработки; замените демонстрационные значения при подключении внешних сервисов. Docker Compose создаёт временное локальное окружение. Не подключайте его к базам данных, Redis, credentials или данным пациентов из Demo/Production.
+
+### Проверка приложения
+
+- Документация API: http://localhost:8000/docs
+- OpenAPI schema: http://localhost:8000/openapi.json
+- Интерфейс Mailpit: http://localhost:8025
+- Интерфейс Jaeger: http://localhost:16686
+
+Просмотр логов запуска: `docker compose logs -f api`. Остановка стека: `docker compose down` — именованные volumes сохраняются. Используйте `docker compose down -v` только если намеренно удаляете локальные persistent-данные.
+
+Полная конфигурация, диагностика, нативный workflow разработки и команды тестирования описаны в [руководстве по настройке окружения](docs/guides/ENVIRONMENT_SETUP.ru.md) и [руководстве по разработке и тестированию](docs/guides/DEVELOPMENT_AND_TESTING.ru.md).
 
 ## Кратко о проекте
 
@@ -50,16 +85,18 @@ VERIDARIUM используется для повышения качества P
 
 ## Доступ к демо-системе
 
-Используйте демо-окружение, чтобы посмотреть текущий статус Pharmaviyum:
-
+- **Публичная Demo:** https://pharmaviyum-erp.fastapicloud.dev
 - **Статус системы:** https://pharmaviyum-erp.fastapicloud.dev/system-status
 
-**Доступ к Demo:** учётные данные не публикуются в этом репозитории. Запросите временную Demo-учётную запись с индивидуальными правами у сопровождающего репозитория через согласованный канал. Ранее общий Demo credential был опубликован в Git history; удаление из текущих файлов не отзывает его. Ротация hosted credential, проверка отказа старого значения и анализ authentication logs пока не подтверждены. Issue #489 остаётся открытым security gate до завершения этих операторских действий. Используйте только синтетические данные; не вводите реальные данные пациентов, рецепты, сведения о клиентах или другую конфиденциальную информацию.
+Учётные данные Demo намеренно не публикуются в репозитории. Для доступа запросите временную авторизованную учётную запись у владельца проекта. Публичная Demo изолирована и должна содержать только синтетические данные. Не вводите реальные данные пациентов, рецепты, сведения о клиентах, аптеках или другую конфиденциальную информацию.
+
+**Гигиена учётных данных:** ранее опубликованные в истории репозитория credentials необходимо отозвать или заменить у поставщика аутентификации. Удаление секрета из текущей версии README не удаляет его из Git history и уже существующих клонов.
 
 ## Содержание
 
 - [Экосистема продуктов](#экосистема-продуктов)
 - [Обзор](#обзор)
+- [Быстрый запуск](#быстрый-запуск)
 - [Структура репозитория](#структура-репозитория)
 - [Основной аптечный процесс](#основной-аптечный-процесс)
 - [Основные возможности](#основные-возможности)
@@ -71,7 +108,6 @@ VERIDARIUM используется для повышения качества P
 - [Автоматизация Pharmacy Edge](#автоматизация-pharmacy-edge-ansible)
 - [Структура проекта](#структура-проекта)
 - [Развёртывание](#развёртывание)
-- [Быстрый запуск](#быстрый-запуск)
 - [Разработка](#разработка)
 - [Качество и CI](#качество-и-ci)
 - [Тестирование](#тестирование)
@@ -381,29 +417,8 @@ AI-слой находится в `src/pharmaviyum/ai` и предоставля
 
 ## Развёртывание
 
-Публичная Demo размещается в **FastAPI Cloud**. Production использует тот же технологический стек приложения и развёртывается на аптечном сервере через **Ansible**. Реальные Production host details, inventory и credentials остаются закрытыми и никогда не коммитятся. См. [границу развёртывания](docs/deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.ru.md) и [план Ansible rollout Pharmacy Edge](docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md).
+Публичная Demo размещается по адресу https://pharmaviyum-erp.fastapicloud.dev на **FastAPI Cloud**. Это адрес Demo, а не Production. Production использует тот же технологический стек приложения и развёртывается на аптечном сервере через **Ansible**. Реальные Production host details, inventory и credentials остаются закрытыми и никогда не коммитятся. См. [границу развёртывания](docs/deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.ru.md) и [план Ansible rollout Pharmacy Edge](docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md).
 
-## Быстрый запуск
-
-Для воспроизводимого локального запуска используйте Docker Compose. Эта конфигурация предназначена для разработки и не является Production-развёртыванием.
-
-```bash
-cp .env.example .env
-docker compose up --build -d
-docker compose exec ollama ollama pull qwen3.5:9b
-docker compose exec ollama ollama pull mxbai-embed-large
-```
-
-Проверьте API:
-
-```bash
-curl --fail http://localhost:8000/health
-```
-
-- API: `http://localhost:8000`
-- OpenAPI / Swagger UI: `http://localhost:8000/docs`
-
-При первом запуске с пустым volume `ollama_data` настроенные модели ещё не загружены. Две команды `ollama pull` выше скачивают стандартную chat-модель (`qwen3.5:9b`) и embedding-модель (`mxbai-embed-large`); дождитесь завершения обеих загрузок до проверки чата и retrieval. Если в `.env` переопределены `OLLAMA_FAST_MODEL`, `OLLAMA_MAIN_MODEL`, `OLLAMA_COMPLEX_MODEL` или `OLLAMA_EMBEDDING_MODEL`, скачайте соответствующие имена моделей. При локальном запуске Compose API применяет миграции Alembic во время старта контейнера. Текущая конфигурация Compose передаёт API-контейнеру параметры локального Ollama, но пока не передаёт из `.env` настройки выбора облачного провайдера и его API-ключи. Поэтому одного добавления ключа облачного провайдера в `.env` недостаточно для включения облачных LLM-вызовов в этом Compose-профиле. Используйте документированную локальную конфигурацию Ollama либо отдельно измените и проверьте передачу переменных Compose перед использованием облачного провайдера. Не коммитьте `.env` и credentials провайдеров. Для GitHub Codespaces используйте отдельное [руководство по Codespaces](docs/guides/CODESPACES_GUIDE.ru.md), где описаны соответствующие настройка и проверки.
 ## Разработка
 
 ### Требования
@@ -505,9 +520,7 @@ bun run build
 Запуск локального стека:
 
 ```bash
-docker compose up --build -d
-docker compose exec ollama ollama pull qwen3.5:9b
-docker compose exec ollama ollama pull mxbai-embed-large
+docker compose up --build
 ```
 
 React frontend можно запускать отдельно командами, указанными выше.
@@ -542,7 +555,10 @@ React frontend можно запускать отдельно командами
 
 ## Документация
 
-Краткая точка входа для разработки, review, тестирования, безопасности и release gates: [Инженерный справочник](docs/ENGINEERING_HANDBOOK.ru.md). Историческая уязвимость зависимости и оставшиеся assurance-задачи описаны в [уведомлении безопасности orjson](docs/security/ORJSON_SECURITY_ADVISORY.ru.md). Полный каталог инженерной документации доступен в [русском индексе документации](docs/README.ru.md). Английский оригинал: [Documentation index](docs/README.md). Общие правила ведения документации и единой правды описаны в [Политике документации](docs/DOCUMENTATION_GOVERNANCE.md).
+- **Инженерный справочник:** [English](docs/ENGINEERING_HANDBOOK.md) · [Русская версия](docs/ENGINEERING_HANDBOOK.ru.md)
+- **Уведомление безопасности:** [orjson](docs/security/ORJSON_SECURITY_ADVISORY.ru.md) · [English](docs/security/ORJSON_SECURITY_ADVISORY.md)
+
+Полный каталог инженерной документации доступен в [русском индексе документации](docs/README.ru.md). Английский оригинал: [Documentation index](docs/README.md). Общие правила ведения документации и единой правды описаны в [Политике документации](docs/DOCUMENTATION_GOVERNANCE.md).
 
 | Раздел | Русская версия | Английский оригинал | Содержание |
 |---|---|---|---|

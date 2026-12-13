@@ -9,8 +9,6 @@ type DataTableToolbarProps<TData> = {
   table: Table<TData>
   searchPlaceholder?: string
   searchKey?: string
-  searchInputValue?: string
-  onSearchInputChange?: (value: string) => void
   filters?: {
     columnId: string
     title: string
@@ -26,24 +24,18 @@ export function DataTableToolbar<TData>({
   table,
   searchPlaceholder = 'Filter...',
   searchKey,
-  searchInputValue,
-  onSearchInputChange,
   filters = [],
 }: DataTableToolbarProps<TData>) {
   const searchColumn = searchKey ? table.getColumn(searchKey) : undefined
   const searchValue = searchKey
     ? ((searchColumn?.getFilterValue() as string) ?? '')
-    : (searchInputValue ?? ((table.getState().globalFilter as string) ?? ''))
+    : ((table.getState().globalFilter as string) ?? '')
   const isFiltered =
     table.getState().columnFilters.length > 0 || Boolean(searchValue)
 
   const setSearchValue = (value: string) => {
     if (searchKey) {
       searchColumn?.setFilterValue(value)
-      return
-    }
-    if (onSearchInputChange) {
-      onSearchInputChange(value)
       return
     }
     table.setGlobalFilter(value)
