@@ -50,7 +50,7 @@ Required integration sequence using synthetic records and disposable services:
 
 ADR-0006 has a shared movement service and migrated core POS/admin write paths. PR #377 merged PostgreSQL trigger immutability, caller-transaction rollback and ledger reconciliation tests; all CI jobs on its PR head passed. Remaining work is not a blank-slate implementation: close lifecycle gaps and obtain operational evidence.
 
-- Complete the remaining write-path and lifecycle coverage for receipts, sales, returns, adjustments and transfers:
+Remaining acceptance scope:
 
 - Append-only movement records for receipts, sales, returns, adjustments and transfers.
 - Atomic transaction boundary between the business command, stock projection and outbox event.
