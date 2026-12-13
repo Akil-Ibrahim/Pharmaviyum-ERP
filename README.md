@@ -172,7 +172,7 @@ The [documentation index](docs/README.md) is the entry point to the detailed eng
 
 Pharmaviyum is under active development. The public repository and Demo are intended for technical evaluation and demonstration; they must not be treated as proof that every described capability is production-ready or compliant with a particular jurisdiction.
 
-Use synthetic data in development and Demo environments. Protect secrets, patient information, and operational credentials. Report security concerns privately in accordance with [SECURITY.md](SECURITY.md), if present, or contact the project owner.
+Use synthetic data in development and Demo environments. Protect secrets, patient information, and operational credentials. Report security concerns privately to the project owner; do not publish exploitable vulnerability details in public issues.
 
 ## Intellectual property
 
