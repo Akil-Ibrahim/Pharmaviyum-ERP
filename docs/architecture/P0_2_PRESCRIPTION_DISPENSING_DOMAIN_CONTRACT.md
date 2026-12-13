@@ -1,7 +1,9 @@
 # P0.2 — Patient, Prescription and Dispensing Domain Contract
 
-**Status:** proposed domain contract; implementation not started  
-**Source baseline:** `main` at `7a1534e0dd3442480a9956c16ff414a64310c41a` (2026-11-21)  
+**Status:** proposed domain contract; end-to-end prescription dispensing workflow not implemented in the reviewed source revision  
+**Original source baseline:** `main` at `7a1534e0dd3442480a9956c16ff414a64310c41a` (2026-11-21)  
+**Last source revalidation:** `main` at `fc1a2260bceb389fe43755c512ef4adf8c3653da` (2026-12-14)  
+**Revalidated surfaces:** `models/prescription.py`, `models/pos.py`, `api/v1/pharmacy_entities.py`, `api/v1/endpoints/prescriptions.py`, and `ai/mcp/tools/prescription_verification.py`. The model and route gaps below remain present at this revision.  
 **Scope:** canonical patient/prescription/sale linkage, pharmacist authorization, dispensing ledger, transaction semantics and acceptance tests.
 
 This document is a design gate for P0.2. It is not evidence that prescription dispensing is implemented, clinically validated, legally compliant in any jurisdiction, or production-ready.
