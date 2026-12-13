@@ -36,7 +36,7 @@ The platform brings connected workflows for patients, prescriptions, product ref
 
 Its pilot-first approach is intended to support gradual adoption alongside existing pharmacy systems, rather than requiring an immediate replacement.
 
-The canonical integration branch is `main`. Changes are reviewed through pull requests and validated by GitHub Actions before merge. Public Demo releases are manually dispatched to FastAPI Cloud. Production releases use the reviewed Ansible playbooks to deploy the same application technology stack to the pharmacy server; live host inventory, per-site credentials and execution approvals remain under operator control.
+The canonical integration branch is `main`. Changes are reviewed through pull requests and validated by GitHub Actions before merge. A push to `main` automatically starts the gated public Demo deployment workflow; `workflow_dispatch` remains available for explicitly requested runs. Production releases use the reviewed Ansible playbooks to deploy the same application technology stack to the pharmacy server; live host inventory, per-site credentials and execution approvals remain under operator control.
 
 ## Quick Start
 
@@ -538,6 +538,9 @@ The project is under active engineering development. Current work focuses on har
 The development approach is **pilot-first**: where appropriate, Pharmaviyum can integrate alongside existing pharmacy ERP systems before broader replacement or migration decisions.
 
 ## Documentation
+
+- **Engineering handbook:** [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md)
+- **Security advisory:** [orjson dependency security advisory](docs/security/ORJSON_SECURITY_ADVISORY.md)
 
 Browse the documentation in your preferred language. Repository-wide documentation rules, evidence labels and the Demo/Production boundary are defined in [Documentation Governance](docs/DOCUMENTATION_GOVERNANCE.md):
 
