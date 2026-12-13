@@ -196,10 +196,11 @@ The workflow must not read Production credentials or target Production infrastru
 
 ### Demo release controls
 
-1. Merge a reviewed change to main after required CI checks pass.
-2. Manually dispatch Deploy Demo to FastAPI Cloud from main with an approved Demo change/ticket reference.
-3. Complete approval for the demo-pharmaviyum-erp environment if configured.
-4. Verify the exact deployed commit, staging runtime identity, CPython version, /health, /ready, frontend routes, invalid-auth handling and protected POS access.
+1. Merge a reviewed change to `main` after required CI checks pass.
+2. Monitor the automatically triggered Deploy Demo to FastAPI Cloud workflow for the exact `main` commit. Use `workflow_dispatch` from `main` only for an explicitly requested manual Demo deployment with an approved change/ticket reference.
+3. The optional pre-merge Demo path is restricted to the same-repository, non-Draft `feat/agentic-testing-demo` PR after it is marked ready for review; it checks the exact PR head SHA and targets Demo only.
+4. Complete approval for the `demo-pharmaviyum-erp` environment if configured.
+5. Verify the exact deployed commit, staging runtime identity, CPython version, `/health`, `/ready`, frontend routes, invalid-auth handling and protected POS access.
 
 The Demo deployment workflow does not run Alembic migrations. Demo schema changes require a separate approved operation and verified backup/restore path. Production application releases use the reviewed Ansible playbooks in this repository; database migrations remain a separately approved operation executed through the controlled Production procedure. Live credentials, site-specific inventory and execution approvals remain outside the public repository. See the [FastAPI Cloud Demo deployment runbook](../deployment/FASTAPI_CLOUD.md) and [Pharmacy Edge Ansible rollout](../devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md).
 ## 7. Edge / on-premises pharmacy installations
