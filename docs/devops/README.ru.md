@@ -14,15 +14,16 @@
 
 1. Pull request в main.
 2. GitHub Actions: CI, тесты, security и RAG evaluation.
-3. Merge после прохождения обязательных checks.
-4. Ручной запуск Demo-only deployment workflow для FastAPI Cloud.
-5. Проверка статуса deployment, логов и smoke tests.
+3. Опциональный pre-merge Demo deployment доступен только для единственного разрешённого PR `feat/agentic-testing-demo` из этого же репозитория и после прохождения exact-head gates.
+4. Merge после прохождения обязательных checks.
+5. Автоматический Demo deployment после push в `main`; `workflow_dispatch` из `main` — только явно запрошенная ручная альтернатива.
+6. Проверка статуса deployment, логов и smoke tests.
 
 FastAPI Cloud размещает только публичную Demo. Demo БД, cache и worker services должны быть подготовлены и эксплуатироваться согласно Demo deployment runbook. Production использует тот же технологический стек приложения на аптечном сервере; Ansible отвечает за конфигурацию инфраструктуры и выпуск приложения. Реальные Production inventory, per-site credentials и approvals остаются вне Git. Ansible rollout нельзя считать подтверждённым для Production до получения lab/pilot и site acceptance evidence.
 
 В репозитории также есть opt-in Compose stack мониторинга для контролируемых развёртываний. Nginx/edge, OpenTelemetry Collector, managed data services и multi-node orchestration — целевые возможности, а не утверждение, что они входят в текущую базовую конфигурацию.
 
-GitHub Actions — CI quality gate, а вручную запускаемый FastAPI Cloud workflow предназначен исключительно для публичной Demo. Public CI может проверять Ansible и собирать Demo images. Production images создаются из закрытого Production source в контролируемом Production release pipeline; проверенные Ansible playbooks развёртывают утверждённый immutable Production artifact на аптечных серверах после approval оператора. Public CI не должен подключаться к действующим аптечным host.
+GitHub Actions — CI quality gate. Push в `main` автоматически запускает deployment публичной Demo после прохождения настроенных CI, environment и runtime gates. Отдельный pre-merge deployment ограничен non-Draft PR `feat/agentic-testing-demo` из этого же repository и проверками его точного head SHA. `workflow_dispatch` из `main` — явно запрошенная ручная альтернатива. Все эти пути развёртывают только Demo. Public CI может проверять Ansible и собирать Demo images. Production images создаются из закрытого Production source в контролируемом Production release pipeline; проверенные Ansible playbooks развёртывают утверждённый immutable Production artifact на аптечных серверах после approval оператора. Public CI не должен подключаться к действующим аптечным host.
 
 ## Принципы production
 
