@@ -13,8 +13,9 @@ The current delivery chain is:
 ```text
 Pull request targeting main
     -> GitHub Actions CI / tests / security / RAG evaluation
+    -> optional pre-merge Demo deployment for the single allowlisted same-repository feat/agentic-testing-demo PR
     -> merge after required checks pass
-    -> manually triggered FastAPI Cloud Demo deployment workflow
+    -> automatic Demo deployment from main (workflow_dispatch is an explicit manual alternative)
     -> Demo deployment status, logs, and smoke checks
 
 Separate Production release path: reviewed Ansible playbooks -> operator-approved pharmacy-server rollout -> site-specific health, backup/restore and rollback acceptance.
@@ -24,7 +25,7 @@ FastAPI Cloud hosts the public Demo only. Demo database, cache and worker servic
 
 The current repository also contains an opt-in monitoring Compose stack for controlled deployments. Nginx/edge infrastructure, OpenTelemetry Collector, managed data services and multi-node orchestration are target capabilities, not assumptions about the current base deployment.
 
-GitHub Actions is the CI quality gate and the manually triggered FastAPI Cloud workflow is the public Demo deployment path only. Public CI may validate Ansible and build Demo images. Production images are produced from the private Production source by the controlled Production release pipeline; reviewed Ansible playbooks deploy the approved immutable Production artifact to pharmacy servers after operator approval. Public CI must not connect to live pharmacy hosts.
+GitHub Actions is the CI quality gate. A push to `main` automatically triggers the public Demo deployment after its configured CI, environment and runtime gates pass. A separate pre-merge deployment is restricted to the non-Draft, same-repository `feat/agentic-testing-demo` PR and its exact-head checks; `workflow_dispatch` from `main` is an explicit manual alternative. These paths deploy Demo only. Public CI may validate Ansible and build Demo images. Production images are produced from the private Production source by the controlled Production release pipeline; reviewed Ansible playbooks deploy the approved immutable Production artifact to pharmacy servers after operator approval. Public CI must not connect to live pharmacy hosts.
 
 ## Target production principles
 
