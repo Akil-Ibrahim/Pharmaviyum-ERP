@@ -99,7 +99,7 @@
 
 ## 6.1 Статус merge governance в GitHub
 
-Последняя read-only инвентаризация ruleset зафиксировала, что активный `protect-main` требует pull request, разрешения review threads, защиты от удаления и non-fast-forward updates. При этом обязательные CI status checks и approving review **не требовались**: наблюдаемое число approvals было равно нулю, список required status-check contexts был пуст, а Code Owner review был отключён.
+Read-only проверка GitHub ruleset от **2026-12-11** зафиксировала, что активный `protect-main` требует pull request, разрешения review threads, защиты от удаления и non-fast-forward updates. Это датированное наблюдение, а не гарантия текущей конфигурации; перед тем как полагаться на эти сведения, повторно проверьте effective ruleset. При этом обязательные CI status checks и approving review **не требовались**: наблюдаемое число approvals было равно нулю, список required status-check contexts был пуст, а Code Owner review был отключён.
 
 Следовательно, успешный CI и независимый review остаются обязательными инженерными release criteria, но пока не обеспечиваются наблюдавшейся конфигурацией branch ruleset. Разрыв отслеживается в [Issue #488](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/488). Не заявляйте, что branch защищена обязательными CI/approval, пока effective ruleset не будет изменён и проверен тестовым PR. Сам ruleset — operator-controlled настройка репозитория; эта работа с документацией его не изменяет.
 
