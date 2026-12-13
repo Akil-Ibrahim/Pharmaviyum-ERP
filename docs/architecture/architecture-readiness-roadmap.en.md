@@ -1,6 +1,6 @@
 # Architecture Readiness Roadmap
 
-**Review date:** 2026-11-19  
+**Review date:** 2026-12-14  
 **Scope:** architecture and operational readiness of Pharmaviyum ERP/CRM  
 **Decision:** retain the Modular Monolith; close evidence gaps before adding distributed-system complexity.
 
@@ -32,7 +32,7 @@ This roadmap converts the current Architecture Vision, ADR register, Offline Cap
 
 ### Gate 0 — Prove patient and tenant isolation
 
-The patient-scoped HMAC namespaces for API sessions, Agent checkpoints and RAG checkpoints are present on `main` through PR #287. Unit tests verify distinct namespace derivation. That is necessary but not sufficient.
+The patient-scoped HMAC namespaces for API sessions, Agent checkpoints and RAG checkpoints are present on `main` through PR #287. Its PR-head CI completed successfully, including Unit Tests, Integration Tests, Security Scan, CPython 3.15 compatibility and RAG Safety Regression. This confirms the automated checks for that revision; a controlled staging run across Patient A → Patient B → no-patient, synchronous and streaming paths, Redis memory and PostgreSQL checkpoints is still not evidenced. Never use real patient records for these tests.
 
 Required integration sequence using synthetic records and disposable services:
 
@@ -48,7 +48,7 @@ Required integration sequence using synthetic records and disposable services:
 
 ### Gate 1 — Make inventory correctness structural
 
-Implement ADR-0006 as the canonical inventory write model:
+ADR-0006 has a shared movement service and migrated core POS/admin write paths. PR #377 merged PostgreSQL trigger immutability, caller-transaction rollback and ledger reconciliation tests; all CI jobs on its PR head passed. Remaining work is not a blank-slate implementation: close lifecycle gaps and obtain operational evidence.
 
 - Append-only movement records for receipts, sales, returns, adjustments and transfers.
 - Atomic transaction boundary between the business command, stock projection and outbox event.
@@ -57,7 +57,7 @@ Implement ADR-0006 as the canonical inventory write model:
 - Reconciliation job comparing the stock projection with movement history.
 - No direct stock quantity mutation outside the inventory domain service.
 
-**Release rule:** migrate each write path incrementally; retain a reconciliation report and rollback path for every migration stage.
+**Release rule:** retain reconciliation reports and rollback evidence for every migration stage; do not claim Production completeness until production-schema verification, wider transaction failure-injection and operational reconciliation are demonstrated.
 
 ### Gate 2 — Enforce tenant-scoped authorization and pricing
 
