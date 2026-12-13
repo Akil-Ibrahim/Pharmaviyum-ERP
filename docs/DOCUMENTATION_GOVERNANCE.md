@@ -15,7 +15,7 @@ This policy does not override application configuration, source code, approved d
 | Concern | Public Demo | Production |
 |---|---|---|
 | Application hosting | FastAPI Cloud | Pharmacy server |
-| Application release | Protected, manually dispatched Demo workflow | Reviewed Ansible playbooks and operator-approved release |
+| Application release | Protected Demo workflow: automatic on push to `main` after workflow gates; `workflow_dispatch` for explicitly requested manual runs | Reviewed Ansible playbooks and operator-approved release |
 | Application stack | Pharmaviyum application stack | Same application technology stack, configured for the approved Pharmacy Edge profile |
 | Data services | Isolated Demo PostgreSQL/pgvector and cache/worker dependencies | Pharmacy-server-local PostgreSQL and supporting services as defined by the approved Pharmacy Edge profile |
 | Data | Synthetic only | Real pharmacy data only under private operational and compliance controls |
