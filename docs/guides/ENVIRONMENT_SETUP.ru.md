@@ -196,10 +196,11 @@ Workflow не должен читать Production credentials или обращ
 
 ### Контроль релиза Demo
 
-1. Влейте проверенное изменение в main после обязательных CI checks.
-2. Вручную запустите Deploy Demo to FastAPI Cloud из main с утверждённым Demo change/ticket reference.
-3. Пройдите approval для environment demo-pharmaviyum-erp, если он настроен.
-4. Проверьте точный deployed commit, staging runtime identity, версию CPython, /health, /ready, frontend routes, обработку неверной авторизации и защиту POS.
+1. Влейте проверенное изменение в `main` после обязательных CI checks.
+2. Контролируйте автоматически запускаемый Deploy Demo to FastAPI Cloud для точного commit из `main`. Используйте `workflow_dispatch` из `main` только для явно запрошенного ручного Demo deployment с утверждённым change/ticket reference.
+3. Необязательный pre-merge Demo deployment ограничен non-Draft PR `feat/agentic-testing-demo` из этого же репозитория после перевода PR в ready for review; проверяется точный head SHA, целевое окружение — только Demo.
+4. Пройдите approval для environment `demo-pharmaviyum-erp`, если он настроен.
+5. Проверьте точный deployed commit, staging runtime identity, версию CPython, `/health`, `/ready`, frontend routes, обработку неверной авторизации и защиту POS.
 
 Workflow развёртывания Demo не запускает Alembic migrations. Изменение схемы Demo требует отдельной утверждённой операции и проверенного backup/restore path. Релизы Production-приложения выполняются через проверенные Ansible playbooks этого репозитория; миграции БД остаются отдельной утверждённой операцией и выполняются по контролируемой Production-процедуре. Реальные credentials, site-specific inventory и approvals остаются за пределами публичного репозитория. См. [руководство Demo для FastAPI Cloud](../deployment/FASTAPI_CLOUD.ru.md) и [план Ansible rollout Pharmacy Edge](../devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md).
 ## 7. Pharmacy Edge / on-premises

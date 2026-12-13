@@ -2,7 +2,7 @@
 
 ## Область действия
 
-FastAPI Cloud размещает только публичную Demo Pharmaviyum. GitHub Actions выполняет CI; workflow `.github/workflows/deploy-fastapi-cloud.yml` запускается вручную и развёртывает только изолированное приложение Demo. Production использует тот же технологический стек приложения и развёртывается на аптечном сервере через Ansible. Исходный код Production-реализации и release artifacts закрыты по NDA и создаются контролируемым Production release pipeline. Публичные Ansible playbooks определяют deployment automation; реальные Production inventory, per-site secrets и approvals остаются вне Git.
+FastAPI Cloud размещает только публичную Demo Pharmaviyum. GitHub Actions выполняет CI; push в `main` автоматически запускает `.github/workflows/deploy-fastapi-cloud.yml` для изолированного приложения Demo. Дополнительно существует строго ограниченный pre-merge путь: он допускает deployment точного head SHA только для pull request из этого же репозитория с веткой `feat/agentic-testing-demo`, после перевода PR в состояние ready for review. Workflow не принимает Draft PR, запускается для событий `ready_for_review` и `synchronize`, проверяет настроенные CI/Ansible/frontend E2E/environment-guard gates именно для head SHA и направляет deployment только в `demo-pharmaviyum-erp`. Произвольные ветки и PR из fork не допускаются. `workflow_dispatch` доступен только из `main` для явно запрошенного ручного Demo deployment. Production использует тот же технологический стек приложения и развёртывается на аптечном сервере через Ansible. Исходный код Production-реализации и release artifacts закрыты по NDA и создаются контролируемым Production release pipeline. Публичные Ansible playbooks определяют deployment automation; реальные Production inventory, per-site secrets, host access и approvals остаются под контролем оператора и не хранятся в Git.
 
 Этот runbook описывает workflow Demo и не утверждает, что deployment уже завершился успешно или что Production readiness подтверждена.
 
@@ -17,13 +17,13 @@ FastAPI Cloud размещает только публичную Demo Pharmaviyu
 
 ## Процесс релиза Demo
 
-1. Создайте pull request в main.
-2. Проверьте изменения и дождитесь успешного завершения обязательных GitHub Actions checks.
-3. Выполняйте merge только после прохождения обязательных проверок.
-4. Вручную запустите Deploy Demo to FastAPI Cloud из main с утверждённым Demo change reference.
+1. Создайте pull request в `main`. Обычные PR CI и review применяются ко всем изменениям.
+2. **Необязательный pre-merge Demo deployment:** допускается только для PR из этого же репозитория с head branch строго `feat/agentic-testing-demo`. Переведите PR из Draft в ready for review; workflow запускается при `ready_for_review` и последующих `synchronize`, проверяет настроенные CI, Ansible, frontend E2E и environment-guard gates для точного head SHA и развёртывает только в `demo-pharmaviyum-erp`. Другие ветки и PR из fork не допускаются.
+3. Выполняйте merge только после прохождения обязательных PR-проверок и review.
+4. После merge контролируйте автоматически запускаемый Demo deployment из `main`; это отдельный rollout, который проверяет revision `main`. Используйте `workflow_dispatch` из `main` только для явно запрошенного ручного Demo deployment с утверждённым change reference.
 5. Пройдите approval Demo environment, если он настроен.
 6. Проверьте deployment status и logs.
-7. Проверьте /version, /health, /ready, негативный сценарий авторизации, frontend routes и защиту POS.
+7. Проверьте `/version`, `/health`, `/ready`, негативный сценарий авторизации, frontend routes и защиту POS.
 
 Отправка deployment-команды не означает успешный rollout. Workflow должен подтвердить точный commit SHA и staging runtime profile, используемый Demo.
 
