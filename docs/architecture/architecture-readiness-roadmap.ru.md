@@ -1,6 +1,6 @@
 # Дорожная карта архитектурной готовности
 
-**Дата проверки:** 2026-11-19  
+**Дата проверки:** 2026-12-14  
 **Область:** архитектурная и эксплуатационная готовность Pharmaviyum ERP/CRM  
 **Решение:** сохранить Modular Monolith; закрыть пробелы в доказательствах до добавления распределённой сложности.
 
@@ -32,7 +32,7 @@
 
 ### Этап 0 — Доказать изоляцию пациента и tenant
 
-Patient-scoped HMAC namespaces для API sessions, Agent checkpoints и RAG checkpoints присутствуют в `main` через PR #287. Unit tests проверяют различие namespace. Это необходимо, но недостаточно.
+Patient-scoped HMAC namespaces для API sessions, Agent checkpoints и RAG checkpoints присутствуют в `main` через PR #287. CI на head PR завершился успешно, включая Unit Tests, Integration Tests, Security Scan, CPython 3.15 compatibility и RAG Safety Regression. Это подтверждает автоматические проверки той ревизии; controlled staging run по сценариям Patient A → Patient B → no-patient, sync/streaming, Redis memory и PostgreSQL checkpoints пока не подтверждён. Для этих тестов нельзя использовать реальные данные пациентов.
 
 Требуемая integration-последовательность на синтетических записях и disposable services:
 
@@ -48,7 +48,7 @@ Patient-scoped HMAC namespaces для API sessions, Agent checkpoints и RAG che
 
 ### Этап 1 — Сделать целостность запасов структурным свойством
 
-Завершить и довести до эксплуатационной готовности ADR-0006. Append-only movement model, общий transactional service и несколько мигрированных POS/admin write paths уже существуют; остаётся валидация и закрытие остаточных lifecycle paths:
+ADR-0006 уже содержит общий movement service и мигрированные основные POS/admin write paths. PR #377 слит; PostgreSQL trigger immutability, rollback атомарность транзакции вызывающего кода и reconciliation tests прошли CI на head PR. Оставшаяся работа — закрыть lifecycle gaps и получить эксплуатационные доказательства, а не начинать реализацию с нуля:
 
 - Append-only movement records для поступлений, продаж, возвратов, корректировок и перемещений.
 - Атомарная транзакционная граница между бизнес-командой, stock projection и outbox event.
@@ -57,7 +57,7 @@ Patient-scoped HMAC namespaces для API sessions, Agent checkpoints и RAG che
 - Reconciliation job, сравнивающий stock projection с историей movements.
 - Запрет прямого изменения stock quantity вне inventory domain service.
 
-**Release rule:** мигрировать каждый write path постепенно; для каждого этапа иметь reconciliation report и rollback path.
+**Release rule:** сохранять reconciliation reports и rollback evidence для каждого этапа; не объявлять Production completeness до проверки production schema, failure-injection на полной транзакционной границе и подтверждённой operational reconciliation.
 
 ### Этап 2 — Обеспечить tenant-scoped authorization и pricing
 
