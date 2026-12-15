@@ -30,6 +30,10 @@ The canonical environment and documentation rules are maintained in [Documentati
 6. Avoid broad refactors, unrelated formatting, speculative dependencies, and country-specific assumptions unless requested.
 7. Report files changed, commands actually run, test outcomes, and unresolved risks/blockers.
 
+## Agent skills
+
+Use the project-owned skill index at `.agents/skills/README.md` to select focused specialist guidance for backend, Mortarium AI, architecture, TDD, code review, debugging, and frontend work. Load only the skills relevant to the task. Project skills supplement these root instructions; they do not override them or grant additional permissions.
+
 ## Backend checks
 Run from repository root as appropriate:
 - `uv run --locked ruff check src/ tests/`
