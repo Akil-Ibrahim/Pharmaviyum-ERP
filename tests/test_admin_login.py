@@ -10,6 +10,12 @@ from src.pharmaviyum.api.v1.auth import settings, token
 from src.pharmaviyum.config import Settings
 
 
+def test_default_project_name_uses_official_product_name():
+    configured = Settings(_env_file=None, ENVIRONMENT="development")
+
+    assert configured.PROJECT_NAME == "Pharmaviyum ERP"
+
+
 def test_production_accepts_documented_secret_key():
     configured = Settings(
         _env_file=None,

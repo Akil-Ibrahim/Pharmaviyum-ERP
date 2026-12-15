@@ -101,6 +101,7 @@ class TestHealthEndpoints:
 
         assert response.status_code == 200
         data = response.json()
+        assert data["name"] == "Pharmaviyum ERP"
         assert data["environment"] == api_settings.ENVIRONMENT.value
         assert data["debug"] is api_settings.DEBUG
         assert data["application_environment"] == application_settings.environment

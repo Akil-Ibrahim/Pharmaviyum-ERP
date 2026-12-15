@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
 
     # Application
-    APP_NAME: str = "Pharmaviyum CRM"
+    APP_NAME: str = "Pharmaviyum ERP"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
     ENVIRONMENT: Environment = Environment.DEVELOPMENT
