@@ -121,7 +121,7 @@ function MetricCard({
   const styles = toneStyles[tone]
   return (
     <Card className='dashboard-metric-card'>
-      <CardContent className='flex min-h-[112px] items-center gap-3 p-3 sm:p-4'>
+      <CardContent className='flex min-h-[88px] items-center gap-3 p-3 sm:p-4'>
         <span className={`grid size-14 shrink-0 place-items-center rounded-full ${styles.icon}`}>
           <Icon className='size-6' aria-hidden='true' />
         </span>
@@ -249,16 +249,16 @@ function RevenueTrend({
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className='flex h-[238px] items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground' role='status'>
+          <div className='flex h-[150px] items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground' role='status'>
             <RefreshCw className='size-4 animate-spin' />
             Loading sales trend…
           </div>
         ) : hasError ? (
-          <div className='flex h-[238px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground' role='status'>
+          <div className='flex h-[150px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground' role='status'>
             Sales trend is unavailable. Check the dashboard error above and try again.
           </div>
         ) : rows.length ? (
-          <div className='h-[238px] w-full'>
+          <div className='h-[150px] w-full'>
             <ResponsiveContainer width='100%' height='100%'>
               <AreaChart data={fillRevenueDateGaps(rows)} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
                 <defs>
@@ -292,7 +292,7 @@ function RevenueTrend({
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className='flex h-[238px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground'>
+          <div className='flex h-[150px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground'>
             No completed POS sales in this reporting window.
           </div>
         )}
@@ -376,15 +376,15 @@ function RecentActivity({
             })}
           </ul>
         ) : isLoading ? (
-          <div className='flex min-h-[108px] items-center justify-center text-sm text-muted-foreground' role='status'>
+          <div className='flex min-h-[76px] items-center justify-center text-sm text-muted-foreground' role='status'>
             Loading recent activity…
           </div>
         ) : hasError ? (
-          <div className='flex min-h-[108px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
+          <div className='flex min-h-[76px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
             Recent activity is unavailable. Retry the dashboard request.
           </div>
         ) : (
-          <div className='flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-center'>
+          <div className='flex min-h-[76px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-center'>
             <Activity className='mb-2 size-5 text-muted-foreground' />
             <p className='text-sm font-medium'>No recent activity</p>
             <p className='mt-1 text-xs text-muted-foreground'>Completed sales, stock updates and new registrations will appear here.</p>
@@ -452,15 +452,15 @@ function MedicinesAttention({
             </table>
           </div>
         ) : isLoading ? (
-          <div className='flex min-h-[190px] items-center justify-center text-sm text-muted-foreground' role='status'>
+          <div className='flex min-h-[120px] items-center justify-center text-sm text-muted-foreground' role='status'>
             Loading reorder attention…
           </div>
         ) : hasError ? (
-          <div className='flex min-h-[190px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
+          <div className='flex min-h-[120px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
             Reorder attention is unavailable. Retry the dashboard request.
           </div>
         ) : (
-          <div className='flex min-h-[190px] flex-col items-center justify-center text-center'>
+          <div className='flex min-h-[120px] flex-col items-center justify-center text-center'>
             <CheckCircle2 className='mb-2 size-7 text-chart-2' />
             <p className='text-sm font-medium'>No reorder alerts</p>
             <p className='mt-1 text-xs text-muted-foreground'>No medicines currently match the reorder attention rules.</p>
