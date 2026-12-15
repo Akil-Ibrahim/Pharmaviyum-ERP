@@ -12,7 +12,7 @@ def render_error_page(
 ) -> HTMLResponse:
     """Render a branded HTML error page."""
     html = f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>{status_code} - Pharmaviyum</title>
+<html><head><meta charset="UTF-8"><title>{status_code} - Pharmaviyum ERP</title>
 <style>
 body {{ font-family: sans-serif; background: linear-gradient(135deg, #667eea, #764ba2);
        min-height: 100vh; display: flex; align-items: center; justify-content: center;

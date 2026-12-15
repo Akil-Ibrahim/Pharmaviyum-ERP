@@ -36,7 +36,7 @@ from src.pharmaviyum.redis_client import close_redis, get_redis
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize shared infrastructure once for the application lifetime."""
-    logger.info("Starting Pharmaviyum AI Application")
+    logger.info("Starting Pharmaviyum ERP application")
     register_all_health_checks()
     app.state.ai_initialized = False
     configure_opentelemetry(app)
@@ -62,14 +62,14 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        logger.info("Shutting down Pharmaviyum AI Application")
+        logger.info("Shutting down Pharmaviyum ERP application")
         shutdown_opentelemetry()
         await close_redis()
 
 
 app = FastAPI(
-    title="Pharmaviyum AI API",
-    description="Enterprise AI/LLM layer for pharmaceutical CRM.",
+    title="Pharmaviyum ERP API",
+    description="Pharmacy ERP platform API with integrated CRM capabilities and Mortarium AI services.",
     version="1.0.0",
     lifespan=lifespan,
     docs_url="/docs" if settings.environment != "production" else None,
@@ -128,7 +128,7 @@ app.include_router(health_router)
 @app.get("/api-info", tags=["Root"])
 async def root() -> dict[str, str]:
     return {
-        "message": "Pharmaviyum AI API is running",
+        "message": "Pharmaviyum ERP API is running",
         "version": "1.0.0",
         "health": "/health",
         "metrics": "/metrics",
