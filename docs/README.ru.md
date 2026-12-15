@@ -6,13 +6,18 @@
 
 Правила владения документацией, доказательности, границ окружений и синхронизации переводов описаны в [Политике документации](./DOCUMENTATION_GOVERNANCE.md).
 
-## С чего начать
+## Быстрый маршрут по задаче
 
-1. **Понять продукт:** [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md).
-2. **Понять систему:** [Архитектурное видение](./architecture/pharmaviyum-architecture.ru.md) и [системный контекст](./architecture/system-context.ru.md).
-3. **Подготовить разработку:** [Настройка окружения](./guides/ENVIRONMENT_SETUP.ru.md), затем [руководство по разработке и тестированию](./guides/DEVELOPMENT_AND_TESTING.ru.md).
-4. **Безопасно вносить изменения:** [Инженерный справочник](./ENGINEERING_HANDBOOK.ru.md) и [Политика документации](./DOCUMENTATION_GOVERNANCE.md).
-5. **Работать с окружениями:** [развёртывание Demo](./deployment/FASTAPI_CLOUD.ru.md), [эксплуатация Production](./operations/PRODUCTION_OPERATIONS_RUNBOOK.ru.md) и [регламент релиза](./operations/RELEASE_RUNBOOK.ru.md).
+Выберите маршрут по своей задаче. Разделы ниже остаются полным каталогом и ведут к каноническим документам.
+
+| Если вам нужно… | Рекомендуемый порядок чтения |
+|---|---|
+| Подключиться к проекту | [Обзор репозитория](../README.ru.md) → [Настройка окружения](./guides/ENVIRONMENT_SETUP.ru.md) → [Разработка и тестирование](./guides/DEVELOPMENT_AND_TESTING.ru.md) → [Руководство по тестированию](./guides/TESTING.ru.md) |
+| Понять аптечную предметную область | [Экосистема продуктов](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) → [Аптечный процесс](./workflows/pharmacy-workflow.ru.md) → [Трассировка процессов](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.ru.md) |
+| Разобраться в архитектуре | [Системный контекст](./architecture/system-context.ru.md) → [Архитектурное видение](./architecture/pharmaviyum-architecture.ru.md) → [Индекс ADR](./adr/README.ru.md) → [Дорожная карта архитектурной готовности](./architecture/architecture-readiness-roadmap.ru.md) |
+| Изменять backend или frontend | [Инженерный справочник](./ENGINEERING_HANDBOOK.ru.md) → [Технологический стек](./technology-stack.ru.md) → [Стандарты frontend-разработки](./development/FRONTEND_ENGINEERING_STANDARDS.md) → [Руководство по тестированию](./guides/TESTING.ru.md) |
+| Работать с Mortarium AI | [Документация Mortarium AI](./ai/README.ru.md) → [Проектирование AI/LLM-системы](./ai/AI_LLM_SYSTEM_DESIGN.ru.md) → [Изоляция сессий пациента](./ai/patient-session-isolation.ru.md) → [Оценка RAG](./ai/ragas-pharmaceutical-evaluation.ru.md) |
+| Развёртывать или эксплуатировать систему | [Границы Production/Demo](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.ru.md) → выберите [Demo](./deployment/FASTAPI_CLOUD.ru.md) или [Production](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md) → [Эксплуатация Production](./operations/PRODUCTION_OPERATIONS_RUNBOOK.ru.md) |
 
 ## Продукт и аптечные процессы
 
