@@ -188,3 +188,30 @@ Current implementation inspected on the feature branch:
 - `tests/unit/ai/test_pgvector_schema_contract.py`
 
 Related guidance: [Mortarium AI Engineering](../ai/README.md), [Chunking pipeline](../ai/chunking-pipeline.md), and [AI Engineering skill](../../.agents/skills/pharmaviyum-ai-engineering/SKILL.md).
+
+## Implementation contract refinement — independent lifecycles
+
+The job, broker-dispatch event, and source-cleanup operation are separate state machines. Do not overload one `status` column to represent all three:
+
+- **Job lifecycle:** `accepted`, `queued`, `processing`, `retryable_failed`, `completed`, `terminal_failed`. `stage` carries bounded progress such as `loading`, `preprocessing`, `chunking`, `embedding`, and `persisting`. When chunk writes, document-version activation, and the job's `completed` transition share one PostgreSQL transaction, `persisted` is a transaction-internal milestone, not a separately committed job state.
+- **Outbox lifecycle:** `pending`, `leased`, `published` (and, if operationally required, `dead_lettered`). A published event means the broker accepted a dispatch attempt; it does not mean the ingestion job completed. Use lease expiry and a stable event ID so dispatcher crashes and duplicate publication remain recoverable.
+- **Source cleanup lifecycle:** `pending`, `leased`, `deleted`, `retained` (or a similarly explicit policy outcome). Cleanup retries must not change a completed job back to failed. The source-retention policy, not Celery task success, determines when deletion is allowed.
+
+### Request idempotency contract
+
+The API should accept a caller-generated, high-entropy idempotency key for each logical submission and scope uniqueness by `(pharmacy_id, idempotency_key)`. A client retry of the same logical submission must reuse the same key. The API must also persist a canonical request fingerprint covering the source identity/content digest and behavior-affecting options (excluding credentials and secrets):
+
+- same pharmacy + same key + same fingerprint → return the existing job and its current status;
+- same pharmacy + same key + different fingerprint → return `409 Conflict`; never silently mutate or reuse the first job;
+- same key in different pharmacies → independent jobs;
+- missing key → either reject the request or explicitly document that the submission is not protected against client/network replay. Do not invent a server-side key on every retry and call that request idempotency.
+
+For uploaded content, calculate SHA-256 while receiving/streaming the bytes; avoid an additional unbounded in-memory copy. For URL ingestion, fingerprint a safely normalized URL and the relevant options, but do not persist URL credentials, query secrets, or fragments. Content deduplication across intentionally distinct submissions remains a separate policy.
+
+### Worker fencing and API visibility
+
+A worker claim must be conditional on the current job state and a monotonically increasing attempt/fencing token (or equivalent lease generation). Every durable write from a worker must prove it still owns the current attempt; an expired/stale worker must not overwrite a newer attempt's state. Keep provider calls outside database transactions and re-check the fencing token in the final persistence transaction.
+
+Status/list endpoints must derive pharmacy scope from authenticated server-side membership, not from a query parameter or job payload. Platform-wide visibility must be a distinct, explicitly authorized and audited capability; `CurrentSuperuser` alone should not silently imply cross-pharmacy data access unless that is the documented platform policy. Return only a safe status projection, never raw source locators, URLs, object keys, operational secrets, or unrestricted metadata.
+
+These refinements clarify implementation contracts; they do not change the Proposed status of this ADR or authorize schema/runtime changes.
