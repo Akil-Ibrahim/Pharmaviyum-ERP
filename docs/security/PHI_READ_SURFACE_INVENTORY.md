@@ -9,7 +9,7 @@
 
 This review expands the initial PHI governance audit. It identifies additional source-level risks that should be addressed before claiming complete tenant isolation or PHI access governance.
 
-**Additional critical findings:** the MCP patient-history tool is not bound to the selected patient/purpose, and the Ansible Compose profile reuses the PostgreSQL bootstrap user as the runtime application credential. These gaps limit the security value of the route-level PHI audit controls.
+**Status update — 2026-12-15:** the earlier MCP patient-history patient-substitution finding has since been remediated at the tool boundary: trusted context now carries the selected patient and controlled purpose, the tool checks exact patient binding and pharmacy ownership, and metadata-only allowed/denied audit decisions are committed before data is returned. This does not close PHI governance: the response remains broader than minimum necessary, database-backed MCP audit tests and staged verification remain open, and the Ansible Compose profile still reuses the PostgreSQL bootstrap superuser as the runtime application credential. See F-07 and F-08 for the current source-level boundary.
 
 **No exploit or production disclosure is established by this review.** Some findings are latent repository-layer hazards whose call sites have not yet been exhaustively mapped. Treat them as verification targets, not confirmed externally reachable vulnerabilities.
 
