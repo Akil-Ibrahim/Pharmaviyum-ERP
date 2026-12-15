@@ -151,6 +151,7 @@ function RingMetric({
   showRing = true,
   tone,
   details,
+  segments,
   footer,
 }: {
   title: string
@@ -160,10 +161,21 @@ function RingMetric({
   showRing?: boolean
   tone: MetricTone
   details?: { label: string; value: string; color: string }[]
+  segments?: { value: number; color: string }[]
   footer: string
 }) {
   const normalized = percent === null ? 0 : Math.min(100, Math.max(0, percent))
   const accent = toneStyles[tone].accent
+  const totalSegments = segments?.reduce((total, segment) => total + Math.max(0, segment.value), 0) ?? 0
+  let segmentOffset = 0
+  const segmentStops = segments?.filter((segment) => segment.value > 0).map((segment) => {
+    const start = segmentOffset
+    segmentOffset += (segment.value / totalSegments) * 100
+    return `${segment.color} ${start}% ${segmentOffset}%`
+  })
+  const ringBackground = segmentStops?.length
+    ? `conic-gradient(${segmentStops.join(', ')})`
+    : `conic-gradient(${accent} ${normalized}%, var(--muted) 0)`
   return (
     <Card className='dashboard-panel-card h-full'>
       <CardHeader className='flex-row items-center justify-between space-y-0 pb-2'>
@@ -178,7 +190,7 @@ function RingMetric({
         <div className='flex min-h-[142px] items-center justify-center gap-4'>
           <div
             className={`dashboard-ring ${showRing ? '' : 'dashboard-ring--value'}`}
-            style={showRing ? { background: `conic-gradient(${accent} ${normalized}%, var(--muted) 0)` } : undefined}
+            style={showRing ? { background: ringBackground } : undefined}
             role='img'
             aria-label={showRing && percent !== null ? `${title}: ${formatNumber(percent, 1)} percent` : `${title}: ${value} ${unit}`}
           >
@@ -584,7 +596,7 @@ export function Dashboard() {
         ) : null}
 
         {selectedPharmacyId !== null ? <>
-        <section className='dashboard-layout-full grid gap-3 md:grid-cols-3' aria-label='Pharmacy key performance indicators'>
+        <section className='dashboard-layout-full dashboard-sales-grid' aria-label='Sales key performance indicators'>
           <MetricCard
             title={`Sales · Last ${periodDays} days`}
             value={formatNumber(summary?.sales.selected_period.revenue, 2)}
@@ -594,31 +606,36 @@ export function Dashboard() {
             change={summary?.sales.selected_period.growth_pct}
           />
           <MetricCard
-            title='Active Patients'
-            value={formatNumber(summary?.patients.active)}
-            caption='Registered pharmacy patients'
+            title='Patients with purchases'
+            value={formatNumber(summary?.patients.with_purchases_in_period)}
+            caption={`Unique patient profiles · ${periodDays} days`}
             icon={UsersRound}
             tone='blue'
           />
           <MetricCard
-            title='Inventory Value'
-            value={formatNumber(summary?.inventory.retail_value, 2)}
-            caption='At current retail price'
-            icon={Package}
+            title='Average receipt'
+            value={formatNumber(summary?.sales.selected_period.average_order_value, 2)}
+            caption='Revenue per completed receipt'
+            icon={Activity}
             tone='violet'
           />
         </section>
 
-        <section className='dashboard-layout-full grid gap-3 xl:grid-cols-3' aria-label='Inventory health indicators'>
+        <section className='dashboard-layout-full dashboard-rings-grid' aria-label='Inventory health indicators'>
           <RingMetric
             title='Stock Health'
             value={stockHealth === null ? '—' : `${formatNumber(stockHealth, 0)}%`}
             unit='Healthy'
             percent={stockHealth}
             tone='green'
+            segments={[
+              { value: Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0)), color: 'var(--chart-2)' },
+              { value: Math.max(0, (summary?.inventory.low_stock ?? 0) - (summary?.attention.stockout_items ?? 0)), color: 'var(--chart-5)' },
+              { value: summary?.attention.stockout_items ?? 0, color: 'var(--destructive)' },
+            ]}
             details={[
-              { label: 'Tracked SKUs', value: formatNumber(summary?.inventory.tracked_skus), color: 'var(--chart-2)' },
-              { label: 'Low stock', value: formatNumber(summary?.inventory.low_stock), color: 'var(--chart-5)' },
+              { label: 'Healthy stock', value: formatNumber(Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0))), color: 'var(--chart-2)' },
+              { label: 'Low stock', value: formatNumber(Math.max(0, (summary?.inventory.low_stock ?? 0) - (summary?.attention.stockout_items ?? 0))), color: 'var(--chart-5)' },
               { label: 'Out of stock', value: formatNumber(summary?.attention.stockout_items), color: 'var(--destructive)' },
             ]}
             footer={stockHealth === null ? 'Stock health is not available' : 'Stock health from tracked pharmacy SKUs'}
@@ -638,13 +655,55 @@ export function Dashboard() {
             unit='At risk'
             percent={expiryRisk}
             tone='amber'
+            segments={[
+              { value: summary?.inventory.expiry_red ?? 0, color: 'var(--destructive)' },
+              { value: summary?.inventory.expiry_yellow ?? 0, color: 'var(--chart-5)' },
+              { value: summary?.inventory.expiry_green ?? 0, color: 'var(--chart-2)' },
+              { value: summary?.inventory.missing_expiry ?? 0, color: 'var(--muted-foreground)' },
+            ]}
             details={[
               { label: 'Expired / critical', value: formatNumber(summary?.inventory.expiry_red), color: 'var(--destructive)' },
               { label: 'Expiring ≤ 12 months', value: formatNumber(summary?.inventory.expiry_yellow), color: 'var(--chart-5)' },
+              { label: 'Healthy expiry', value: formatNumber(summary?.inventory.expiry_green), color: 'var(--chart-2)' },
               { label: 'Missing expiry date', value: formatNumber(summary?.inventory.missing_expiry), color: 'var(--muted-foreground)' },
             ]}
             footer='Risk share is derived from tracked expiry records'
           />
+        </section>
+
+        <section className='dashboard-layout-full dashboard-pipeline-grid' aria-label='Pharmacy operational pipelines'>
+          <Card className='dashboard-panel-card'>
+            <CardHeader className='pb-2'><CardTitle className='text-sm'>Replenishment pipeline</CardTitle></CardHeader>
+            <CardContent className='space-y-2'>
+              <div className='dashboard-pipeline-track' role='img' aria-label={`Stock status: ${formatNumber(summary?.attention.stockout_items)} out of stock, ${formatNumber(summary?.inventory.low_stock)} low stock, ${formatNumber(summary?.inventory.tracked_skus)} tracked SKUs`}>
+                <span className='bg-destructive' style={{ flex: summary?.attention.stockout_items ?? 0 }} />
+                <span className='bg-chart-5' style={{ flex: Math.max(0, (summary?.inventory.low_stock ?? 0) - (summary?.attention.stockout_items ?? 0)) }} />
+                <span className='bg-chart-2' style={{ flex: Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0)) }} />
+              </div>
+              <div className='flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-muted-foreground'>
+                <span><i className='dashboard-legend-dot bg-destructive' />Out of stock {formatNumber(summary?.attention.stockout_items)}</span>
+                <span><i className='dashboard-legend-dot bg-chart-5' />Low stock {formatNumber(summary?.inventory.low_stock)}</span>
+                <span><i className='dashboard-legend-dot bg-chart-2' />Healthy {formatNumber(Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0)))}</span>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className='dashboard-panel-card'>
+            <CardHeader className='pb-2'><CardTitle className='text-sm'>Expiry control pipeline</CardTitle></CardHeader>
+            <CardContent className='space-y-2'>
+              <div className='dashboard-pipeline-track' role='img' aria-label='Expiry status distribution'>
+                <span className='bg-destructive' style={{ flex: summary?.inventory.expiry_red ?? 0 }} />
+                <span className='bg-chart-5' style={{ flex: summary?.inventory.expiry_yellow ?? 0 }} />
+                <span className='bg-chart-2' style={{ flex: summary?.inventory.expiry_green ?? 0 }} />
+                <span className='bg-muted-foreground/40' style={{ flex: summary?.inventory.missing_expiry ?? 0 }} />
+              </div>
+              <div className='flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-muted-foreground'>
+                <span><i className='dashboard-legend-dot bg-destructive' />Expired / critical {formatNumber(summary?.inventory.expiry_red)}</span>
+                <span><i className='dashboard-legend-dot bg-chart-5' />Warning {formatNumber(summary?.inventory.expiry_yellow)}</span>
+                <span><i className='dashboard-legend-dot bg-chart-2' />Healthy {formatNumber(summary?.inventory.expiry_green)}</span>
+                <span><i className='dashboard-legend-dot bg-muted-foreground/40' />Untracked {formatNumber(summary?.inventory.missing_expiry)}</span>
+              </div>
+            </CardContent>
+          </Card>
         </section>
 
         {dashboardQuery.error ? (
