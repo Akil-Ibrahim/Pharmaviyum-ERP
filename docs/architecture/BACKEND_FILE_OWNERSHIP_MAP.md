@@ -216,3 +216,25 @@ All three modules instantiate their own Pydantic settings object. The root confi
 `database.py` creates the async engine, `AsyncSessionLocal` and `get_db`. `db/session.py`, `core/database.py` and `shared/core/database.py` re-export those objects. The inspected facades do not create a second engine/session factory.
 
 **Decision:** retain one engine/session owner. Standardize import paths only after consumers are inventoried; compatibility facades may be needed during a staged migration.
+
+### 9.5 Overlapping configuration fields have materially different defaults
+
+The field declarations reveal that this is not merely duplicated naming:
+
+| Concern | Package-root `config.Settings` | `core.config.Settings` |
+|---|---|---|
+| Database pool size | 5 | 20 |
+| Database max overflow | 5 | 10 |
+| Database pool recycle | 1800 seconds | 3600 seconds |
+| JWT algorithm field | `JWT_ALGORITHM` | `ALGORITHM` |
+| Access-token lifetime | `JWT_ACCESS_TOKEN_EXPIRE_MINUTES = 1440` | `ACCESS_TOKEN_EXPIRE_MINUTES = 60` |
+| Refresh-token lifetime | `JWT_REFRESH_TOKEN_EXPIRE_DAYS = 30` | `REFRESH_TOKEN_EXPIRE_DAYS = 7` |
+| Redis default | `redis://redis:6379/0` | `redis://localhost:6379/0` |
+| CORS field | `ALLOWED_ORIGINS` | `CORS_ORIGINS` |
+| Environment parsing | case-insensitive | explicitly case-sensitive |
+
+The application also uses `ai.config.AISettings.environment` in `main.py`, while database setup uses the package-root `DATABASE_URL`. Therefore startup behavior and database behavior may be driven by separate settings instances. The values above are code defaults, not proof of deployed environment values.
+
+**Risk:** a developer can change a setting in one module and see no effect in a runtime path that imports another module. Defaults can also diverge between local, test and production execution. Token lifetime and DB pool differences are security/operations-sensitive and must not be silently normalized.
+
+**Next verification:** locate every import of all three settings objects, record the exact field read at each call site, inspect environment aliases/validators, and add tests asserting that one supplied environment produces one coherent effective configuration. Review token expiry policy explicitly with the auth contract owner.
