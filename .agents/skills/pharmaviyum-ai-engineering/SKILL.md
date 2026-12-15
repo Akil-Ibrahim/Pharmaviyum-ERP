@@ -98,9 +98,36 @@ Identify the exact state fields and which component owns each one. Minimize dupl
 - Preserve the existing tenant-scoped retrieval filters and fail-closed behavior.
 - Keep document provenance, source IDs, chunk metadata, embedding dimensions, and index compatibility explicit.
 - Treat ingestion as a replayable workflow with tenant authorization, idempotency, bounded retries, and observable terminal states.
+- Use stable source/job/document/chunk identities or a durable idempotency record so a retry after a successful database commit cannot create a second logical document. Random UUIDs generated anew on every retry are not an idempotency strategy.
+- Do not delete the only recoverable source object before the durable ingestion outcome is recorded. A Redis progress/status failure after vector persistence must not turn a completed database write into a retry that can no longer read its source.
+- Keep vector persistence, document-version activation, deduplication, and job terminal-state transitions consistent. If they cannot share one database transaction, define an explicit staged/compensating/reconciliation protocol.
 - Verify the canonical ingestion entry point before adding or reviving alternate orchestrators.
 - Test retrieval relevance and security separately: a relevant result is not proof of correct authorization.
 - Do not change chunking, embedding models, dimensions, ranking, filters, or index schemas without compatibility analysis and evaluation evidence.
+
+### 3.1 Verified ingestion-path caution — 2026-12-15
+
+The active API path in `src/pharmaviyum/api/v1/ingestion.py` dispatches the Celery `ingest_document` task in `src/pharmaviyum/ai/mortarium_rag/ingestion/tasks.py`. It does not call the `IngestionOrchestrator.ingest_file()` method; targeted repository search found the orchestrator is constructed during AI initialization but did not find a call site for `ingest_file()`.
+
+The active worker currently:
+- generates new `Document` and `Chunk` UUIDs by default;
+- writes chunks through `PgVectorStore.upsert()`, which commits internally;
+- deletes an object-storage source after vector persistence when object storage is used;
+- then updates the Redis job status to `completed`;
+- has Celery retries enabled.
+
+If the final Redis status update fails after the vector commit and source deletion, the task can be retried with the source already gone. The database may contain the chunks while the job is eventually marked failed. If a retry occurs before source deletion but after persistence, newly generated document/chunk UUIDs can also bypass the `(document_id, chunk_index)` upsert conflict key and create duplicate logical content. These are source-level failure-window risks; no runtime reproduction was performed in this audit.
+
+The separate `IngestionOrchestrator` path commits old-version archival before chunking, embedding, and new vector upsert. If called and a later stage fails, the previous active version may remain archived without a replacement. No application caller was found by targeted search, so treat this as a latent issue in an unconfirmed path, not an active incident.
+
+Before changing either path, add deterministic failure-injection tests for:
+1. vector commit succeeds, Redis completion update fails;
+2. worker retries after source object deletion;
+3. retry after persistence uses stable identities and does not duplicate chunks;
+4. archival succeeds, embedding/upsert fails, previous active version remains retrievable or is restored;
+5. concurrent ingestion of the same source/tenant does not assign conflicting versions.
+
+Do not refactor the worker, vector store, or version manager until these tests and the current call graph are reviewed.
 
 ### 4. Memory and checkpoint lifecycle
 
