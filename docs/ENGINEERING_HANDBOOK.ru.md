@@ -144,6 +144,8 @@ Production использует отдельно утверждённые про
 Канонические процедуры: [Incident Runbook](./operations/INCIDENT_RUNBOOK.md), [Production Operations Runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md) и [Release Runbook](./operations/RELEASE_RUNBOOK.md).
 
 ## 9. Поддержка документации
+- Use the [engineering document template](./templates/ENGINEERING_DOCUMENT_TEMPLATE.ru.md) for substantial new specifications, audits and guides; remove non-applicable sections and preserve evidence/status distinctions.
+
 
 - Поддерживайте одну каноническую процедуру для каждого operational workflow; ссылайтесь на неё вместо копирования.
 - Помечайте каждую возможность как implemented, proposed, planned, historical или not verified.
