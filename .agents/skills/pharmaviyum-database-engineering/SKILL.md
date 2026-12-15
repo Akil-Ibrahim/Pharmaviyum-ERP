@@ -18,10 +18,10 @@ Before changing persistence behavior, inspect:
 1. Root `AGENTS.md` and the Backend Engineering skill.
 2. [Backend Dependency Map](../../../docs/architecture/BACKEND_DEPENDENCY_MAP.md) and its Russian companion; treat them as targeted inventories, not exhaustive call graphs.
 3. The owning domain module, its callers, schemas, repositories/CRUD helpers, and tests.
-3. `src/pharmaviyum/database.py`, `src/pharmaviyum/db/session.py`, and any relevant UoW implementation.
-4. The relevant SQLAlchemy models, constraints, indexes, Alembic revision history, and `alembic/env.py`.
-5. `pyproject.toml` and `uv.lock` for the pinned SQLAlchemy, asyncpg, Alembic, and driver versions.
-6. The worker/task entry point if the operation runs outside an HTTP request.
+4. `src/pharmaviyum/database.py`, `src/pharmaviyum/db/session.py`, and any relevant UoW implementation.
+5. The relevant SQLAlchemy models, constraints, indexes, Alembic revision history, and `alembic/env.py`.
+6. `pyproject.toml` and `uv.lock` for the pinned SQLAlchemy, asyncpg, Alembic, and driver versions.
+7. The worker/task entry point if the operation runs outside an HTTP request.
 
 Trace the actual dependency injection and transaction path. A file's existence or docstring is not proof that the path is used.
 
@@ -64,6 +64,13 @@ Rules:
 - Treat flush and commit as distinct operations. Use flush when generated values/constraint checks are needed before the owning transaction commits.
 - Avoid hidden commits in event handlers, model hooks, and utility functions.
 - For pharmacy-critical operations (sale, dispensing, stock movement, receiving, batch allocation, financial posting), keep all mutually dependent durable writes atomic and auditable.
+
+## Ingestion failure-window test inventory — inspected snapshot
+
+- `tests/unit/test_celery_broker_recovery.py` covers bounded broker retry settings and terminal retry exhaustion behavior. It does not test a successful vector commit followed by a failed Redis completion update.
+- `tests/integration/test_ingestion_batch_progress.py` verifies that duplicate child results do not increment Redis parent counters twice. This is batch-progress idempotency, not document/vector-write idempotency.
+- `tests/unit/ai/test_pgvector_schema_contract.py` covers read-only schema verification, not `PgVectorStore.upsert()` session lifecycle or transaction failure behavior.
+- No inspected test covers the active worker's object-source deletion/retry window, stable document/chunk identity across task retries, or atomic activation of a new document version.
 
 ## Mortarium persistence boundaries — inspected snapshot
 
