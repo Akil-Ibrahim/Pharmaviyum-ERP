@@ -73,6 +73,7 @@ Rules:
 - The active Celery ingestion task currently performs chunking, embedding, and vector upsert without using the orchestrator's version manager or deduplicator. Do not infer that the active ingestion API gets document versioning/deduplication from those helper classes.
 - `src/pharmaviyum/ai/mcp/tools/patient_history.py` opens a session from the canonical factory alias and commits a PHI access audit decision within that session. Pharmacy-operation and prescription-verification MCP tools also open sessions directly from the same canonical factory for reads. These are manual session scopes, not separate engines.
 - `tests/integration/test_pgvector_schema_migration.py`, `tests/unit/ai/test_pgvector_schema_contract.py`, and `tests/unit/ai/test_mortarium_rag_core_contracts.py` provide schema/contract coverage. No inspected test established atomicity between version archival and vector upsert or the active Celery worker's retry/idempotency behavior.
+- The active Celery ingestion path generates random document/chunk UUIDs, commits vector rows, deletes object-backed source data, and only then writes the Redis `completed` status. If that status update fails, a retry can run after the source has been deleted; if retry occurs before deletion, new UUIDs can bypass the `(document_id, chunk_index)` conflict key. This is a source-level failure-window risk, not a runtime-reproduced defect. See the AI Engineering skill and Backend Dependency Map for required failure-injection coverage.
 
 ## Existing transaction-related test coverage — inspected snapshot
 
