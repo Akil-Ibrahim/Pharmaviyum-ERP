@@ -27,7 +27,6 @@
 - `src/pharmaviyum/database.py` создаёт общий async SQLAlchemy engine из корневого settings: `DATABASE_URL`, `DEBUG`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT` и `DB_POOL_RECYCLE`.
 - `src/pharmaviyum/core/database.py` и `src/pharmaviyum/db/session.py` экспортируют совместимые ссылки на тот же engine/session factory. Они не создают engine из `core.config.settings`.
 - Корневые настройки нормализуют PostgreSQL URL для asyncpg, преобразуют `sslmode` в `ssl` и удаляют `channel_binding`.
-- `src/pharmaviyum/shared/core/config.py` и `src/pharmaviyum/shared/core/__init__.py`
 - `src/pharmaviyum/ai/config.py` определяет отдельный `PgVectorSettings.database_url` с приоритетом alias `PGVECTOR_DATABASE_URL`, затем `DATABASE_URL`. AI dependency container использует его для LangGraph checkpointer, тогда как vector store получает общий DB session factory приложения.
 
 Таким образом, в AI runtime существуют два пути конфигурации подключения к БД: общий engine приложения и DSN checkpointer. Они могут намеренно указывать на одну БД, но текущие defaults и правила alias не гарантируют этого.
