@@ -105,7 +105,7 @@ Evidence must be handled according to data classification and retention rules. P
 
 ## 7. Relationship to Pharmaviyum
 
-- **Pharmaviyum ERP** is the primary product and the reference pharmacy ERP/CRM implementation.
+- **Pharmaviyum ERP** is the primary product and the reference pharmacy ERP implementation with integrated CRM capabilities.
 - **Mortarium AI** is the integrated AI capability inside Pharmaviyum ERP for pharmacists and pharmacies.
 - **VERIDARIUM** is the separate Quality Engineering platform used to engineer and validate the quality of the ERP, Mortarium AI, and their end-to-end workflows.
 
