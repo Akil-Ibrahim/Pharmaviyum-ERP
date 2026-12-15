@@ -8,7 +8,7 @@ The answers below are deliberately phrased as interview answers that can be expa
 
 **Answer:**
 
-Pharmaviyum CRM is a modular pharmacy CRM with a FastAPI backend, PostgreSQL/pgvector, Redis, Celery workers, a React frontend, and an AI layer built around LangGraph/LangChain and a configured LLM provider.
+Pharmaviyum ERP is a modular pharmacy ERP platform with integrated CRM capabilities, a FastAPI backend, PostgreSQL/pgvector, Redis, Celery workers, a React frontend, and an AI layer built around LangGraph/LangChain and a configured LLM provider.
 
 The important architectural point is that the LLM is not the application. Authentication, tenant isolation, persistence, retrieval, tool authorization, validation, observability, and error handling remain deterministic application responsibilities.
 
