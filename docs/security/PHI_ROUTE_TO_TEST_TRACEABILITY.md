@@ -64,3 +64,19 @@ Before using these tests as tenant-isolation evidence, add distinct ordinary use
 - [ ] Synthetic fixtures only; no real patient data in tests or Demo.
 
 **Conclusion:** the current source contains meaningful tenant-aware controls, but the patient-facing route set is not yet proven end-to-end isolated or fully governed. Keep the affected PHI workflow below L3 until database-backed two-tenant integration evidence exists.
+
+## Current source follow-up — 2026-12-15
+
+The MCP row in the matrix above is a historical snapshot from the 2026-11-22 review and is superseded by the later source-level remediation recorded in [PHI Read-Surface Inventory, F-07](./PHI_READ_SURFACE_INVENTORY.md#f-07--mcp-patient-history-tool-now-enforces-selected-patientpurpose-binding-and-metadata-audit-response-minimization-remains-open). Do not use the historical MCP row as a description of the current tool contract.
+
+The current source review confirms the following MCP boundary:
+
+- `MCPAuthorizationContext` carries the authenticated user, pharmacy, role, selected patient, controlled purpose and server-generated request ID; registry dispatch preserves selected-patient and purpose context.
+- The AI API requires selected patient and purpose together, validates the active patient against the authenticated pharmacy, and constructs the trusted context server-side.
+- `get_patient_history` requires pharmacist authorization, exact equality between the model-supplied patient selector and trusted selected patient, and a fresh pharmacy-ownership predicate in its patient query.
+- Allowed/denied PHI decisions are written as metadata-only `PHIAccessAudit` records before data is returned. An audit commit failure fails closed. Registry-level role denials that occur before tool execution are not PHI audit rows.
+- The tool response still includes a broad demographic/clinical and activity summary. Minimum-necessary response minimization remains open.
+
+**Evidence boundary:** this is a source-level review of the current repository files, not a test execution report or proof of deployment. Unit-level coverage is described in the inventory, but database-backed MCP audit/denial tests and staged patient-switch verification remain outstanding. The separate PostgreSQL bootstrap-superuser runtime credential means trigger-only audit immutability is not proven against the actual application role.
+
+The patient-context release gate remains the end-to-end sequence Patient A → Patient B → no selected patient using one client session in synchronous and streaming modes, including PostgreSQL checkpoint persistence and Redis memory. Do not claim production isolation until the test evidence is recorded and the release is explicitly deployed.
