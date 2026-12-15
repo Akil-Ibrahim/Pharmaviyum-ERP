@@ -1,4 +1,4 @@
-# Pharmaviyum ERP/CRM — AI Architecture
+# Pharmaviyum ERP — AI Architecture
 
 ## Purpose
 
