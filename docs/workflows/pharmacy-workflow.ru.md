@@ -109,9 +109,22 @@ Pharmacist Workspace — основное рабочее пространств�
 - регуляторному идентификатору;
 - классификации ATC.
 
-Концептуальная иерархия:
+Необходимо различать бизнес-понятия и текущую модель хранения данных.
 
-**DrugReference → MedicinalProduct → PharmacyProduct → Batch → Inventory**
+**Справочная идентичность → Лекарственный продукт → Продаваемый товар → Аптечная партия/остаток → История складских движений**
+
+Соответствие моделям репозитория:
+
+| Бизнес-понятие | Текущая модель | Значение и граница |
+|---|---|---|
+| Каноническая справочная запись препарата | `DrugReference` | Общая справочная идентичность, включая МНН и ATC; сама по себе не является продаваемым SKU и не доказывает локальную регистрацию. |
+| Лекарственный продукт / presentation | `MedicinalProduct` | Справочное представление продукта, связанное с `DrugReference`, с дозировкой, формой, путём введения, описанием упаковки и данными ингредиентов. |
+| Продаваемый товар / SKU | `Product` | Запись товара, которая может ссылаться на `MedicinalProduct`; содержит SKU, barcode/GTIN, локальную цену и legacy aggregate fields. Сущности `PharmacyProduct` в текущей модели нет; `Product` сам по себе не является авторитетным остатком аптеки. |
+| Аптечная партия и остаток | `Inventory` | Авторитетный остаток товара/партии в scope аптеки: `pharmacy_id`, `product_id`, `lot_number`, срок годности, физическое количество и резерв. Именно эту модель использует POS/FEFO. |
+| История складских движений | `InventoryMovement` | Append-only журнал изменений физического остатка и резерва, записываемый атомарно с изменением `Inventory`. |
+| Legacy batch для совместимости | `ProductBatch` | Не имеющая pharmacy scope legacy-модель, используемая в исторических patient-purchase/dashboard путях и seed-коде. Она не является источником POS-остатков, FEFO или резервов; её нельзя считать текущей аптечной партией. |
+
+`Product.stock` и `ProductBatch.available_quantity` — legacy aggregate/compatibility значения. Не используйте их как источник истины для наличия в аптеке. См. [аудит POS и каталога](../architecture/PHARMACY_POS_CATALOG_AUDIT.ru.md) и [ADR-0006](../adr/ADR-0006-inventory-movement-ledger.ru.md) для ограничений и миграционных оговорок.
 
 ### Оригинальный и генерический препарат
 
@@ -123,7 +136,7 @@ ATC является системой классификации и не зам�
 
 ## 6. Пациент и рецепт
 
-Продажа может быть связана с пациентом, если это требуется или допускается конкретным workflow.
+В целевом workflow продажа может быть связана с пациентом, однако текущая модель `Sale` не содержит patient reference, а checkout не принимает связь с пациентом или рецептом. Patient-linked dispensing — предлагаемое расширение домена P0.2, а не реализованная возможность POS. См. [доменный контракт рецепта и отпуска P0.2](../architecture/P0_2_PRESCRIPTION_DISPENSING_DOMAIN_CONTRACT.ru.md).
 
 Операции с данными пациента должны учитывать:
 
@@ -144,9 +157,11 @@ ATC является системой классификации и не зам�
 
 ## 7. POS / Продажа
 
-Основной POS workflow:
+Целевой workflow фармацевта:
 
-**Search → Product → Batch → Expiry → FEFO → Patient / Prescription → Cart → Payment → Receipt → Inventory → History → Audit**
+**Search → Sellable Product → Eligible Pharmacy Lot → FEFO → Проверка Patient / Prescription (когда требуется) → Cart → Payment → Receipt → Inventory Movement → History → Audit**
+
+Текущая реализованная граница POS: активный workspace поддерживает поиск товаров, просмотр партий, корзину и оплату наличными. Checkout transaction распределяет партии `Inventory` и записывает sale/payment/movement records. Связь с patient/prescription не реализована; варианты Card/Online отключены в текущем UI. Не трактуйте целевую последовательность выше как доказательство доступности полного dispensing workflow. См. [матрицу реализации аптечных процессов](./PHARMACY_WORKFLOW_TRACEABILITY.ru.md).
 
 Продажа должна иметь детерминированный жизненный цикл.
 
