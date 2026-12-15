@@ -332,7 +332,7 @@ Settings classes имеют существенно разные defaults, име
 - `src/pharmaviyum/shared/core/database.py:get_session` напрямую присваивается canonical-функции `database.get_db`. Импорты того же объекта функции имеют общую идентичность для FastAPI dependency overrides.
 - `src/pharmaviyum/dependencies.py:get_db` — отдельная async-generator функция, использующая canonical `AsyncSessionLocal`. Целевой поиск по коду не обнаружил импортов этой обёртки в application modules; перед признанием её неиспользуемой это нужно перепроверить.
 - `src/pharmaviyum/ai/dependencies.py:get_db_session` получает фабрику из `request.app.state.db_session_factory` и выполняет commit после успешного yield. Application lifespan передаёт туда canonical `AsyncSessionLocal`. Целевой поиск обнаружил определение, но не прямые call sites.
-- AI-компоненты также получают фабрику сессий напрямую для vector-store и ingestion persistence. Эти адаптеры нужно проверять на собственных транзакционных границах, а не считать request dependencies.
+- Persistence adapters Mortarium напрямую получают canonical factory. `PgVectorStore.upsert()` самостоятельно фиксирует транзакцию; `DocumentVersionManager.archive_old_versions()` и `rollback_to_version()` также выполняют commit. Активные API ingestion routes отправляют Celery-задачу `ingest_document`, которая использует canonical alias `core.database.async_session_factory` и `PgVectorStore`, но сейчас не вызывает `IngestionOrchestrator`/`DocumentVersionManager`. Orchestrator создаётся при инициализации AI, однако целевой поиск не обнаружил call site `ingest_file()`. MCP tools, например patient history, также напрямую открывают session через alias той же canonical factory.
 
 ### 11.2 Доказательства использования Unit of Work
 
@@ -357,7 +357,26 @@ Settings classes имеют существенно разные defaults, име
 
 Исходники тестов были просмотрены, но в рамках этого дополнения они не запускались. Текущая integration fixture создаёт и удаляет схему через `Base.metadata.create_all/drop_all`; это тестовая fixture, а не production-стратегия миграций.
 
-### 11.5 Что ещё требуется подтвердить
+### 11.5 Persistence path Mortarium
+
+- `src/pharmaviyum/api/v1/ingestion.py` отправляет Celery-задачу `ingest_document`. Route не вызывает инициализированный `ai_container.ingestion_orchestrator`.
+- Активный worker в `src/pharmaviyum/ai/mortarium_rag/ingestion/tasks.py` передаёт `lambda: session` в `PgVectorStore`, одновременно удерживая внешнюю конструкцию `async with session`. Методы store `initialize()` и `upsert()` каждый входят в один и тот же возвращаемый session как context manager; `upsert()` выполняет commit. Такое вложенное владение контекстом необычно. Упрощать его можно только после проверки поведения закреплённой версии SQLAlchemy и добавления lifecycle tests.
+- Созданный `IngestionOrchestrator` имеет отдельный потенциальный риск согласованности: он фиксирует `archive_old_versions()` **до** chunking, embedding и vector upsert. Если после архивирования произойдёт ошибка до успешного сохранения новой версии, предыдущие документы могут остаться archived без активной замены. Поскольку целевой поиск не обнаружил вызов `ingest_file()`, это не классифицируется как активный Production-дефект.
+- Активная Celery-задача не использует `DocumentVersionManager` или deduplicator из orchestrator. Нельзя считать versioning/dedup включёнными в активном ingestion API только потому, что эти helpers подключены к инициализированному orchestrator.
+- MCP patient-history и pharmacy-operation tools создают session напрямую через compatibility aliases той же canonical factory; patient history фиксирует PHI access decision внутри этой session.
+
+**Связанные тесты, просмотренные по исходникам:** `tests/integration/test_pgvector_schema_migration.py`, `tests/unit/ai/test_pgvector_schema_contract.py` и `tests/unit/ai/test_mortarium_rag_core_contracts.py`. Просмотренные тесты не доказывают атомарность между archival версий и vector upsert либо retry/idempotency активного Celery ingestion worker.
+
+### 11.6 Что ещё требуется подтвердить
+
+1. Построить полный AST-based reference inventory для всех dependency wrappers, UoW-классов, прямых commit и session factories.
+2. Сгенерировать фактическую FastAPI route table и определить database dependency каждого route по идентичности callable.
+3. Проверить consumers session factory в AI vector-store и ingestion, включая commit/rollback boundaries.
+4. Добавлять отдельные UoW/dependency tests только если эти абстракции подтверждены как активные или сохраняются как поддерживаемые публичные интерфейсы.
+5. Определить transaction ownership для каждого критичного workflow до любого runtime-рефакторинга.
+
+Для этого дополнения не изменялись application runtime code, схема БД, миграции или deployment-конфигурация.
+
 
 1. Построить полный AST-based reference inventory для всех dependency wrappers, UoW-классов, прямых commit и session factories.
 2. Сгенерировать фактическую FastAPI route table и определить database dependency каждого route по идентичности callable.
