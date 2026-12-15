@@ -122,7 +122,7 @@ function MetricCard({
   const styles = toneStyles[tone]
   return (
     <Card className='dashboard-metric-card'>
-      <CardContent className='flex min-h-[112px] items-center gap-3 p-3 sm:p-4'>
+      <CardContent className='flex min-h-[88px] items-center gap-3 p-3 sm:p-4'>
         <span className={`grid size-14 shrink-0 place-items-center rounded-full ${styles.icon}`}>
           <Icon className='size-6' aria-hidden='true' />
         </span>
@@ -152,6 +152,7 @@ function RingMetric({
   showRing = true,
   tone,
   details,
+  segments,
   footer,
 }: {
   title: string
@@ -161,10 +162,21 @@ function RingMetric({
   showRing?: boolean
   tone: MetricTone
   details?: { label: string; value: string; color: string }[]
+  segments?: { value: number; color: string }[]
   footer: string
 }) {
   const normalized = percent === null ? 0 : Math.min(100, Math.max(0, percent))
   const accent = toneStyles[tone].accent
+  const totalSegments = segments?.reduce((total, segment) => total + Math.max(0, segment.value), 0) ?? 0
+  let segmentOffset = 0
+  const segmentStops = segments?.filter((segment) => segment.value > 0).map((segment) => {
+    const start = segmentOffset
+    segmentOffset += (segment.value / totalSegments) * 100
+    return `${segment.color} ${start}% ${segmentOffset}%`
+  })
+  const ringBackground = segmentStops?.length
+    ? `conic-gradient(${segmentStops.join(', ')})`
+    : `conic-gradient(${accent} ${normalized}%, var(--muted) 0)`
   return (
     <Card className='dashboard-panel-card h-full'>
       <CardHeader className='flex-row items-center justify-between space-y-0 pb-2'>
@@ -176,10 +188,10 @@ function RingMetric({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className='flex min-h-[142px] items-center justify-center gap-4'>
+        <div className='flex min-h-[108px] items-center justify-center gap-4'>
           <div
             className={`dashboard-ring ${showRing ? '' : 'dashboard-ring--value'}`}
-            style={showRing ? { background: `conic-gradient(${accent} ${normalized}%, var(--muted) 0)` } : undefined}
+            style={showRing ? { background: ringBackground } : undefined}
             role='img'
             aria-label={showRing && percent !== null ? `${title}: ${formatNumber(percent, 1)} percent` : `${title}: ${value} ${unit}`}
           >
@@ -238,16 +250,16 @@ function RevenueTrend({
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className='flex h-[238px] items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground' role='status'>
+          <div className='flex h-[150px] items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground' role='status'>
             <RefreshCw className='size-4 animate-spin' />
             Loading sales trend…
           </div>
         ) : hasError ? (
-          <div className='flex h-[238px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground' role='status'>
+          <div className='flex h-[150px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground' role='status'>
             Sales trend is unavailable. Check the dashboard error above and try again.
           </div>
         ) : rows.length ? (
-          <div className='h-[238px] w-full'>
+          <div className='h-[150px] w-full'>
             <ResponsiveContainer width='100%' height='100%'>
               <AreaChart data={fillRevenueDateGaps(rows)} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
                 <defs>
@@ -281,7 +293,7 @@ function RevenueTrend({
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className='flex h-[238px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground'>
+          <div className='flex h-[150px] items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground'>
             No completed POS sales in this reporting window.
           </div>
         )}
@@ -327,7 +339,7 @@ function RecentActivity({
       <CardContent>
         {rows.length ? (
           <ul className='space-y-1'>
-            {rows.map((row) => {
+            {rows.slice(0, 3).map((row) => {
               const Icon = row.type === 'sale'
                 ? ShoppingCart
                 : row.type === 'stock_updated'
@@ -365,15 +377,15 @@ function RecentActivity({
             })}
           </ul>
         ) : isLoading ? (
-          <div className='flex min-h-[108px] items-center justify-center text-sm text-muted-foreground' role='status'>
+          <div className='flex min-h-[76px] items-center justify-center text-sm text-muted-foreground' role='status'>
             Loading recent activity…
           </div>
         ) : hasError ? (
-          <div className='flex min-h-[108px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
+          <div className='flex min-h-[76px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
             Recent activity is unavailable. Retry the dashboard request.
           </div>
         ) : (
-          <div className='flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-center'>
+          <div className='flex min-h-[76px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-center'>
             <Activity className='mb-2 size-5 text-muted-foreground' />
             <p className='text-sm font-medium'>No recent activity</p>
             <p className='mt-1 text-xs text-muted-foreground'>Completed sales, stock updates and new registrations will appear here.</p>
@@ -423,11 +435,11 @@ function MedicinesAttention({
                 </tr>
               </thead>
               <tbody>
-                {rows.slice(0, 6).map((item) => {
+                {rows.slice(0, 4).map((item) => {
                   const critical = item.available_packs <= item.reorder_level
                   return (
                     <tr key={item.id} className='border-b last:border-0'>
-                      <td className='max-w-[150px] truncate px-2 py-2.5 font-medium'>{item.name}</td>
+                      <td className='max-w-[150px] truncate px-2 py-1.5 font-medium'>{item.name}</td>
                       <td className='px-2 py-2.5 text-right tabular-nums'>{formatNumber(item.available_packs, 1)}</td>
                       <td className='px-2 py-2.5 text-right tabular-nums'>{formatNumber(item.reorder_level, 1)}</td>
                       <td className='px-2 py-2.5 text-right tabular-nums'>{item.days_on_hand === null ? '—' : formatNumber(item.days_on_hand, 1)}</td>
@@ -441,15 +453,15 @@ function MedicinesAttention({
             </table>
           </div>
         ) : isLoading ? (
-          <div className='flex min-h-[190px] items-center justify-center text-sm text-muted-foreground' role='status'>
+          <div className='flex min-h-[120px] items-center justify-center text-sm text-muted-foreground' role='status'>
             Loading reorder attention…
           </div>
         ) : hasError ? (
-          <div className='flex min-h-[190px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
+          <div className='flex min-h-[120px] items-center justify-center text-center text-sm text-muted-foreground' role='status'>
             Reorder attention is unavailable. Retry the dashboard request.
           </div>
         ) : (
-          <div className='flex min-h-[190px] flex-col items-center justify-center text-center'>
+          <div className='flex min-h-[120px] flex-col items-center justify-center text-center'>
             <CheckCircle2 className='mb-2 size-7 text-chart-2' />
             <p className='text-sm font-medium'>No reorder alerts</p>
             <p className='mt-1 text-xs text-muted-foreground'>No medicines currently match the reorder attention rules.</p>
@@ -494,12 +506,9 @@ export function Dashboard() {
   })
   const summary = dashboardQuery.data
   const stockHealth = summary?.inventory.stock_health_pct ?? null
-  const expiryRisk = summary?.inventory.expiry_health_pct === null || summary?.inventory.expiry_health_pct === undefined
-    ? null
-    : Math.max(0, 100 - summary.inventory.expiry_health_pct)
 
   return (
-    <Main>
+    <Main fixed className='flex-1'>
       <div className='pharmaviyum-dashboard'>
         <header className='dashboard-header dashboard-layout-full'>
           <div>
@@ -585,7 +594,7 @@ export function Dashboard() {
         ) : null}
 
         {selectedPharmacyId !== null ? <>
-        <section className='dashboard-layout-full grid gap-3 md:grid-cols-3' aria-label='Pharmacy key performance indicators'>
+        <section className='dashboard-layout-full dashboard-sales-grid' aria-label='Sales key performance indicators'>
           <MetricCard
             title={`Sales · Last ${periodDays} days`}
             value={formatNumber(summary?.sales.selected_period.revenue, 2)}
@@ -595,31 +604,43 @@ export function Dashboard() {
             change={summary?.sales.selected_period.growth_pct}
           />
           <MetricCard
-            title='Active Patients'
-            value={formatNumber(summary?.patients.active)}
-            caption='Registered pharmacy patients'
+            title='Completed receipts'
+            value={formatNumber(summary?.sales.selected_period.orders)}
+            caption={'Last ' + periodDays + ' days'}
+            icon={ShoppingCart}
+            tone='amber'
+          />
+          <MetricCard
+            title='Patients with purchases'
+            value={formatNumber(summary?.patients.with_purchases_in_period)}
+            caption={`Unique patients with recorded purchases · ${periodDays} days`}
             icon={UsersRound}
             tone='blue'
           />
           <MetricCard
-            title='Inventory Value'
-            value={formatNumber(summary?.inventory.retail_value, 2)}
-            caption='At current retail price'
-            icon={Package}
+            title='Average receipt'
+            value={formatNumber(summary?.sales.selected_period.average_order_value, 2)}
+            caption='Revenue per completed receipt'
+            icon={Activity}
             tone='violet'
           />
         </section>
 
-        <section className='dashboard-layout-full grid gap-3 xl:grid-cols-3' aria-label='Inventory health indicators'>
+        <section className='dashboard-layout-full dashboard-rings-grid' aria-label='Inventory health indicators'>
           <RingMetric
             title='Stock Health'
             value={stockHealth === null ? '—' : `${formatNumber(stockHealth, 0)}%`}
             unit='Healthy'
             percent={stockHealth}
             tone='green'
+            segments={[
+              { value: Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0)), color: 'var(--chart-2)' },
+              { value: Math.max(0, (summary?.inventory.low_stock ?? 0) - (summary?.attention.stockout_items ?? 0)), color: 'var(--chart-5)' },
+              { value: summary?.attention.stockout_items ?? 0, color: 'var(--destructive)' },
+            ]}
             details={[
-              { label: 'Tracked SKUs', value: formatNumber(summary?.inventory.tracked_skus), color: 'var(--chart-2)' },
-              { label: 'Low stock', value: formatNumber(summary?.inventory.low_stock), color: 'var(--chart-5)' },
+              { label: 'Healthy stock', value: formatNumber(Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0))), color: 'var(--chart-2)' },
+              { label: 'Low stock', value: formatNumber(Math.max(0, (summary?.inventory.low_stock ?? 0) - (summary?.attention.stockout_items ?? 0))), color: 'var(--chart-5)' },
               { label: 'Out of stock', value: formatNumber(summary?.attention.stockout_items), color: 'var(--destructive)' },
             ]}
             footer={stockHealth === null ? 'Stock health is not available' : 'Stock health from tracked pharmacy SKUs'}
@@ -634,18 +655,60 @@ export function Dashboard() {
             footer='Median coverage based on recent POS pack demand'
           />
           <RingMetric
-            title='Expiry-Risk Share'
-            value={expiryRisk === null ? '—' : `${formatNumber(expiryRisk, 1)}%`}
-            unit='At risk'
-            percent={expiryRisk}
+            title='Expiry Profile'
+            value={formatNumber((summary?.inventory.expiry_tracked ?? 0) + (summary?.inventory.missing_expiry ?? 0))}
+            unit='Lots'
+            percent={null}
             tone='amber'
+            segments={[
+              { value: summary?.inventory.expiry_red ?? 0, color: 'var(--destructive)' },
+              { value: summary?.inventory.expiry_yellow ?? 0, color: 'var(--chart-5)' },
+              { value: summary?.inventory.expiry_green ?? 0, color: 'var(--chart-2)' },
+              { value: summary?.inventory.missing_expiry ?? 0, color: 'var(--muted-foreground)' },
+            ]}
             details={[
               { label: 'Expired / critical', value: formatNumber(summary?.inventory.expiry_red), color: 'var(--destructive)' },
               { label: 'Expiring ≤ 12 months', value: formatNumber(summary?.inventory.expiry_yellow), color: 'var(--chart-5)' },
+              { label: 'Healthy expiry', value: formatNumber(summary?.inventory.expiry_green), color: 'var(--chart-2)' },
               { label: 'Missing expiry date', value: formatNumber(summary?.inventory.missing_expiry), color: 'var(--muted-foreground)' },
             ]}
-            footer='Risk share is derived from tracked expiry records'
+            footer='Distribution includes lots with missing expiry dates'
           />
+        </section>
+
+        <section className='dashboard-layout-full dashboard-pipeline-grid' aria-label='Pharmacy operational pipelines'>
+          <Card className='dashboard-panel-card'>
+            <CardHeader className='pb-2'><CardTitle className='text-sm'>Replenishment pipeline</CardTitle></CardHeader>
+            <CardContent className='space-y-2'>
+              <div className='dashboard-pipeline-track' role='img' aria-label={`Stock status: ${formatNumber(summary?.attention.stockout_items)} out of stock, ${formatNumber(summary?.inventory.low_stock)} low stock, ${formatNumber(summary?.inventory.tracked_skus)} tracked SKUs`}>
+                <span className='bg-destructive' style={{ flex: summary?.attention.stockout_items ?? 0 }} />
+                <span className='bg-chart-5' style={{ flex: Math.max(0, (summary?.inventory.low_stock ?? 0) - (summary?.attention.stockout_items ?? 0)) }} />
+                <span className='bg-chart-2' style={{ flex: Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0)) }} />
+              </div>
+              <div className='flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-muted-foreground'>
+                <span><i className='dashboard-legend-dot bg-destructive' />Out of stock {formatNumber(summary?.attention.stockout_items)}</span>
+                <span><i className='dashboard-legend-dot bg-chart-5' />Below reorder level {formatNumber(Math.max(0, (summary?.inventory.low_stock ?? 0) - (summary?.attention.stockout_items ?? 0)))}</span>
+                <span><i className='dashboard-legend-dot bg-chart-2' />Healthy {formatNumber(Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0)))}</span>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className='dashboard-panel-card'>
+            <CardHeader className='pb-2'><CardTitle className='text-sm'>Expiry control pipeline</CardTitle></CardHeader>
+            <CardContent className='space-y-2'>
+              <div className='dashboard-pipeline-track' role='img' aria-label='Expiry status distribution'>
+                <span className='bg-destructive' style={{ flex: summary?.inventory.expiry_red ?? 0 }} />
+                <span className='bg-chart-5' style={{ flex: summary?.inventory.expiry_yellow ?? 0 }} />
+                <span className='bg-chart-2' style={{ flex: summary?.inventory.expiry_green ?? 0 }} />
+                <span className='bg-muted-foreground/40' style={{ flex: summary?.inventory.missing_expiry ?? 0 }} />
+              </div>
+              <div className='flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-muted-foreground'>
+                <span><i className='dashboard-legend-dot bg-destructive' />Expired / critical {formatNumber(summary?.inventory.expiry_red)}</span>
+                <span><i className='dashboard-legend-dot bg-chart-5' />Warning {formatNumber(summary?.inventory.expiry_yellow)}</span>
+                <span><i className='dashboard-legend-dot bg-chart-2' />Healthy {formatNumber(summary?.inventory.expiry_green)}</span>
+                <span><i className='dashboard-legend-dot bg-muted-foreground/40' />Untracked {formatNumber(summary?.inventory.missing_expiry)}</span>
+              </div>
+            </CardContent>
+          </Card>
         </section>
 
         {dashboardQuery.error ? (

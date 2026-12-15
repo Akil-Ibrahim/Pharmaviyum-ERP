@@ -68,7 +68,10 @@ testWithEvidence.describe('Dashboard access control', () => {
 })
 
 testWithEvidence.describe('Pharmacy dashboard', () => {
-  testWithEvidence('renders the reference dashboard with live API-backed metrics', async ({ page }) => {
+  testWithEvidence('renders the reference dashboard with live API-backed metrics', async ({ page }, testInfo) => {
+    if (testInfo.project.name === 'chromium') {
+      await page.setViewportSize({ width: 1440, height: 900 })
+    }
     let requestedPeriod: string | null = null
     let requestedPharmacyId: string | null = null
     await page.addInitScript(() => {
@@ -159,7 +162,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
             expiry_yellow: 8,
             expiry_green: 187,
           },
-          patients: { active: 3842 },
+          patients: { active: 3842, with_purchases_in_period: 76 },
           recent_activity: [
             {
               id: 'sale:1245',
@@ -203,17 +206,54 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect.poll(() => requestedPeriod).toBe('30')
     await expect.poll(() => requestedPharmacyId).toBe('42')
     await expect(page.getByText('24,780')).toBeVisible()
-    await expect(page.getByText('3,842')).toBeVisible()
-    await expect(page.getByText('56,320')).toBeVisible()
+    await expect(page.getByText('76', { exact: true })).toBeVisible()
+    await expect(page.getByText('Patients with purchases')).toBeVisible()
+    await expect(page.getByText('Completed receipts', { exact: true })).toBeVisible()
+    await expect(page.getByText('Healthy stock', { exact: true })).toBeVisible()
+    await expect(page.getByText('235', { exact: true })).toBeVisible()
     await expect(page.getByText('Stock Health', { exact: true })).toBeVisible()
     await expect(page.getByText('Median Stock Cover')).toBeVisible()
     await expect(page.getByRole('img', { name: 'Median Stock Cover: 42 Days' })).toBeVisible()
-    await expect(page.getByText('Expiry-Risk Share')).toBeVisible()
+    await expect(page.getByText('Expiry Profile', { exact: true })).toBeVisible()
     await expect(page.getByText('Omeprazole 20mg')).toBeVisible()
     await expect(page.getByText('Recent Activity')).toBeVisible()
     await expect(page.getByText('Sale completed')).toBeVisible()
     await expect(page.getByText('Amoxicillin 500mg')).toBeVisible()
     await expect(page.getByText('New patient registered')).toBeVisible()
+
+    if (testInfo.project.name === 'chromium') {
+      const layoutMetrics = await page.evaluate(() => {
+        const describe = (element: Element | null) => {
+          if (!element) return null
+          const rect = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          return {
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            height: Math.round(rect.height),
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+            minHeight: style.minHeight,
+            heightStyle: style.height,
+            flex: style.flex,
+            overflowY: style.overflowY,
+          }
+        }
+        return {
+          viewportHeight: window.innerHeight,
+          document: describe(document.documentElement),
+          body: describe(document.body),
+          sidebarInset: describe(document.querySelector('[data-slot="sidebar-inset"]')),
+          main: describe(document.querySelector('main[data-layout="fixed"]')),
+          dashboard: describe(document.querySelector('.pharmaviyum-dashboard')),
+          footer: describe(document.querySelector('.pharmaviyum-dashboard footer')),
+        }
+      })
+      expect(
+        layoutMetrics.document?.scrollHeight,
+        `Dashboard should fit within a 1440×900 desktop viewport without page scrolling: ${JSON.stringify(layoutMetrics)}`
+      ).toBeLessThanOrEqual(layoutMetrics.viewportHeight)
+    }
 
     await page.getByRole('combobox', { name: 'Reporting period' }).click()
     await page.getByRole('option', { name: 'Last 7 days' }).click()
@@ -299,7 +339,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
             expiry_tracked: 0, missing_expiry: 0, expired: 0, critical_expiry: 0, warning_expiry: 0,
             extended_expiry: 0, expiry_red: 0, expiry_yellow: 0, expiry_green: 0,
           },
-          patients: { active: 0 }, recent_activity: [],
+          patients: { active: 0, with_purchases_in_period: 0 }, recent_activity: [],
         }),
       })
     })

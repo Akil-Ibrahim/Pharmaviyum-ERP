@@ -30,12 +30,13 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
               // Set content container, so we can use container queries
               '@container/content',
 
-              // If layout is fixed, set the height
-              // to 100svh to prevent overflow
+              // Fixed layouts must remain constrained to the viewport.
               'has-data-[layout=fixed]:h-svh',
+              'has-data-[layout=fixed]:min-h-0',
+              'has-data-[layout=fixed]:overflow-hidden',
 
-              // If layout is fixed and sidebar is inset,
-              // set the height to 100svh - spacing (total margins) to prevent overflow
+              // Account for inset sidebar margins without allowing content to
+              // expand the viewport-sized layout.
               'peer-data-[variant=inset]:has-data-[layout=fixed]:h-[calc(100svh-(var(--spacing)*4))]'
             )}
           >
