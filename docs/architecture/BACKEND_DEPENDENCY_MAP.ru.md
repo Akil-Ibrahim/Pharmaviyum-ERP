@@ -367,6 +367,15 @@ Settings classes имеют существенно разные defaults, име
 
 **Связанные тесты, просмотренные по исходникам:** `tests/integration/test_pgvector_schema_migration.py`, `tests/unit/ai/test_pgvector_schema_contract.py` и `tests/unit/ai/test_mortarium_rag_core_contracts.py`. Просмотренные тесты не доказывают атомарность между archival версий и vector upsert либо retry/idempotency активного Celery ingestion worker.
 
+### 11.5.1 Существующее покрытие ingestion-тестами
+
+- `tests/unit/test_celery_broker_recovery.py` проверяет ограниченные broker retry settings и поведение после исчерпания retry: задача остаётся в состоянии Celery FAILURE, при этом предпринимаются попытки обновить terminal Redis status и учёт результата в parent batch.
+- `tests/integration/test_ingestion_batch_progress.py` проверяет атомарные/idempotent Redis parent counters при повторной доставке результата одного child job. Это не подтверждает idempotency записи документов или vector rows.
+- `tests/unit/ai/test_pgvector_schema_contract.py` проверяет read-only schema verification для pgvector; тест не проверяет session lifecycle или transaction behavior `PgVectorStore.upsert()`.
+- Среди просмотренных тестов нет проверки сценария успешного vector commit с последующим сбоем Redis completion update, удаления source object с последующим retry, стабильности document/chunk identities между retry или атомарности активации новой версии документа.
+
+Исходники тестов были просмотрены, но в рамках аудита они не запускались.
+
 ### 11.6 Окно retry и idempotency активного ingestion
 
 Активный API route отправляет Celery worker. В worker исходный `Document` и каждый `Chunk` по умолчанию получают случайные UUID. `PgVectorStore.upsert()` фиксирует строки с помощью `ON CONFLICT (document_id, chunk_index)`. Затем задача удаляет source object из object storage (для object-backed upload) **до** обновления Redis job status на `completed`.
