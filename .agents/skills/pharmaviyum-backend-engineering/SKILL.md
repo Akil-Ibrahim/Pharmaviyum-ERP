@@ -40,6 +40,9 @@ Always inspect installed versions and neighboring implementations. Do not copy v
 
 ## Engineering workflow
 
+Use the project-owned workflow skills as focused companions: `pharmaviyum-codebase-design` before material module/interface changes, `pharmaviyum-tdd` for behavior changes and regressions, `pharmaviyum-diagnosing-bugs` for difficult defects, and `pharmaviyum-code-review` before merge recommendations. These workflows supplement the backend-specific invariants below; they do not replace this skill or root `AGENTS.md`.
+
+
 ### 1. Trace the complete change
 
 Identify the domain owner and trace the affected behavior across:
