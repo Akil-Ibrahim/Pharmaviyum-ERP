@@ -464,7 +464,7 @@ export function Dashboard() {
   const [periodDays, setPeriodDays] = useState<DashboardPeriod>(30)
   const [requestedPharmacyId, setRequestedPharmacyId] = useState<number | null>(null)
   const pharmacyContextQuery = useQuery({
-    queryKey: ['dashboard-pharmacy-context'],
+    queryKey: dashboardQueryKeys.context,
     queryFn: fetchDashboardContext,
     staleTime: 60_000,
     retry: (failureCount, error) => {
