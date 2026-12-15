@@ -1,8 +1,9 @@
 # Pharmacy POS 2.0 and Drug Catalog — Initial Code Audit
 
 **Audit branch:** `feature/pharmacy-pos-2`  
-**Baseline:** `main` at `3d436a1b2280cb1e6d88a6c0664a1acf9b2c6dc9`  
-**Scope:** read-only inspection of the existing application code and migration files. No production database was accessed or modified.
+**Initial audit baseline:** `main` at `3d436a1b2280cb1e6d88a6c0664a1acf9b2c6dc9`  
+**Current source revalidation:** `main` at `cded496758f2b229cc45fca9184be31504c44bc0` (2026-12-14), reviewed 2026-12-15  
+**Scope:** source-level review of application code, migrations and tests. No production database or live runtime was accessed or modified.
 
 ## Executive summary
 
@@ -16,7 +17,7 @@ Existing components include:
 - Local product search and reference-catalog search.
 - A React POS screen with a local product search, a reference-only search, barcode input, a draft cart, quantity controls, discounts, and a payment dialog.
 
-The critical functional gap is the persisted sale workflow. The current POS deliberately does not finalize a sale because the backend does not atomically persist sale lines, payment, receipt, and batch-level stock movements.
+The initial audit's POS finding is historical and no longer describes the current source baseline. The repository now contains a transactional `Sale` / `SaleItem` / `Payment` / `SaleItemAllocation` model and a POS checkout API that allocates pharmacy-scoped `Inventory` lots using FEFO and records inventory movements. The remaining gaps are not the absence of a sale transaction: they are the current frontend's cash-only payment surface, the lack of patient/prescription linkage in checkout, and the absence of a complete return/refund and cashier-shift lifecycle.
 
 ## Findings
 
@@ -49,20 +50,32 @@ RxNorm is not a complete international market catalogue. EMA Article 57 is Europ
 
 ### 3. POS screen and sale persistence
 
-Files:
-- `frontend/shadcn-admin/src/features/pos/index.tsx`
-- `src/pharmaviyum/api/v1/orders.py`
-- `src/pharmaviyum/models/order.py`
+**Current source status (revalidated 2026-12-15):** the backend sale transaction exists; the earlier statement that checkout is deliberately blocked because no safe server transaction exists is obsolete.
 
-The POS already supports local search, reference search, a draft cart, quantity adjustment, discounts, and payment preparation. The frontend currently blocks completion and displays a notice because a safe server-side transaction is not available.
+Relevant files:
+- `frontend/shadcn-admin/src/routes/_authenticated/pos.tsx` — active authenticated route.
+- `frontend/shadcn-admin/src/features/pos/workspace.tsx` — active POS workspace.
+- `src/pharmaviyum/api/v1/pos.py` — product/lot lookup, checkout, goods receipt and payment lifecycle endpoints.
+- `src/pharmaviyum/models/pos.py` — `Sale`, `SaleItem`, `SaleItemAllocation` and `Payment`.
+- `src/pharmaviyum/models/order.py` and `src/pharmaviyum/api/v1/orders.py` — separate patient-oriented order workflow; not the POS sale aggregate.
+- `tests/integration/test_pos_checkout.py` — checkout transaction and inventory/payment behavior tests.
 
-The current `Order` API is not a POS checkout API:
-- `Order` is patient-oriented and currently has no persisted line items.
-- Order completion creates a single aggregate `PatientPurchase` record rather than itemized product/batch sales.
-- The order amount uses a floating-point database field in the current migration.
-- It does not allocate FEFO batches or persist payment/receipt/stock movements as one atomic business operation.
+The active `/pos` route renders `PosWorkspace`. The workspace supports product search, lot lookup, cart review and cash checkout. Card and online choices are disabled/not configured in this UI. The backend payment model and API support `cash`, `card_terminal` and `online` payment methods, but backend support alone does not establish that the current UI or a payment provider is configured for non-cash operation.
 
-Do not enable the frontend's payment confirmation as a substitute. Implement a dedicated sale/checkout domain with transactional line items, payment state, receipt, batch allocation, and auditable stock movements.
+The POS transaction path persists sale items, payment state, receipt number and lot allocations, and uses pharmacy-scoped inventory movement records. FEFO allocation is performed against `Inventory` lots, not the legacy `ProductBatch` model. Relevant integration tests exercise checkout behavior; they do not establish browser-level cashier journeys or production rollout validation.
+
+The `Order` API remains a separate patient-oriented aggregate:
+- `Order` has no persisted item lines.
+- Order completion creates an aggregate `PatientPurchase`, not a POS `Sale` with payment and lot-allocation records.
+- Its amount representation and lifecycle must not be treated as the POS financial contract.
+
+Remaining POS/domain gaps:
+- `Sale` has no patient reference and `SaleItem` has no prescription-line reference; prescription-backed dispensing is not integrated into checkout.
+- Completed-sale returns/refunds/reversals are not established by the inspected POS API.
+- A cashier shift/register close, cash reconciliation and handover lifecycle are not established.
+- Browser-level end-to-end coverage and live production validation were not performed in this audit.
+
+Do not conflate the patient-oriented `Order` / `PatientPurchase` history path with the POS `Sale` / `Payment` / inventory-allocation transaction.
 
 ### 4. Inventory and batch domain
 
@@ -114,26 +127,25 @@ The source review API also exposes `GET /drug-catalog/sources/{record_id}/matche
 - Validate SKU and barcode/GTIN uniqueness at the correct scope.
 - Preserve legacy fields while migrating new money operations to Decimal.
 
-### C. Transactional POS checkout
-- Introduce sale, sale item, payment, receipt, and stock movement contracts.
-- Allocate eligible batches using FEFO with row-level locking or equivalent concurrency control.
-- Reject expired, quarantined, recalled, or otherwise blocked stock.
-- Use idempotency keys so retries cannot create duplicate sales.
-- Commit sale lines, payment state, receipt, and stock movements atomically.
-- Add void/return/refund workflows as auditable reversals.
+### C. Transactional POS checkout — remaining work
+- Preserve the existing sale, sale-item, payment, receipt-number and lot-allocation transaction contracts; do not introduce a competing checkout aggregate.
+- Verify and harden the active cash POS workspace with browser-level cashier journeys, accessibility checks, error/retry coverage and concurrency-sensitive scenarios.
+- Keep non-cash UI availability gated on verified payment-provider configuration, signed callback validation and reconciliation behavior.
+- Add audited completed-sale return/refund/reversal workflows with explicit stock disposition and compensating movements.
+- Add patient/prescription linkage only through the separately reviewed P0.2 dispensing domain contract.
 
 ### D. Validation
 - Unit tests for matching, duplicate detection, and FEFO selection.
 - API tests for authorization, tenant isolation, import review, and checkout invariants.
 - Integration tests for rollback on payment or stock failure and concurrent last-unit sales.
-- Playwright coverage for cashier workflows only after the backend contract exists.
+- Playwright coverage for the active cashier workspace and checkout failure/retry paths; the backend contract already exists. Prescription-linked dispensing remains gated by P0.2.
 
 ## Explicit non-goals for this audit commit
 
 - No production database changes.
 - No automatic creation of approved catalog entities, local sellable products, or inventory from external reference imports.
 - No assertion that RxNorm, EMA, OpenFDA, or DrugBank proves local market authorization.
-- No enabling of checkout until the backend transaction and its tests are implemented.
+- No claim that cash POS, non-cash payment UI, patient-linked prescription dispensing, returns/refunds, cashier shift close or Production rollout are all complete merely because the backend checkout transaction exists.
 
 ## Admin source review queue
 
