@@ -29,6 +29,7 @@
 - [Системный контекст](./architecture/system-context.ru.md) — участники системы, внешние зависимости и границы контекста.
 - [Структура репозитория](./architecture/repository-structure.ru.md) — назначение каталогов и правила размещения файлов.
 - [Аудит архитектуры Backend](./architecture/BACKEND_ARCHITECTURE_AUDIT.ru.md) — подтверждённые выводы, границы зависимостей, риски и поэтапный план улучшений.
+- [Карта зависимостей Backend](./architecture/BACKEND_DEPENDENCY_MAP.ru.md) — инвентаризация импортов, конфигурации, persistence, транзакций и API-границ.
 - [Контракт событий синхронизации Pharmacy](./architecture/PHARMACY_SYNC_EVENT_CONTRACT_V1.ru.md) — формат событий и правила синхронизации.
 - [Индекс архитектурных решений ADR](./adr/README.ru.md) — принятые, предлагаемые и заменённые архитектурные решения.
 - [Информационная архитектура Developer Workspace](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) — целевая навигация разработчика и границы внутренних инструментов (только английский).
