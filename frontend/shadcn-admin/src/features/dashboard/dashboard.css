@@ -227,3 +227,169 @@
     animation: none !important;
   }
 }
+
+
+/* Desktop operations overview: keep the complete dashboard in the available app viewport. */
+@media (min-width: 1280px) and (min-height: 800px) {
+  .pharmaviyum-dashboard {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: auto auto minmax(0, 1.1fr) auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    overflow: hidden;
+  }
+
+  .pharmaviyum-dashboard .dashboard-header {
+    gap: 0.5rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-header h1 {
+    margin-top: 0.125rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .pharmaviyum-dashboard .dashboard-header > div:first-child > p {
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+
+  .pharmaviyum-dashboard .dashboard-sales-grid,
+  .pharmaviyum-dashboard .dashboard-rings-grid,
+  .pharmaviyum-dashboard .dashboard-pipeline-grid,
+  .pharmaviyum-dashboard .dashboard-bottom-grid {
+    min-height: 0;
+    height: 100%;
+    gap: 0.5rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-metric-card,
+  .pharmaviyum-dashboard .dashboard-panel-card {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .pharmaviyum-dashboard .dashboard-metric-card [data-slot='card-content'] {
+    min-height: 0;
+    height: 100%;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-metric-card [data-slot='card-content'] > span {
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-metric-card [data-slot='card-content'] > span svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-metric-card [data-slot='card-content'] p.text-2xl {
+    margin-top: 0.1rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .pharmaviyum-dashboard .dashboard-metric-card [data-slot='card-content'] .mt-1 {
+    margin-top: 0.15rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-rings-grid .dashboard-panel-card [data-slot='card-header'] {
+    padding: 0.55rem 0.75rem 0.15rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-rings-grid .dashboard-panel-card [data-slot='card-content'] {
+    padding: 0.15rem 0.75rem 0.6rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-rings-grid .dashboard-panel-card [data-slot='card-content'] > div:first-child {
+    min-height: 0;
+    gap: 0.65rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-ring {
+    width: 4.65rem;
+    height: 4.65rem;
+    flex-basis: 4.65rem;
+    padding: 0.45rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-ring__inner {
+    font-size: 1.15rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-ring__inner span {
+    margin-top: 0.1rem;
+    font-size: 0.62rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-rings-grid .dashboard-panel-card [data-slot='card-content'] > div:last-child {
+    margin-top: 0.35rem;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.66rem;
+    line-height: 1.25;
+  }
+
+  .pharmaviyum-dashboard .dashboard-rings-grid ul {
+    gap: 0.25rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-rings-grid ul li {
+    font-size: 0.66rem;
+    line-height: 1.2;
+  }
+
+  .pharmaviyum-dashboard .dashboard-pipeline-grid .dashboard-panel-card [data-slot='card-header'] {
+    padding: 0.5rem 0.75rem 0.15rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-pipeline-grid .dashboard-panel-card [data-slot='card-content'] {
+    padding: 0.15rem 0.75rem 0.55rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-pipeline-grid .dashboard-panel-card [data-slot='card-content'] > div {
+    gap: 0.3rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-bottom-grid > .dashboard-panel-card [data-slot='card-header'],
+  .pharmaviyum-dashboard .dashboard-side-stack .dashboard-panel-card [data-slot='card-header'] {
+    padding: 0.55rem 0.75rem 0.15rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-bottom-grid > .dashboard-panel-card [data-slot='card-content'],
+  .pharmaviyum-dashboard .dashboard-side-stack .dashboard-panel-card [data-slot='card-content'] {
+    padding: 0.15rem 0.75rem 0.55rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-bottom-grid > .dashboard-panel-card [data-slot='card-content'] > div.h-\[150px\] {
+    height: 100px;
+  }
+
+  .pharmaviyum-dashboard .dashboard-side-stack {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-side-stack table th,
+  .pharmaviyum-dashboard .dashboard-side-stack table td {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .pharmaviyum-dashboard .dashboard-side-stack ul {
+    gap: 0;
+  }
+
+  .pharmaviyum-dashboard .dashboard-side-stack ul li {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .pharmaviyum-dashboard footer {
+    padding-top: 0.35rem;
+    font-size: 0.65rem;
+    line-height: 1.2;
+  }
+}
