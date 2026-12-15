@@ -19,8 +19,17 @@ Use the route that matches your task. The topic sections below remain the full c
 | Work on Mortarium AI | [Mortarium AI documentation](./ai/README.md) → [System design](./ai/AI_LLM_SYSTEM_DESIGN.md) → [Patient session isolation](./ai/patient-session-isolation.md) → [RAG evaluation](./ai/ragas-pharmaceutical-evaluation.md) |
 | Deploy or operate the system | [Production/Demo boundary](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) → choose [Demo](./deployment/FASTAPI_CLOUD.md) or [Production](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md) → [Production operations](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md) |
 
+## How to read status and evidence
+
+- **Code and configuration** describe what exists at the inspected revision. Use tests and exact-commit CI results to determine what has been verified.
+- **ADRs** record architectural decisions and their status; an Accepted ADR does not prove that its full design is implemented or production-ready.
+- **Audits, roadmaps and readiness reports** are revision- or date-sensitive. Treat their findings as historical until revalidated against the current branch and runtime.
+- **Demo and Production are separate trust and deployment boundaries.** FastAPI Cloud instructions in this repository are Demo-only; Production procedures use the approved Pharmacy Edge/Ansible path.
+- When a document conflicts with code, approved environment configuration or verified evidence, follow the [documentation governance policy](./DOCUMENTATION_GOVERNANCE.md), record the discrepancy and correct the document. Do not silently guess.
+
 ## Product and pharmacy workflows
 
+- [Pharmacy workflows index](./workflows/README.md) — entry point for pharmacy process specifications and implementation evidence.
 - [Pharmacy workflow specification](./workflows/pharmacy-workflow.en.md) — pharmacy operating model, POS, dispensing, inventory, procurement, audit and offline boundaries.
 - [Workflow implementation traceability](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.md) — maps business workflows to models, APIs, UI routes, tests and verified implementation status.
 - [POS catalog and checkout audit](./architecture/PHARMACY_POS_CATALOG_AUDIT.md) — current POS architecture, stock allocation and known capability gaps.
@@ -29,6 +38,7 @@ Use the route that matches your task. The topic sections below remain the full c
 
 ## Architecture and technical decisions
 
+- [Architecture documentation index](./architecture/README.md) — system architecture, domain boundaries and decision records.
 - [Architecture vision](./architecture/pharmaviyum-architecture.en.md) — component responsibilities, trust boundaries, data ownership and Central/Edge direction.
 - [System context](./architecture/system-context.md) — system actors, external dependencies and context boundaries.
 - [Repository target structure](./architecture/REPOSITORY_TARGET_STRUCTURE.md) — proposed modular-monolith package tree, ownership boundaries and safe migration gates.
@@ -41,6 +51,7 @@ Use the route that matches your task. The topic sections below remain the full c
 
 ## Mortarium AI, LLM and RAG
 
+- [Mortarium AI documentation entry point](./ai/README.md) — task-oriented navigation for architecture, request flow, RAG, MCP, patient isolation and evaluation.
 - [Mortarium AI system design](./ai/AI_LLM_SYSTEM_DESIGN.md) — lifecycle, Agent Harness, LangGraph, RAG, MCP, safety, evaluation and observability.
 - [Mortarium AI architecture and glossary](./ai/MORTARIUM_AI_ARCHITECTURE.md) — terminology and relationships across the AI stack.
 - [AI architecture](./ai_architecture.md) — current implementation-oriented architecture notes.
