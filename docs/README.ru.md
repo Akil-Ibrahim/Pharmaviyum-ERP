@@ -72,6 +72,7 @@
 - [Политика документации](./DOCUMENTATION_GOVERNANCE.md) — канонические документы, доказательность и правила переводов (только английский).
 - [Стек технологий и глоссарий](./technology-stack.ru.md) — роли технологий, версии и политика зависимостей.
 - [Рекомендации для AI coding agents](./internal/PHARMAVIYUM_AI_GUIDELINES.md) — правила coding agents и инварианты безопасности (только английский).
+- [Инженерные Agent Skills](./development/ENGINEERING_AGENT_SKILLS.ru.md) — собственные скиллы backend, архитектуры, TDD, code review, debugging и Mortarium AI; [индекс скиллов](../.agents/skills/README.md).
 - [Разработка и тестирование](./guides/DEVELOPMENT_AND_TESTING.ru.md) — рабочий процесс разработчика и проверки качества.
 - [Руководство по тестированию](./guides/TESTING.ru.md) — структура тестов, маркеры и CI gates.
 - [Library Skills и инструменты FastAPI для AI-агентов](./development/library-skills.ru.md) — повторно используемые skills и инструменты разработки.
