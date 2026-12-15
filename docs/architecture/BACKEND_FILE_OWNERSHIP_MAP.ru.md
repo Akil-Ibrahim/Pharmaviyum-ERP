@@ -207,6 +207,8 @@ Application factory импортирует `api_v1_router` из `api/v1/__init__
 - Legacy auth router импортирует package-root `config.settings` для admin credentials.
 - Modular auth login/users modules импортируют `core.config.settings`.
 
+Дополнительно `src/pharmaviyum/shared/core/__init__.py` eagerly импортирует и повторно экспортирует `.config.settings`. Python выполняет этот initializer до импорта подмодуля, например `shared.core.database`; поэтому текущие modular auth и MCP consumers косвенно создают `shared.core.config.Settings`. Изученные consumers используют shared database facade; прямое чтение полей shared settings object не обнаружено. Это import-time side effect, а не доказательство того, что shared settings values являются authoritative.
+
 Все три модуля создают собственный экземпляр Pydantic settings. Корневой config регистронезависим; core config явно задаёт `case_sensitive=True`; AI config является отдельной aggregate-конфигурацией с вложенными provider settings. Это создаёт несколько источников конфигурации и потенциально разные validation/defaults для одного deployment environment.
 
 **Необходимое действие:** построить матрицу каждого поля (имя, env alias, default, validation, consumers, secret classification). Определить один application settings composition root; provider-specific AI settings при необходимости оставить типизированными вложенными настройками. Не объединять классы вслепую: сначала сравнить поля и environment aliases, затем добавить тесты стабильного production env parsing.

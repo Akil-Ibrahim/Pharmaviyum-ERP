@@ -114,7 +114,7 @@ core.database / db.session / shared.core.database
 - `main.py` импортирует `settings` из `ai.config`.
 - `database.py`, `redis_client.py`, `core/oauth2.py` и legacy API/auth code импортируют из `config.py`.
 - Core health, metrics, logging, security, lifecycle, storage и modular authentication code содержат импорты из `core.config`.
-- Поиск в текущем индексированном code search не обнаружил прямых импортов из `shared.core.config`. Это не доказывает отсутствия dynamic или внешних потребителей.
+- Поиск в текущем индексированном code search не обнаружил прямых импортов из `shared.core.config`. Однако `src/pharmaviyum/shared/core/__init__.py` eagerly импортирует и повторно экспортирует `.config.settings`. Python выполняет package initializer перед загрузкой любого подмодуля `src.pharmaviyum.shared.core.*`; поэтому импорты `shared.core.database` косвенно создают экземпляр `shared.core.config.Settings` как import-time side effect. В изученных consumers прямое чтение полей этого shared settings object не обнаружено. Static search не исключает dynamic или external consumers.
 
 Settings classes имеют существенно разные defaults, имена полей, case-sensitivity и validation behavior. Например, различаются defaults для database pool и срока жизни токенов. Root settings проверяет длину production/staging secret; core и shared settings имеют собственные пути валидации.
 
