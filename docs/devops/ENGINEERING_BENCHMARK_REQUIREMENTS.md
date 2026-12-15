@@ -1,8 +1,8 @@
-# Pharmaviyum ERP/CRM — Engineering Benchmark & Quality Requirements
+# Pharmaviyum ERP — Engineering Benchmark & Quality Requirements
 
 ## Status and purpose
 
-This document defines the measurement contract for assessing Pharmaviyum ERP/CRM and Mortarium AI. It is a test specification and target operating model, **not evidence that the listed tests have run or that targets have been achieved**.
+This document defines the measurement contract for assessing Pharmaviyum ERP and Mortarium AI. It is a test specification and target operating model, **not evidence that the listed tests have run or that targets have been achieved**.
 
 The benchmark is intended for repeatable runs in GitHub Codespaces/local development and, for infrastructure-dependent scenarios, an isolated staging environment. Use synthetic pharmacy tenants, synthetic products and synthetic patient records only.
 

@@ -23,7 +23,7 @@ The Medium article is a first-person domain reference based on pharmacy practice
 
 ## 2. Product value proposition
 
-**Pharmaviyum is an AI-powered Pharmacy ERP/CRM platform designed to improve operational efficiency across pharmacists, individual pharmacies and pharmacy networks through workflow automation, centralized operations management and controlled AI assistance.**
+**Pharmaviyum is an AI-powered pharmacy ERP platform with integrated CRM capabilities designed to improve operational efficiency across pharmacists, individual pharmacies and pharmacy networks through workflow automation, centralized operations management and controlled AI assistance.**
 
 The business objective is to reduce avoidable routine work, improve staff productivity, strengthen inventory and expiry control, and support consistent operations across branches.
 

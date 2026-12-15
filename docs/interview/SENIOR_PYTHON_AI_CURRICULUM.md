@@ -2,7 +2,7 @@
 
 **Status:** Learning and interview-preparation plan  
 **Target level:** Senior Python Backend Engineer with AI/LLM engineering depth  
-**Repository case study:** Pharmaviyum ERP/CRM and Mortarium AI  
+**Repository case study:** Pharmaviyum ERP and Mortarium AI  
 **Target bank:** 260 primary questions and 700 follow-up questions, each with model answers  
 **Language format:** English interview prompt, Russian translation, Russian model answer, professional English model answer
 

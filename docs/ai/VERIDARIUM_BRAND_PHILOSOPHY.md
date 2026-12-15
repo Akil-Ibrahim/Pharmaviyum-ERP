@@ -44,7 +44,7 @@ Together, the name evokes **an environment where evidence is examined, differenc
 
 ## Relationship within the Pharmaviyum ecosystem
 
-- **Pharmaviyum** is the parent pharmacy ERP/CRM platform.
+- **Pharmaviyum** is the parent pharmacy ERP platform with integrated CRM capabilities.
 - **Mortarium AI** is the AI assistant for pharmacy professionals.
 - **VERIDARIUM** is the developer-facing Quality Engineering & Agentic Testing platform. Its positioning is independent of pharmacy-specific workflows and can extend to software systems beyond Pharmaviyum.
 
@@ -100,7 +100,7 @@ VERIDARIUM is an original brand construction, not a classical Latin word. These 
 
 ## Место в экосистеме Pharmaviyum
 
-- **Pharmaviyum** — родительская ERP/CRM-платформа для аптечного бизнеса.
+- **Pharmaviyum** — основная ERP-платформа с интегрированными CRM-возможностями для аптечного бизнеса.
 - **Mortarium AI** — AI-ассистент для фармацевтических специалистов.
 - **VERIDARIUM** — отдельная инженерная платформа Quality Engineering и Agentic Testing для разработчиков. Её назначение не ограничивается аптечной предметной областью.
 

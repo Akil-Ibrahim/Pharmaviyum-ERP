@@ -1,7 +1,7 @@
-# Pharmaviyum — Pharmacy ERP/CRM
+# Pharmaviyum — Pharmacy ERP
 
 <p align="center">
-  <img src="assets/pharmaviyum.png" alt="Pharmaviyum Pharmacy ERP/CRM" width="100%">
+  <img src="assets/pharmaviyum.png" alt="Pharmaviyum Pharmacy ERP" width="100%">
 </p>
 
 ![Python](https://img.shields.io/badge/Python-3.15.0-blue)
@@ -12,7 +12,7 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-Pharmaviyum is a pharmacy-focused ERP/CRM platform that brings together point of sale (POS), dispensing, inventory, procurement, product reference data, and pharmacy operations in one application.
+Pharmaviyum is a pharmacy-focused ERP platform. It integrates CRM capabilities and brings together point of sale (POS), dispensing, inventory, procurement, product reference data, and pharmacy operations in one application.
 
 ## Product ecosystem
 

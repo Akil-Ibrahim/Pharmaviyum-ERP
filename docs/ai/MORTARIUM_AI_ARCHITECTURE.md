@@ -11,7 +11,7 @@ Mortarium AI is a decision-support capability, not a system of record, clinical 
 ## 2. Conceptual architecture
 
 \`\`\`text
-Pharmaviyum ERP/CRM (React UI, FastAPI API)
+Pharmaviyum ERP (React UI, FastAPI API)
                     |
           Authentication & authorization
                     |

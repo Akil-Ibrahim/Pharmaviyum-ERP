@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="../../assets/pharmaviyum.png" alt="Pharmaviyum CRM Banner" width="100%">
+  <img src="../../assets/pharmaviyum.png" alt="Pharmaviyum ERP Banner" width="100%">
 </p>
 
 # Senior System Design | Python + AI / LLM — Interview Guide
 
-> **System-design interview documentation for Pharmaviyum CRM**
+> **System-design interview documentation for Pharmaviyum ERP**
 >
-> This guide explains how to reason about the Pharmaviyum CRM architecture as a Senior Engineer: requirements, boundaries, data flow, scalability, reliability, security, observability, AI-specific failure modes, and engineering trade-offs.
+> This guide explains how to reason about the Pharmaviyum ERP architecture as a Senior Engineer: requirements, boundaries, data flow, scalability, reliability, security, observability, AI-specific failure modes, and engineering trade-offs.
 
 ## 1. How to approach a system-design interview
 
@@ -44,7 +44,7 @@ Do not say “we use Redis because Redis is fast.” Explain what state is cache
 
 ## 2. Problem statement
 
-Pharmaviyum CRM is a multi-tenant pharmacy-oriented platform with a web frontend, synchronous APIs, transactional data, asynchronous ingestion, and an AI/RAG layer.
+Pharmaviyum ERP is a multi-tenant pharmacy operations platform with a web frontend, synchronous APIs, transactional data, asynchronous ingestion, and an AI/RAG layer.
 
 The system needs to support:
 
@@ -1140,5 +1140,5 @@ The strongest answer is rarely the one with the most services.
 
 ---
 
-**Pharmaviyum CRM — Senior System Design | Python + AI / LLM interview documentation**  
+**Pharmaviyum ERP — Senior System Design | Python + AI / LLM interview documentation**  
 © 2026 Pharmaviyum. All rights reserved.

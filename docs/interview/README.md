@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="../../assets/pharmaviyum.png" alt="Pharmaviyum CRM Banner" width="100%">
+  <img src="../../assets/pharmaviyum.png" alt="Pharmaviyum ERP Banner" width="100%">
 </p>
 
 # Senior Python Engineer | AI / LLM — Interview README
 
-> **Interview-oriented engineering guide for Pharmaviyum CRM**
+> **Interview-oriented engineering guide for Pharmaviyum ERP**
 >
 > This document presents the project from the perspective of a Senior Python Engineer working on production-oriented AI/LLM systems. It focuses on architecture, engineering decisions, reliability, security, testing, observability, and trade-offs rather than on business-sensitive implementation details. The structured question-bank plan is maintained separately in the [Senior Python/AI interview curriculum](./SENIOR_PYTHON_AI_CURRICULUM.md), with a [Russian version](./SENIOR_PYTHON_AI_CURRICULUM.ru.md).
 
 ## 1. What this project demonstrates
 
-Pharmaviyum CRM is a modular pharmacy CRM platform built around:
+Pharmaviyum ERP is a modular pharmacy operations platform with integrated CRM capabilities. Its engineering stack includes:
 
 - **CPython 3.15.0 / FastAPI** for the backend API
 - **PostgreSQL + pgvector** for pharmacy-server Production transactional and vector data, provisioned under the Ansible Pharmacy Edge profile; Demo uses isolated Demo data services
@@ -479,7 +479,7 @@ The Python Core bank is being authored incrementally. The current draft contains
 
 ---
 
-**Pharmaviyum CRM — Senior Python Engineer | AI / LLM interview documentation**  
+**Pharmaviyum ERP — Senior Python Engineer | AI / LLM interview documentation**  
 © 2026 Pharmaviyum. All rights reserved.
 
 

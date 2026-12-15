@@ -1,6 +1,6 @@
 # Руководство по GitHub Codespaces
 
-Документ описывает текущий workflow Codespaces для Pharmaviyum ERP/CRM.
+Документ описывает текущий workflow Codespaces для Pharmaviyum ERP.
 
 ## 1. Создание Codespace
 
@@ -48,7 +48,7 @@ docker compose -f docker-compose.codespaces.yml restart api celery-worker
 docker compose -f docker-compose.codespaces.yml logs -f api
 ```
 
-Для ERP/CRM load test используйте только synthetic records и выделенную тестовую учётную запись. Следуйте профилям и ограничениям в [Stage 1 Load Testing](../devops/STAGE_1_LOAD_TESTING.md). Один успешный ответ `/health` не подтверждает работу database-backed workflows.
+Для ERP load test используйте только synthetic records и выделенную тестовую учётную запись. Следуйте профилям и ограничениям в [Stage 1 Load Testing](../devops/STAGE_1_LOAD_TESTING.md). Один успешный ответ `/health` не подтверждает работу database-backed workflows.
 
 Для доступа к Docs используйте forwarded port 8000:
 ```text

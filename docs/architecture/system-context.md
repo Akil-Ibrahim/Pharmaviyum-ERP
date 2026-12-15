@@ -3,7 +3,7 @@
 **Status:** Current architecture reference
 
 ## Purpose
-Pharmaviyum is a pharmacy ERP/CRM platform. The deterministic application and transactional database are the system of record. Mortarium is an AI-assisted pharmacist workspace; it is not the authority for dispensing, pricing, stock mutation, payment, permissions or regulatory decisions.
+Pharmaviyum is a pharmacy ERP platform with integrated CRM capabilities. The deterministic application and transactional database are the system of record. Mortarium is an AI-assisted pharmacist workspace; it is not the authority for dispensing, pricing, stock mutation, payment, permissions or regulatory decisions.
 
 ## Logical context
 The system consists of a React/TypeScript frontend, a FastAPI modular monolith, authentication and tenant authorization, pharmacy domain modules, PostgreSQL, Redis-compatible cache/memory, Celery workers, Mortarium's LangGraph agent/RAG workflows, MCP tools and OpenTelemetry. These are logical components, not necessarily separate deployable services.

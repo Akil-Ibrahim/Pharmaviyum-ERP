@@ -13,7 +13,7 @@ Pharmaviyum ERP
 
 ## 1. Pharmaviyum ERP — the primary product
 
-Pharmaviyum ERP is the central pharmacy ERP/CRM platform. It owns the pharmacy business domain and operational workflows, including prescriptions, dispensing, POS, product reference data, inventory, batches, expiry control, FEFO, procurement, suppliers, receiving, stock transfers and auditability.
+Pharmaviyum ERP is the central pharmacy ERP platform with integrated CRM capabilities. It owns the pharmacy business domain and operational workflows, including prescriptions, dispensing, POS, product reference data, inventory, batches, expiry control, FEFO, procurement, suppliers, receiving, stock transfers and auditability.
 
 The ERP is the reference product and the main context in which the ecosystem's pharmacy-specific AI capabilities are designed and validated.
 

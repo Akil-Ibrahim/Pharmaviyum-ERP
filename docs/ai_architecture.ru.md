@@ -1,4 +1,4 @@
-# Pharmaviyum ERP/CRM — архитектура AI
+# Pharmaviyum ERP — архитектура AI
 
 ## Назначение
 

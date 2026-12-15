@@ -2,13 +2,25 @@
 
 **Status:** Canonical documentation policy  
 **Applies to:** Public Pharmaviyum repository, Demo documentation, Production deployment documentation and engineering evidence  
-**Last reviewed:** 2026-12-13
+**Last reviewed:** 2026-12-15
 
 ## 1. Purpose
 
 This document defines how project documentation is structured, verified, translated and maintained. It is the repository-wide policy for preventing conflicting architecture statements, stale instructions, unsupported readiness claims and broken references.
 
 This policy does not override application configuration, source code, approved deployment profiles or measured operational evidence. When documentation conflicts with those sources, record the discrepancy and update the documentation from verified evidence.
+
+### Official product naming
+
+Use one canonical product name throughout repository documentation, examples, diagrams and engineering guidance:
+
+- **Brand:** Pharmaviyum.
+- **Official product name:** Pharmaviyum ERP.
+- **Product category:** pharmacy ERP platform with integrated CRM capabilities.
+- **Integrated AI capability:** Mortarium AI.
+- **Separate Quality Engineering product:** VERIDARIUM.
+
+“CRM” describes capabilities integrated into Pharmaviyum ERP; it is not a second product name or the product's primary category. Do not use “Pharmaviyum CRM”, “PharmaViyum CRM” or “Pharmaviyum ERP/CRM” as official names. Use “integrated CRM capabilities” when the CRM scope needs to be explicit. Keep repository/package identifiers and historical evidence unchanged unless a separate technical migration is approved.
 
 ## 2. Canonical environment boundary
 

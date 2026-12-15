@@ -1,6 +1,6 @@
-# Production Engineering Standard — Pharmaviyum ERP/CRM
+# Production Engineering Standard — Pharmaviyum ERP
 
-This document defines the minimum operational contract for Pharmaviyum CRM. It is intentionally stricter than a development-only workflow.
+This document defines the minimum operational contract for Pharmaviyum ERP. It is intentionally stricter than a development-only workflow.
 
 ## 1. Reliability contract
 

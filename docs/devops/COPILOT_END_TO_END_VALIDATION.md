@@ -1,4 +1,4 @@
-# Pharmaviyum ERP/CRM — End-to-End Validation and Mortarium AI/RAG Testing
+# Pharmaviyum ERP — End-to-End Validation and Mortarium AI/RAG Testing
 
 ## Purpose
 

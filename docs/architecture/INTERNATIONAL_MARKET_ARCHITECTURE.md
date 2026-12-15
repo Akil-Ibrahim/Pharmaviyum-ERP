@@ -2,7 +2,7 @@
 
 ## Product principle
 
-Pharmaviyum ERP/CRM is an international pharmacy operations platform. Vietnam is a supported market, not the product's global default or the only target market. Existing country-specific work must remain available while being isolated from global behavior.
+Pharmaviyum ERP is an international pharmacy operations platform. Vietnam is a supported market, not the product's global default or the only target market. Existing country-specific work must remain available while being isolated from global behavior.
 
 ## Architecture boundaries
 

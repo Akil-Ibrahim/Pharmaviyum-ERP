@@ -1,7 +1,7 @@
-# Repository Agent Instructions — Pharmaviyum ERP/CRM
+# Repository Agent Instructions — Pharmaviyum ERP
 
 ## Project context
-- Pharmacy ERP/CRM with a FastAPI backend and React/TypeScript admin frontend.
+- Pharmacy ERP platform with integrated CRM capabilities, a FastAPI backend and React/TypeScript admin frontend.
 - Backend source: `src/pharmaviyum/`; tests: `tests/`.
 - Frontend: `frontend/shadcn-admin/`.
 - Python dependencies and tooling are managed with `uv` and `pyproject.toml`; do not introduce or update a separate `requirements.txt`.

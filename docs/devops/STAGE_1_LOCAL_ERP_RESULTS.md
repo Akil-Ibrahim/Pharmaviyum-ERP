@@ -1,4 +1,4 @@
-# Stage 1 — Local ERP/CRM Read-Only Load Results
+# Stage 1 — Local Pharmacy ERP Read-Only Load Results
 
 ## Run metadata
 

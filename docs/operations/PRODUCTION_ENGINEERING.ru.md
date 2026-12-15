@@ -1,6 +1,6 @@
-# Стандарт Production Engineering — Pharmaviyum ERP/CRM
+# Стандарт Production Engineering — Pharmaviyum ERP
 
-Документ определяет минимальный эксплуатационный контракт Pharmaviyum CRM. Он строже, чем workflow только для разработки.
+Документ определяет минимальный эксплуатационный контракт Pharmaviyum ERP. Он строже, чем workflow только для разработки.
 
 ## 1. Контракт надёжности
 

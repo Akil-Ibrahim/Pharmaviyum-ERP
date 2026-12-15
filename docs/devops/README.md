@@ -1,8 +1,8 @@
-# DevOps & Production Engineering — Pharmaviyum ERP/CRM
+# DevOps & Production Engineering — Pharmaviyum ERP
 
 ## Purpose
 
-This document defines the production engineering roadmap for Pharmaviyum ERP/CRM. The target planning scenario is 100 pharmacies, 200 daily visitors per pharmacy (20,000 total), six employees per pharmacy (600 total), and three POS terminals per pharmacy (300 total). AI request volume and peak concurrency are not yet specified and must be measured; visitor counts must not be treated as AI requests or concurrent sessions.
+This document defines the production engineering roadmap for Pharmaviyum ERP. The target planning scenario is 100 pharmacies, 200 daily visitors per pharmacy (20,000 total), six employees per pharmacy (600 total), and three POS terminals per pharmacy (300 total). AI request volume and peak concurrency are not yet specified and must be measured; visitor counts must not be treated as AI requests or concurrent sessions.
 
 The project deliberately evolves the existing deployment model instead of introducing infrastructure for its own sake.
 

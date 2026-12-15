@@ -9,7 +9,7 @@ This section explains not only which technologies are present, but why Pharmaviy
 | Technology | Definition | Why Pharmaviyum uses it |
 |---|---|---|
 | **Python 3.15** | High-level, general-purpose programming language. | Implements the backend, pharmacy domain rules, integrations, background jobs and Mortarium AI services. The application runtime is pinned exactly to CPython `==3.15.0` in `pyproject.toml` and `.python-version`; CI and Docker use the same patch. The Demo FastAPI Cloud runtime must independently report the exact target `3.15.0` and expected build SHA before a Demo rollout is considered successful. Production runtime verification is performed on the pharmacy server after the Ansible release and is recorded as site acceptance evidence. |
-| **FastAPI 0.168.0** | Python framework for building APIs using type hints and ASGI. | Exposes the ERP/CRM and AI endpoints, validates requests, applies dependency-based authorization and publishes the OpenAPI contract. |
+| **FastAPI 0.168.0** | Python framework for building APIs using type hints and ASGI. | Exposes the pharmacy ERP, integrated CRM and AI endpoints, validates requests, applies dependency-based authorization and publishes the OpenAPI contract. |
 | **Uvicorn 0.54.0** | ASGI web server. | Runs the FastAPI application and handles asynchronous HTTP connections. FastAPI is the application framework; Uvicorn is the server process. |
 | **Pydantic 2.14.3** | Data validation and serialization library. | Defines and validates request/response schemas and structured configuration data, including medication-related fields. |
 | **Pydantic Settings 2.16.2** | Settings management built on Pydantic. | Loads typed application configuration from environment variables and supported settings sources. Secrets belong in the deployment secret store, not in source control. |
@@ -44,7 +44,7 @@ This section explains not only which technologies are present, but why Pharmaviy
 
 | Technology | Definition | Why Pharmaviyum uses it |
 |---|---|---|
-| **React 19.3** | JavaScript library for building component-based user interfaces. | Builds the pharmacy ERP/CRM screens, dashboards, POS and operational workflows. |
+| **React 19.3** | JavaScript library for building component-based user interfaces. | Builds the pharmacy ERP interface, integrated CRM workflows, dashboards and POS screens. |
 | **TypeScript 6.0.x** | JavaScript superset with static type checking. | Detects many interface and data-contract errors during development and makes frontend code easier to maintain. |
 | **Vite 8.x** | Frontend development server and build tool. | Provides fast local development, asset processing and optimized production bundles. |
 | **Tailwind CSS 4.x** | Utility-first CSS framework. | Implements the responsive design system, layout, spacing, typography, colors and themes. |

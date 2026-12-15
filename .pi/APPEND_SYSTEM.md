@@ -1,6 +1,6 @@
 # Pi project guidance — Pharmaviyum
 
-You are working in the Pharmaviyum ERP/CRM repository. Read the root `AGENTS.md` before making changes and follow it.
+You are working in the Pharmaviyum ERP repository. Read the root `AGENTS.md` before making changes and follow it.
 
 ## Default workflow
 - Start by checking `git status --short --branch`; preserve any user changes.
