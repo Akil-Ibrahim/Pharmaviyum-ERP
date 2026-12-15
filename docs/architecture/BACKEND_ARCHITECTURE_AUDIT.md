@@ -378,3 +378,43 @@ These questions must be answered from source, tests, workflow configuration and 
 ---
 
 **Audit disposition:** baseline findings recorded; implementation refactoring remains pending dependency inventory, ADR review and explicit acceptance.
+
+## 12. Executable architecture-check baseline
+
+The repository already contains focused architecture and authentication regression tests. Their existence is useful, but test placement and CI selection determine whether they actually protect the application on every change.
+
+| Check | Current location | What it verifies | CI visibility in the inspected workflow |
+|---|---|---|---|
+| Patient service port dependency | `tests/unit/test_architecture_boundaries.py` | Constructor annotation points to `PatientRepositoryPort` | Included by `pytest tests/unit/ -m unit` |
+| ERP adapter ownership | Same file | `ERPAdapter` is declared under application ports | Included by unit job |
+| Tenant context behavior | Same file | Missing tenant fails closed; nested context restores its parent | Included by unit job |
+| Active authentication OpenAPI contract | `tests/unit/test_active_auth_routes.py` | Password recovery/reset routes exist and accidental doubled API prefix is absent | Included by unit job |
+| Password-reset replay/failure handling | Same file | Reused token rejection, claim-before-update, and claim release after DB failures | Included by unit job |
+| AI/RAG source boundaries | `tests/architecture/test_ai_rag_boundaries.py` | Orchestrator avoids selected concrete infrastructure and CRM imports | **Not selected** by the inspected CI commands |
+
+### 12.1 Enforcement gap
+
+The inspected `.github/workflows/ci.yml` runs `pytest tests/unit/ -m unit` and `pytest tests/integration/ -m integration`, plus selected RAG evaluation tests. It does not contain a command targeting `tests/architecture/`. Therefore, the AI/RAG boundary tests exist in the repository but are not demonstrably enforced by this workflow. This is a CI-selection finding, not evidence that those tests fail.
+
+### 12.2 Recommended correction
+
+Add a dedicated CI step that runs the architecture suite explicitly, for example:
+
+```bash
+uv run pytest tests/architecture/ -v
+```
+
+Before enabling it as a required gate, verify that the directory is self-contained, deterministic and compatible with the CI environment. Keep the existing unit and integration commands unchanged. A passing run should be recorded with the exact commit SHA; this audit has inspected workflow configuration and test source, but has not executed the test suite.
+
+### 12.3 Coverage limitations
+
+The current inspected tests do not establish:
+
+- a complete runtime import graph or absence of import cycles;
+- a full route-to-frontend-caller contract for authentication;
+- which of the three settings objects is effective for each deployed subsystem;
+- equivalence of database/session compatibility facades;
+- transaction ownership for inventory, dispensing and POS workflows;
+- complete tenant-isolation and PHI audit coverage across all endpoints.
+
+These remain evidence-gathering tasks. Do not treat the presence of a small number of architecture tests as proof of whole-system architectural conformance.
