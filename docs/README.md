@@ -77,6 +77,7 @@ Use the route that matches your task. The topic sections below remain the full c
 - [Frontend maturity model](./development/FRONTEND_ENGINEERING_MATURITY_MODEL.md) — frontend capability and maturity criteria.
 - [Frontend implementation audit](./development/FRONTEND_IMPLEMENTATION_AUDIT.md) — evidence-based frontend findings.
 - [Frontend route readiness audit](./development/FRONTEND_ROUTE_READINESS_AUDIT.md) — route-level readiness findings.
+- [Frontend UI/UX audit follow-up](./development/FRONTEND_UI_UX_AUDIT_FOLLOWUP.md) — current shell, Dashboard, POS, accessibility and responsive source findings.
 - [Frontend API error contract](./development/FRONTEND_API_ERROR_CONTRACT.md) — frontend-facing API error behavior.
 - [Frontend Agent Skills](./development/FRONTEND_AGENT_SKILLS.md) and [project skill integration](./development/FRONTEND_PROJECT_SKILL_INTEGRATION.md) — agent-assisted frontend workflow.
 - [Library Skills and FastAPI agent tooling](./development/library-skills.md) — reusable skills and development tooling.
