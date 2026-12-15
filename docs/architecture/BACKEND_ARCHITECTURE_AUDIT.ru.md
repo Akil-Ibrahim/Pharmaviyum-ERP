@@ -151,9 +151,9 @@ Route modules реализуют разные наборы endpoint и испо�
 
 ### 4.4. Конфигурация приложения разделена на несколько контекстов
 
-**Подтверждено:** `src/pharmaviyum/config.py`, `src/pharmaviyum/core/config.py` и `src/pharmaviyum/shared/core/config.py` каждый определяют application-level `Settings` и глобальный объект. `src/pharmaviyum/ai/config.py` определяет AI/provider-specific settings, включая provider, Redis и pgvector.
+**Подтверждено:** `src/pharmaviyum/config.py`, `src/pharmaviyum/core/config.py` и `src/pharmaviyum/shared/core/config.py` каждый определяют application-level `Settings` и глобальный объект. `src/pharmaviyum/ai/config.py` определяет AI/provider-specific settings, включая provider, Redis и pgvector. Package initializer `shared.core` eagerly импортирует и повторно экспортирует `shared.core.config.settings`; поэтому импорт подмодулей `shared.core` создаёт этот settings object, даже если изученные consumers напрямую не читают его поля.
 
-**Подтверждено:** `main.py` импортирует `settings` из `ai.config`; `database.py` импортирует `settings` из `config.py`; modular authentication route импортирует `core.config.settings`. Repository-scoped code search не обнаружил прямых импортов из `shared.core.config`, однако это не доказывает отсутствие dynamic или external consumers.
+**Подтверждено:** `main.py` импортирует `settings` из `ai.config`; `database.py` импортирует `settings` из `config.py`; modular authentication route импортирует `core.config.settings`. `shared/core/__init__.py` eagerly импортирует и повторно экспортирует `shared.core.config.settings`, поэтому импорт `shared.core.database` косвенно загружает и создаёт этот settings object. Прямое чтение его полей в изученных consumers не обнаружено; dynamic и external consumers ещё не проверены.
 
 **Оценка:** это отдельные settings-контексты с разными defaults, именами полей и правилами валидации. Настройки AI-провайдеров — обоснованная ответственность подсистемы; дублирование общих параметров приложения (environment, database, Redis, security, application identity) требует явного владельца.
 

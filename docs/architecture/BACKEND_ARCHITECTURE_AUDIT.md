@@ -151,7 +151,7 @@ Authentication changes require a dedicated security review and regression suite.
 
 ### 4.4 Application settings have multiple contexts
 
-**Confirmed:** `src/pharmaviyum/config.py`, `src/pharmaviyum/core/config.py`, and `src/pharmaviyum/shared/core/config.py` each define an application-level `Settings` class and global instance. `src/pharmaviyum/ai/config.py` defines AI/provider-specific settings classes, including provider, Redis and pgvector settings.
+**Confirmed:** `src/pharmaviyum/config.py`, `src/pharmaviyum/core/config.py`, and `src/pharmaviyum/shared/core/config.py` each define an application-level `Settings` class and global instance. `src/pharmaviyum/ai/config.py` defines AI/provider-specific settings classes, including provider, Redis and pgvector settings. The `shared.core` package initializer eagerly imports and re-exports `shared.core.config.settings`; imports of `shared.core` submodules therefore instantiate that settings object even though the inspected consumers do not directly read its fields.
 
 **Confirmed:** `main.py` imports `settings` from `ai.config`; `database.py` imports `settings` from `config.py`; the modular authentication route imports `core.config.settings`.
 

@@ -207,6 +207,8 @@ The inspected runtime imports show:
 - The legacy auth router imports package-root `config.settings` for admin credentials.
 - The modular auth login/users modules import `core.config.settings`.
 
+Additionally, `src/pharmaviyum/shared/core/__init__.py` eagerly imports and re-exports `.config.settings`. Python executes this initializer before importing a submodule such as `shared.core.database`, so current modular auth and MCP consumers indirectly instantiate `shared.core.config.Settings`. The inspected consumers use the shared database facade; direct reads from the shared settings object were not found. This is an import-time side effect, not evidence that the shared settings values are authoritative.
+
 All three modules instantiate their own Pydantic settings object. The root config is case-insensitive; core config explicitly sets `case_sensitive=True`; AI config is a separate aggregate with nested provider settings. This creates multiple configuration authorities and potentially inconsistent validation/defaults for the same deployment environment.
 
 **Required action:** build a field-by-field matrix (field name, env alias, default, validation, consumers, secret classification). Decide on one application settings composition root, while keeping provider-specific AI settings as typed sub-settings if appropriate. Do not merge classes blindly: first compare every field and environment alias, then add tests that prove production env parsing is stable.

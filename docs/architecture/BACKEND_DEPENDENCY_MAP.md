@@ -114,7 +114,7 @@ The first three each define an application-level `Settings` and instantiate a gl
 - `main.py` imports `settings` from `ai.config`.
 - `database.py`, `redis_client.py`, `core/oauth2.py`, and legacy API/auth code import from `config.py`.
 - Core health, metrics, logging, security, lifecycle, storage and modular authentication code include imports from `core.config`.
-- Repository search did not find direct imports from `shared.core.config` in the current indexed code-search results. This does not prove the module has no dynamic or external consumer.
+- Repository search did not find direct imports from `shared.core.config` in the current indexed code-search results. However, `src/pharmaviyum/shared/core/__init__.py` eagerly imports and re-exports `.config.settings`. Python executes this package initializer before loading a `src.pharmaviyum.shared.core.*` submodule, so imports of `shared.core.database` indirectly instantiate `shared.core.config.Settings` as an import-time side effect. The inspected consumers do not directly read fields from this shared settings object. Static search does not rule out dynamic or external consumers.
 
 The settings classes have materially different defaults, field names, case-sensitivity and validation behavior. For example, database pool defaults and token expiry defaults differ. The root settings module validates a production/staging secret with a minimum length; the core and shared settings have their own validation paths.
 
