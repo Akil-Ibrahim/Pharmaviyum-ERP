@@ -475,7 +475,7 @@ export function Dashboard() {
   const pharmacies = pharmacyContextQuery.data?.pharmacies ?? []
   const selectedPharmacyId = requestedPharmacyId ?? (pharmacies.length === 1 ? pharmacies[0].id : null)
   const dashboardQuery = useQuery({
-    queryKey: ['pharmacy-dashboard-summary', selectedPharmacyId, periodDays],
+    queryKey: dashboardQueryKeys.summary.byPharmacy(selectedPharmacyId, periodDays),
     queryFn: () => fetchDashboardSummary(selectedPharmacyId!, periodDays),
     enabled: selectedPharmacyId !== null,
     staleTime: 30_000,
