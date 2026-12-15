@@ -338,7 +338,7 @@ function RecentActivity({
       <CardContent>
         {rows.length ? (
           <ul className='space-y-1'>
-            {rows.map((row) => {
+            {rows.slice(0, 3).map((row) => {
               const Icon = row.type === 'sale'
                 ? ShoppingCart
                 : row.type === 'stock_updated'
@@ -434,11 +434,11 @@ function MedicinesAttention({
                 </tr>
               </thead>
               <tbody>
-                {rows.slice(0, 6).map((item) => {
+                {rows.slice(0, 4).map((item) => {
                   const critical = item.available_packs <= item.reorder_level
                   return (
                     <tr key={item.id} className='border-b last:border-0'>
-                      <td className='max-w-[150px] truncate px-2 py-2.5 font-medium'>{item.name}</td>
+                      <td className='max-w-[150px] truncate px-2 py-1.5 font-medium'>{item.name}</td>
                       <td className='px-2 py-2.5 text-right tabular-nums'>{formatNumber(item.available_packs, 1)}</td>
                       <td className='px-2 py-2.5 text-right tabular-nums'>{formatNumber(item.reorder_level, 1)}</td>
                       <td className='px-2 py-2.5 text-right tabular-nums'>{item.days_on_hand === null ? '—' : formatNumber(item.days_on_hand, 1)}</td>
