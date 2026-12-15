@@ -4,7 +4,7 @@
 
 **Статус:** начальная матрица трассировки по документации репозитория  
 **Базовый commit исходников:** `4a8dda568a906c950456b146319d8590ddcdb1a2` (`main` на момент создания PR #402)  
-**Документация границы deployment:** PR #402, модель Ansible + аптечный сервер; статус merge необходимо проверять отдельно.  
+**Документация границы deployment:** PR #402 слит с commit `5af0df0e4e424d167da364b3e7f50d44efda1ede`; модель Ansible + аптечный сервер задокументирована. Это подтверждает изменение документации, но не live Production deployment и не provisioning конкретной аптеки.  
 **Основные требования:** [Engineering Benchmark Requirements](./ENGINEERING_BENCHMARK_REQUIREMENTS.ru.md)  
 **Связанные доказательства процессов:** [Трассировка аптечных процессов](../workflows/PHARMACY_WORKFLOW_TRACEABILITY.ru.md)  
 **Проверка runtime / Production:** этим документом не выполнялась.

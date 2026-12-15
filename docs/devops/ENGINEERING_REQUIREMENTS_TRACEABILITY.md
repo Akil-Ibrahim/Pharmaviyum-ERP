@@ -4,7 +4,7 @@
 
 **Status:** Initial repository-documentation traceability baseline  
 **Source baseline:** `4a8dda568a906c950456b146319d8590ddcdb1a2` (`main` at PR #402 creation)  
-**Deployment-boundary documentation:** PR #402, Ansible pharmacy-server model; merge status must be checked separately.  
+**Deployment-boundary documentation:** PR #402 merged as `5af0df0e4e424d167da364b3e7f50d44efda1ede`; the Ansible pharmacy-server model is documented. This confirms the documentation change, not a live Production deployment or site provisioning.  
 **Primary requirements:** [Engineering Benchmark Requirements](./ENGINEERING_BENCHMARK_REQUIREMENTS.md)  
 **Related workflow evidence:** [Pharmacy Workflow Traceability](../workflows/PHARMACY_WORKFLOW_TRACEABILITY.md)  
 **Runtime / production verification:** Not performed by this document.
