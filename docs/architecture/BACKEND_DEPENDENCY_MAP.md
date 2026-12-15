@@ -332,7 +332,7 @@ This inventory is ready to be converted into an implementation plan when:
 - `src/pharmaviyum/shared/core/database.py:get_session` is assigned directly to the canonical `database.get_db` function. Imports of that same function object share FastAPI dependency-override identity.
 - `src/pharmaviyum/dependencies.py:get_db` is a separate async-generator function using the canonical `AsyncSessionLocal`. Targeted code search did not find application imports of this wrapper; verify before classifying it as unused.
 - `src/pharmaviyum/ai/dependencies.py:get_db_session` obtains the factory from `request.app.state.db_session_factory` and commits after successful yield. The application lifespan injects canonical `AsyncSessionLocal`. Targeted search returned the definition but no direct call site.
-- The AI components also receive the session factory directly for vector-store and ingestion persistence. These adapters must be audited at their own transaction boundaries rather than treated as request dependencies.
+- Mortarium persistence adapters receive the canonical factory directly. `PgVectorStore.upsert()` commits internally; `DocumentVersionManager.archive_old_versions()` and `rollback_to_version()` also commit internally. The active API ingestion routes dispatch the Celery `ingest_document` task, which uses the canonical `core.database.async_session_factory` alias and `PgVectorStore`, but does not currently call the `IngestionOrchestrator`/`DocumentVersionManager`. The orchestrator is constructed during AI initialization, but targeted search found no `ingest_file()` call site. MCP tools such as patient history also open sessions directly from the same canonical factory alias.
 
 ### 11.2 Unit of Work call-site evidence
 
@@ -357,7 +357,26 @@ Targeted code search for `uow_scope`, `UnitOfWork(`, and imports from the two Uo
 
 The test sources were inspected but not executed during this supplement. The current integration fixture creates and drops schema with `Base.metadata.create_all/drop_all`; it is a test fixture, not a production migration strategy.
 
-### 11.5 Next evidence required
+### 11.5 Mortarium persistence path
+
+- `src/pharmaviyum/api/v1/ingestion.py` dispatches the Celery `ingest_document` task. The route does not call the initialized `ai_container.ingestion_orchestrator`.
+- The active worker in `src/pharmaviyum/ai/mortarium_rag/ingestion/tasks.py` passes `lambda: session` to `PgVectorStore` while also holding an outer `async with session`. The store's `initialize()` and `upsert()` each enter that same returned session as a context manager; `upsert()` commits internally. This nested context ownership is unusual and should be simplified only after checking pinned SQLAlchemy semantics and adding lifecycle tests.
+- The constructed `IngestionOrchestrator` has a separate latent consistency risk: it commits `archive_old_versions()` before chunking, embedding, and vector upsert. A failure after archival but before successful upsert can leave previous documents archived without an active replacement. Since no `ingest_file()` caller was found by targeted search, this is not classified as an active production defect.
+- The active Celery task does not use the orchestrator's `DocumentVersionManager` or deduplicator. Do not assume document versioning/deduplication is active merely because those helpers are wired into the initialized orchestrator.
+- MCP patient-history and pharmacy-operation tools create sessions directly from compatibility aliases of the same canonical factory; patient history commits its PHI access decision inside that session.
+
+**Related tests inspected:** `tests/integration/test_pgvector_schema_migration.py`, `tests/unit/ai/test_pgvector_schema_contract.py`, and `tests/unit/ai/test_mortarium_rag_core_contracts.py`. No inspected test proves atomicity between version archival and vector upsert or retry/idempotency behavior of the active Celery ingestion worker.
+
+### 11.6 Next evidence required
+
+1. Build a complete AST-based reference inventory for all dependency wrappers, UoW classes, direct commits and session factories.
+2. Generate the actual FastAPI route table and resolve each route's database dependency by callable identity.
+3. Inspect AI vector-store and ingestion session-factory consumers, including commit/rollback boundaries.
+4. Add focused UoW and dependency tests only if those abstractions are confirmed active or retained as supported public interfaces.
+5. Decide transaction ownership per high-risk workflow before any runtime refactor.
+
+No application runtime code, schema, migration, or deployment configuration was changed for this supplement.
+
 
 1. Build a complete AST-based reference inventory for all dependency wrappers, UoW classes, direct commits and session factories.
 2. Generate the actual FastAPI route table and resolve each route's database dependency by callable identity.
