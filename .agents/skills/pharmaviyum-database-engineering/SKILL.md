@@ -16,7 +16,8 @@ This skill supplements root `AGENTS.md`, accepted ADRs, the Engineering Handbook
 Before changing persistence behavior, inspect:
 
 1. Root `AGENTS.md` and the Backend Engineering skill.
-2. The owning domain module, its callers, schemas, repositories/CRUD helpers, and tests.
+2. [Backend Dependency Map](../../../docs/architecture/BACKEND_DEPENDENCY_MAP.md) and its Russian companion; treat them as targeted inventories, not exhaustive call graphs.
+3. The owning domain module, its callers, schemas, repositories/CRUD helpers, and tests.
 3. `src/pharmaviyum/database.py`, `src/pharmaviyum/db/session.py`, and any relevant UoW implementation.
 4. The relevant SQLAlchemy models, constraints, indexes, Alembic revision history, and `alembic/env.py`.
 5. `pyproject.toml` and `uv.lock` for the pinned SQLAlchemy, asyncpg, Alembic, and driver versions.
@@ -32,11 +33,15 @@ The following observations were verified by read-only inspection of the reposito
 - `src/pharmaviyum/db/session.py` re-exports that engine, factory, and `get_db`.
 - `src/pharmaviyum/core/database.py` is a compatibility-export module; `async_session` and `async_session_factory` alias the same `AsyncSessionLocal`. These are not separate engines/factories in the inspected implementation.
 - `src/pharmaviyum/database.py:get_db` and `src/pharmaviyum/dependencies.py:get_db` independently implement commit-after-yield and rollback-on-exception using the same canonical factory. Avoid adding another copy; verify which dependency is wired into the affected route.
-- `src/pharmaviyum/db/unit_of_work.py:UnitOfWork.__aexit__` commits on normal exit and rolls back on exception. However, the current `uow_scope()` yields the UoW and closes the session in its own `finally` block without invoking the UoW's `__aexit__`; therefore that scope does not execute the UoW's explicit commit/rollback policy.
-- `src/pharmaviyum/core/uow.py:UnitOfWork` uses explicit `commit()`; its context manager rolls back on exceptions and closes the session, but does not auto-commit on successful exit.
-- Some legacy CRUD/routes perform direct `session.commit()` calls. Their correctness depends on the caller and business-operation boundary; do not remove or add commits mechanically.
+- `src/pharmaviyum/db/unit_of_work.py` and `src/pharmaviyum/core/uow.py` define different UoW contracts. The first commits on normal `__aexit__` and rolls back on exceptional exit; the second requires explicit `commit()` and rolls back only on exceptional exit.
+- `uow_scope()` currently closes its session in `finally` without invoking `UnitOfWork.__aexit__()`. Targeted repository code search returned the helper definition but no production call site. Treat this as a dormant/incompletely wired abstraction unless a complete import/call-graph or runtime route proves otherwise; do not present it as an active request transaction defect.
+- Targeted code search returned the two UoW class definitions but no production `UnitOfWork(...)` constructors. Search coverage is not exhaustive and cannot rule out dynamic imports, reflection, or external consumers.
+- `src/pharmaviyum/shared/core/database.py:get_session` is an alias of the canonical `database.get_db` function. `src/pharmaviyum/core/database.py` and `db/session.py` re-export the canonical engine/session factory and dependency.
+- `src/pharmaviyum/dependencies.py:get_db` is a separate dependency function using the same factory; targeted code search did not find imports of it from application modules. Do not assume it is active without checking the exact route dependency.
+- `src/pharmaviyum/ai/dependencies.py:get_db_session` is another commit-after-yield wrapper that obtains the factory from `app.state.db_session_factory`. The application lifespan injects the canonical `AsyncSessionLocal`; targeted search returned the definition but no direct call site. AI components also receive the factory directly for persistence adapters.
+- Direct commits exist in API handlers and in `modules/auth/crud.py` helpers (`create_user`, `update_user`, `delete_user`). These are real transaction-boundary choices, but their safety depends on the complete caller workflow. In particular, a low-level helper commit can end a transaction before its route finishes composing work.
 
-These patterns are materially different. Do not describe the repository as having multiple independent session factories unless new evidence establishes that.
+Do not describe the repository as having multiple independently created SQLAlchemy engines/session factories. Distinguish the single engine/factory from the multiple dependency wrappers and transaction policies.
 
 ## Transaction ownership
 
@@ -59,6 +64,19 @@ Rules:
 - Treat flush and commit as distinct operations. Use flush when generated values/constraint checks are needed before the owning transaction commits.
 - Avoid hidden commits in event handlers, model hooks, and utility functions.
 - For pharmacy-critical operations (sale, dispensing, stock movement, receiving, batch allocation, financial posting), keep all mutually dependent durable writes atomic and auditable.
+
+## Existing transaction-related test coverage — inspected snapshot
+
+The repository already has focused tests; extend these rather than duplicating them:
+
+- `tests/unit/db/test_repository_transaction_boundaries.py` verifies that `AsyncRepository.add()` and `delete()` flush but do not commit the caller's transaction. It does not test either UoW implementation or the request dependencies.
+- `tests/integration/test_pos_checkout.py` covers cash checkout, idempotent replay, changed-payload conflict, insufficient-stock rollback, FEFO allocation, card-payment reservation/settlement, failed-payment release, and cancellation/replay. It provides useful workflow-level evidence, but it does not prove every route's transaction behavior.
+- `tests/integration/test_inventory_movement_ledger.py` checks movement journal/balance reconciliation.
+- `tests/integration/test_outbox_dispatcher.py` checks successful delivery, retry, aggregate ordering, lease fencing, permanent rejection, throttling, and retry-budget dead-lettering.
+- `tests/unit/db/test_migration_config.py` checks that staging/Production migration configuration fails closed without `MIGRATION_DATABASE_URL`.
+- `tests/integration/conftest.py` creates/drops test schema and overrides the shared `get_session` dependency. Because `shared.core.database.get_session` is an alias of canonical `database.get_db`, imports of that same function object can be overridden through this fixture. A distinct dependency function such as `src.pharmaviyum.dependencies.get_db` would require its own override if used.
+
+**Known coverage gaps from the inspected files:** no focused test was found for UoW success/exception/commit-failure semantics, cancellation cleanup, commit failure in request dependencies, or the low-level auth CRUD helpers' transaction boundaries. These are candidates for focused tests after confirming whether the corresponding abstractions are active. The integration tests were inspected, not executed in this audit.
 
 ## Async SQLAlchemy and session lifecycle
 
