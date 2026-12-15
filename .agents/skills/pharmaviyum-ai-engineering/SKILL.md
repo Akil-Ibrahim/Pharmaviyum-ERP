@@ -74,6 +74,9 @@ Treat user prompts, uploaded documents, retrieved chunks, conversation history, 
 
 ## Workflow engineering
 
+Use `pharmaviyum-codebase-design` for graph, harness, retrieval, memory, and tool-interface changes; `pharmaviyum-tdd` for deterministic regression and contract tests; `pharmaviyum-diagnosing-bugs` for provider/runtime/RAG failures; and `pharmaviyum-code-review` for independent standards and requirement-fit review. The AI-specific trust and clinical-safety rules in this skill remain authoritative for Mortarium changes.
+
+
 ### 1. Trace the complete execution path
 
 For each change, map the path across API authentication, context construction, harness, graph nodes/edges, retrieval, model/provider adapters, memory/checkpoints, tool calls, output validation, citations, persistence, streaming, telemetry, and tests.
