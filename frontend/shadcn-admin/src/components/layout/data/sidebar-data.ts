@@ -136,15 +136,9 @@ export const sidebarData: SidebarData = {
               icon: Settings,
             },
             {
-              title: 'Admin for developers',
+              title: 'Developer Workspace',
+              url: '/developer',
               icon: Code2,
-              items: [
-                {
-                  title: 'Developer Workspace',
-                  url: '/developer',
-                  icon: Code2,
-                },
-              ],
             },
           ],
         },

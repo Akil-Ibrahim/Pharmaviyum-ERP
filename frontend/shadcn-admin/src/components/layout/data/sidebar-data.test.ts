@@ -82,22 +82,22 @@ describe('Pharmaviyum sidebar navigation', () => {
     ])
   })
 
-  it('provides one Developer Workspace entry under Settings > Admin for developers', () => {
+  it('provides Developer Workspace as a direct child of Settings', () => {
     const settings = item('Administration', 'Settings')
-    const developerAdmin = settings?.items?.find(
-      (entry) => entry.title === 'Admin for developers'
-    )
 
     expect(settings?.items?.map((entry) => entry.title)).toEqual([
       'General Settings',
-      'Admin for developers',
+      'Developer Workspace',
     ])
-    expect(developerAdmin?.items).toEqual([
+    expect(settings?.items).toContainEqual(
       expect.objectContaining({
         title: 'Developer Workspace',
         url: '/developer',
-      }),
-    ])
+      })
+    )
+    expect(
+      settings?.items?.some((entry) => entry.title === 'Admin for developers')
+    ).toBe(false)
   })
 
   it('gives every nested sidebar destination a route and keeps every item enabled', () => {
