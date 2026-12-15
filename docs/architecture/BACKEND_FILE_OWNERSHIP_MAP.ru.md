@@ -216,3 +216,25 @@ Application factory импортирует `api_v1_router` из `api/v1/__init__
 `database.py` создаёт async engine, `AsyncSessionLocal` и `get_db`. `db/session.py`, `core/database.py` и `shared/core/database.py` повторно экспортируют эти объекты. Проверенные facade-модули не создают второй engine/session factory.
 
 **Решение:** сохранить одного владельца engine/session. Стандартизировать import paths только после инвентаризации consumers; при поэтапной миграции могут потребоваться compatibility facades.
+
+### 9.5 Пересекающиеся поля конфигурации имеют существенно разные defaults
+
+Объявления полей показывают, что проблема не ограничивается дублированием имён:
+
+| Параметр | Package-root `config.Settings` | `core.config.Settings` |
+|---|---|---|
+| Database pool size | 5 | 20 |
+| Database max overflow | 5 | 10 |
+| Database pool recycle | 1800 секунд | 3600 секунд |
+| Поле JWT algorithm | `JWT_ALGORITHM` | `ALGORITHM` |
+| Access-token lifetime | `JWT_ACCESS_TOKEN_EXPIRE_MINUTES = 1440` | `ACCESS_TOKEN_EXPIRE_MINUTES = 60` |
+| Refresh-token lifetime | `JWT_REFRESH_TOKEN_EXPIRE_DAYS = 30` | `REFRESH_TOKEN_EXPIRE_DAYS = 7` |
+| Redis default | `redis://redis:6379/0` | `redis://localhost:6379/0` |
+| CORS field | `ALLOWED_ORIGINS` | `CORS_ORIGINS` |
+| Environment parsing | без учёта регистра | явно с учётом регистра |
+
+Кроме того, `main.py` использует `ai.config.AISettings.environment`, а настройка database использует package-root `DATABASE_URL`. Следовательно, startup behavior и database behavior могут управляться разными экземплярами settings. Значения в таблице — defaults из кода, а не подтверждённые значения production environment.
+
+**Риск:** разработчик может изменить настройку в одном модуле, но не повлиять на runtime path, который импортирует другой модуль. Defaults также могут расходиться между local, test и production execution. Различия срока действия токенов и DB pool относятся к security/operations и не должны автоматически нормализоваться.
+
+**Следующая проверка:** найти каждый import всех трёх settings objects, зафиксировать конкретное поле в каждом call site, проверить environment aliases/validators и добавить тесты, подтверждающие, что один заданный environment создаёт одну согласованную effective configuration. Политику срока действия токенов отдельно согласовать с владельцем auth contract.
