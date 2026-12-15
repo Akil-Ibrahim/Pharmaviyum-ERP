@@ -382,7 +382,7 @@ Settings classes имеют существенно разные defaults, име
 
 **Направление исправления:** завершение ingestion не должно зависеть от доступности Redis после durable persistence; source должен оставаться доступным для восстановления до надёжной фиксации durable terminal state; повторные запуски должны сходиться к одному логическому документу через стабильные idempotency identities или durable ingestion ledger. До изменения реализации нужны failure-injection tests.
 
-### 11.6 Что ещё требуется подтвердить
+### 11.7 Что ещё требуется подтвердить
 
 1. Построить полный AST-based reference inventory для всех dependency wrappers, UoW-классов, прямых commit и session factories.
 2. Сгенерировать фактическую FastAPI route table и определить database dependency каждого route по идентичности callable.
