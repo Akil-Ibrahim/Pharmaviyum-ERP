@@ -59,7 +59,7 @@ The reviewed tree contains 355 Python files under `src/pharmaviyum/`. Distributi
 | archiving | 3 |
 | cache | 3 |
 | events | 6 |
-| Remaining root and smaller packages | 14 |
+| Remaining root and smaller packages | 27 |
 
 Counts are based on the reviewed Git tree and its first-level package grouping. They describe file volume, not complexity, ownership or quality.
 
