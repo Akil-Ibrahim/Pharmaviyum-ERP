@@ -191,6 +191,12 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     })
 
     await page.goto('/')
+    const skipToMain = page.getByRole('link', { name: 'Skip to Main' })
+    await expect(skipToMain).toHaveAttribute('href', '#content')
+    await skipToMain.focus()
+    await expect(skipToMain).toBeFocused()
+    await skipToMain.press('Enter')
+    await expect(page.locator('#content')).toBeFocused()
     await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Open theme settings' })).toHaveCount(0)
     await expect(page.getByText('Sales · Last 30 days')).toBeVisible()
