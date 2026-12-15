@@ -44,6 +44,8 @@ jobs:
       - name: Install dependencies
         run: |
           uv sync --frozen
+      - name: Architecture contracts
+        run: uv run pytest tests/architecture/ -v
       - name: Assert canonical Python distribution metadata
         run: |
           uv run python - <<'PY'
