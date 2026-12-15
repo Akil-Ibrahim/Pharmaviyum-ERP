@@ -30,6 +30,7 @@
 - [Целевая структура репозитория](./architecture/REPOSITORY_TARGET_STRUCTURE.ru.md) — целевое дерево модульного монолита, границы владения и безопасные этапы миграции.
 - [Аудит архитектуры Backend](./architecture/BACKEND_ARCHITECTURE_AUDIT.ru.md) — подтверждённые выводы, границы зависимостей, риски и поэтапный план улучшений.
 - [Карта зависимостей Backend](./architecture/BACKEND_DEPENDENCY_MAP.ru.md) — инвентаризация импортов, конфигурации, persistence, транзакций и API-границ.
+- [Карта владения файлами Backend](./architecture/BACKEND_FILE_OWNERSHIP_MAP.ru.md) — текущие области Backend, ответственность компонентов, предлагаемые владельцы и контрольные точки безопасного переноса файлов.
 - [Контракт событий синхронизации Pharmacy](./architecture/PHARMACY_SYNC_EVENT_CONTRACT_V1.ru.md) — формат событий и правила синхронизации.
 - [Индекс архитектурных решений ADR](./adr/README.ru.md) — принятые, предлагаемые и заменённые архитектурные решения.
 - [Информационная архитектура Developer Workspace](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) — целевая навигация разработчика и границы внутренних инструментов (только английский).
