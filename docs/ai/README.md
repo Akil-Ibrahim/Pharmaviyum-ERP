@@ -17,6 +17,7 @@ This is the entry point for engineering, reviewing or operating Mortarium AI ins
 | Review patient data and conversation isolation | [Patient-scoped conversation state](./patient-session-isolation.md) | [ADR-0003](../adr/ADR-0003-patient-scoped-ai-state.md) |
 | Evaluate answer quality and pharmaceutical risks | [Ragas pharmaceutical evaluation](./ragas-pharmaceutical-evaluation.md) | [Hallucination detection and red-team](./hallucination-detection-and-red-team.md) |
 | Change document ingestion or chunking | [Chunking pipeline](./chunking-pipeline.md) | [System design — ingestion](./AI_LLM_SYSTEM_DESIGN.md#6-ingestion) |
+| Review durable ingestion jobs, retries and dispatch reliability | [ADR-0009 — durable Mortarium ingestion](../adr/ADR-0009-durable-mortarium-ingestion.md) | [Chunking pipeline](./chunking-pipeline.md) |
 | Configure models, memory, cache or execution limits | [LLM engineering standards](../llm_engineering_standards.md) | [System design](./AI_LLM_SYSTEM_DESIGN.md) |
 | Configure or inspect the demo model provider | [QwenCloud demo guide](./QWENCLOUD_DEMO.md) | [FastAPI Cloud runbook](../deployment/FASTAPI_CLOUD.md) |
 
