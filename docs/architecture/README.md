@@ -22,6 +22,7 @@ This section is the entry point for system architecture, domain boundaries, repo
 ## Implementation audits and operational evidence
 
 - [Backend Settings configuration audit](./BACKEND_SETTINGS_CONFIGURATION_AUDIT.md) — three settings roots, actual runtime consumers, environment parsing differences and safe consolidation sequence.
+- [Backend Settings consumer and contract map](./BACKEND_SETTINGS_CONSUMER_CONTRACT_MAP.md) — runtime consumer map and verified secret, Redis, JWT and database DSN contract conflicts.
 - [POS catalog and checkout audit](./PHARMACY_POS_CATALOG_AUDIT.md) — source-level POS, stock allocation and capability findings.
 - [Pharmacy workflow traceability](../workflows/PHARMACY_WORKFLOW_TRACEABILITY.md) — business process to model/API/UI/test mapping.
 - [Engineering requirements traceability](../devops/ENGINEERING_REQUIREMENTS_TRACEABILITY.md) — requirement-to-implementation and verification evidence.

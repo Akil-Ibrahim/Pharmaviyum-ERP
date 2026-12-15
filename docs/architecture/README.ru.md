@@ -22,6 +22,7 @@
 ## Аудиты реализации и эксплуатационные доказательства
 
 - [Аудит конфигурации Backend Settings](./BACKEND_SETTINGS_CONFIGURATION_AUDIT.ru.md) — три корня настроек, фактические потребители, различия обработки environment и безопасная последовательность унификации.
+- [Карта потребителей и контрактов Backend Settings](./BACKEND_SETTINGS_CONSUMER_CONTRACT_MAP.ru.md) — runtime-потребители и подтверждённые конфликты secret, Redis, JWT и database DSN.
 - [Аудит POS и лекарственного каталога](./PHARMACY_POS_CATALOG_AUDIT.ru.md) — анализ исходного кода POS, списания запасов и текущих ограничений.
 - [Трассировка аптечных процессов](../workflows/PHARMACY_WORKFLOW_TRACEABILITY.ru.md) — связь бизнес-процессов с моделями, API, UI и тестами.
 - [Трассировка инженерных требований](../devops/ENGINEERING_REQUIREMENTS_TRACEABILITY.ru.md) — связь требований с реализацией и доказательствами проверки.
