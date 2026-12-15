@@ -382,7 +382,7 @@ If a retry occurs after persistence but before source deletion, newly generated 
 
 **Required design direction:** make ingestion completion independent of Redis availability after durable persistence; preserve source recoverability until the durable terminal state is safely recorded; and use stable idempotency identities or a durable ingestion ledger so repeated task execution converges to one logical document. Add failure-injection tests before changing the implementation.
 
-### 11.6 Next evidence required
+### 11.7 Next evidence required
 
 1. Build a complete AST-based reference inventory for all dependency wrappers, UoW classes, direct commits and session factories.
 2. Generate the actual FastAPI route table and resolve each route's database dependency by callable identity.
