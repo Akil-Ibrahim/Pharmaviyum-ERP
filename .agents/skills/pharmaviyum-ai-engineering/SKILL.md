@@ -22,7 +22,8 @@ Before changing AI code, inspect:
 3. `docs/ai/MORTARIUM_AI_ARCHITECTURE.md` and `docs/ai_architecture.md`.
 4. Relevant AI/RAG ADRs, especially patient-scoped AI state and tenant authorization decisions.
 5. The owning implementation under `src/pharmaviyum/ai/`, its API entry points, dependency initialization, workers, persistence adapters, and tests.
-6. `pyproject.toml` and `uv.lock` for the exact installed AI, provider, evaluation, and observability versions.
+6. [Database Engineering skill](../pharmaviyum-database-engineering/SKILL.md) and [Backend Dependency Map](../../../docs/architecture/BACKEND_DEPENDENCY_MAP.md) for session/transaction ownership.
+7. `pyproject.toml` and `uv.lock` for the exact installed AI, provider, evaluation, and observability versions.
 
 Do not infer runtime behavior from architecture diagrams alone. Verify the current implementation, effective configuration without exposing secrets, tests, and exact deployment evidence.
 
@@ -119,6 +120,8 @@ The active worker currently:
 If the final Redis status update fails after the vector commit and source deletion, the task can be retried with the source already gone. The database may contain the chunks while the job is eventually marked failed. If a retry occurs before source deletion but after persistence, newly generated document/chunk UUIDs can also bypass the `(document_id, chunk_index)` upsert conflict key and create duplicate logical content. These are source-level failure-window risks; no runtime reproduction was performed in this audit.
 
 The separate `IngestionOrchestrator` path commits old-version archival before chunking, embedding, and new vector upsert. If called and a later stage fails, the previous active version may remain archived without a replacement. No application caller was found by targeted search, so treat this as a latent issue in an unconfirmed path, not an active incident.
+
+**Existing coverage inspected:** `tests/unit/test_celery_broker_recovery.py` checks bounded broker retry configuration and that an exhausted ingestion task remains a Celery FAILURE while terminal Redis status and parent-batch accounting are attempted. `tests/integration/test_ingestion_batch_progress.py` verifies atomic/idempotent Redis parent counters for duplicate child results. `tests/unit/ai/test_pgvector_schema_contract.py` verifies read-only schema checks. These tests do not exercise successful worker persistence followed by Redis completion failure, source-object deletion/retry, stable document/chunk identity across retries, or end-to-end vector-store transaction/session lifecycle. Their source was inspected, not executed during this audit.
 
 Before changing either path, add deterministic failure-injection tests for:
 1. vector commit succeeds, Redis completion update fails;
