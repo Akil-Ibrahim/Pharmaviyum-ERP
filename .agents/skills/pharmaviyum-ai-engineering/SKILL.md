@@ -21,6 +21,7 @@ Before changing AI code, inspect:
 2. `docs/internal/PHARMAVIYUM_AI_GUIDELINES.md`.
 3. `docs/ai/MORTARIUM_AI_ARCHITECTURE.md` and `docs/ai_architecture.md`.
 4. Relevant AI/RAG ADRs, especially patient-scoped AI state and tenant authorization decisions.
+   - For ingestion reliability, include [ADR-0009 — Durable, idempotent Mortarium document ingestion](../../../docs/adr/ADR-0009-durable-mortarium-ingestion.md); treat it as Proposed until implementation and validation gates are met.
 5. The owning implementation under `src/pharmaviyum/ai/`, its API entry points, dependency initialization, workers, persistence adapters, and tests.
 6. [Database Engineering skill](../pharmaviyum-database-engineering/SKILL.md) and [Backend Dependency Map](../../../docs/architecture/BACKEND_DEPENDENCY_MAP.md) for session/transaction ownership.
 7. `pyproject.toml` and `uv.lock` for the exact installed AI, provider, evaluation, and observability versions.
