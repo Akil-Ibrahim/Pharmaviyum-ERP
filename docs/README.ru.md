@@ -74,6 +74,7 @@
 - [Рекомендации для AI coding agents](./internal/PHARMAVIYUM_AI_GUIDELINES.md) — правила coding agents и инварианты безопасности (только английский).
 - [Разработка и тестирование](./guides/DEVELOPMENT_AND_TESTING.ru.md) — рабочий процесс разработчика и проверки качества.
 - [Руководство по тестированию](./guides/TESTING.ru.md) — структура тестов, маркеры и CI gates.
+- [Дополнение к аудиту frontend UI/UX](./development/FRONTEND_UI_UX_AUDIT_FOLLOWUP.ru.md) — актуальные выводы по application shell, Dashboard, POS, accessibility и responsive UI.
 - [Library Skills и инструменты FastAPI для AI-агентов](./development/library-skills.ru.md) — повторно используемые skills и инструменты разработки.
 - [Руководство GitHub Codespaces](./guides/CODESPACES_GUIDE.ru.md) — настройка среды Codespaces.
 
