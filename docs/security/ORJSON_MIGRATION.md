@@ -69,6 +69,8 @@ Do not remove `meteorjson` solely because the current lockfile lacks an upstream
 
 `meteorjson` is a temporary fork. Trail of Bits states that its announced maintenance window ends on **2027-05-31** and does not guarantee maintenance or a handoff after that date.
 
+Track the removal work in [Issue #487](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/487), with a target completion before **2027-05-31**. The issue covers consumer inventory, replacement selection, lockfile/SBOM verification and runtime regression evidence.
+
 Track upstream dependency releases and remove the compatibility shim once all transitive consumers stop requiring `orjson`, or migrate those consumers to maintained JSON implementations. Reassess before the maintenance window ends.
 
 Rollback must not reintroduce vulnerable upstream `orjson` into a production runtime. If the compatibility shim proves incompatible, block deployment and use a maintained alternative or a reviewed vendored patch rather than reverting blindly.
