@@ -2,7 +2,7 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-This is the entry point to Pharmaviyum ERP/CRM engineering documentation. Use this index to find the canonical guide for a topic; use the language switch above to open the corresponding Russian index. English is the canonical language for engineering and operational contracts. Translation availability is stated explicitly where a Russian counterpart is not maintained.
+This is the entry point to Pharmaviyum ERP engineering documentation. Use this index to find the canonical guide for a topic; use the language switch above to open the corresponding Russian index. English is the canonical language for engineering and operational contracts. Translation availability is stated explicitly where a Russian counterpart is not maintained.
 
 For documentation ownership, evidence labels, environment boundaries and translation rules, see [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md).
 

@@ -1,7 +1,7 @@
 # Architecture Readiness Roadmap
 
 **Review date:** 2026-12-14  
-**Scope:** architecture and operational readiness of Pharmaviyum ERP/CRM  
+**Scope:** architecture and operational readiness of Pharmaviyum ERP  
 **Decision:** retain the Modular Monolith; close evidence gaps before adding distributed-system complexity.
 
 This roadmap converts the current Architecture Vision, ADR register, Offline Capability Matrix and Mortarium RAG audit into verifiable engineering gates. It is not a certification of production safety or regulatory compliance.
