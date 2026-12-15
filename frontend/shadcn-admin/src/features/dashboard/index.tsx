@@ -187,7 +187,7 @@ function RingMetric({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className='flex min-h-[142px] items-center justify-center gap-4'>
+        <div className='flex min-h-[108px] items-center justify-center gap-4'>
           <div
             className={`dashboard-ring ${showRing ? '' : 'dashboard-ring--value'}`}
             style={showRing ? { background: ringBackground } : undefined}
@@ -606,9 +606,16 @@ export function Dashboard() {
             change={summary?.sales.selected_period.growth_pct}
           />
           <MetricCard
+            title='Completed receipts'
+            value={formatNumber(summary?.sales.selected_period.orders)}
+            caption={'Last ' + periodDays + ' days'}
+            icon={ShoppingCart}
+            tone='amber'
+          />
+          <MetricCard
             title='Patients with purchases'
             value={formatNumber(summary?.patients.with_purchases_in_period)}
-            caption={`Unique patient profiles · ${periodDays} days`}
+            caption={`Unique patients with recorded purchases · ${periodDays} days`}
             icon={UsersRound}
             tone='blue'
           />
@@ -682,7 +689,7 @@ export function Dashboard() {
               </div>
               <div className='flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-muted-foreground'>
                 <span><i className='dashboard-legend-dot bg-destructive' />Out of stock {formatNumber(summary?.attention.stockout_items)}</span>
-                <span><i className='dashboard-legend-dot bg-chart-5' />Low stock {formatNumber(summary?.inventory.low_stock)}</span>
+                <span><i className='dashboard-legend-dot bg-chart-5' />Below reorder level {formatNumber(Math.max(0, (summary?.inventory.low_stock ?? 0) - (summary?.attention.stockout_items ?? 0)))}</span>
                 <span><i className='dashboard-legend-dot bg-chart-2' />Healthy {formatNumber(Math.max(0, (summary?.inventory.tracked_skus ?? 0) - (summary?.inventory.low_stock ?? 0)))}</span>
               </div>
             </CardContent>
