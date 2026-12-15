@@ -27,6 +27,7 @@ For documentation ownership, evidence labels, environment boundaries and transla
 - [Architecture vision](./architecture/pharmaviyum-architecture.en.md) — component responsibilities, trust boundaries, data ownership and Central/Edge direction.
 - [System context](./architecture/system-context.md) — system actors, external dependencies and context boundaries.
 - [Repository structure](./architecture/repository-structure.md) — directory ownership and file-placement rules.
+- [Backend Architecture Audit](./architecture/BACKEND_ARCHITECTURE_AUDIT.md) — evidence-based backend findings, dependency boundaries, risks and staged remediation.
 - [Pharmacy sync event contract](./architecture/PHARMACY_SYNC_EVENT_CONTRACT_V1.md) — event envelope and synchronization contract.
 - [ADR index](./adr/README.md) — accepted, proposed and superseded architecture decisions.
 - [Developer Workspace information architecture](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) — intended developer navigation and internal tooling boundaries.
