@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { apiFetch } from '@/lib/api-client'
+import { dashboardQueryKeys } from '@/lib/query-keys'
 
 type Pharmacy = { id: number; name: string; code?: string }
 type Product = {
@@ -115,7 +116,7 @@ export function PosWorkspace() {
       setCashReceived('')
       setError(null)
       await queryClient.invalidateQueries({ queryKey: ['pos', 'products'] })
-      await queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      await queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.summary.all })
     },
     onError: (cause: Error) => setError(cause.message),
   })

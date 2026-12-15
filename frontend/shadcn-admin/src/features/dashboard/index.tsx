@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/card'
 import { Main } from '@/components/layout/main'
 import { ApiError } from '@/lib/api-error'
+import { dashboardQueryKeys } from '@/lib/query-keys'
 import {
   Select,
   SelectContent,
@@ -463,7 +464,7 @@ export function Dashboard() {
   const [periodDays, setPeriodDays] = useState<DashboardPeriod>(30)
   const [requestedPharmacyId, setRequestedPharmacyId] = useState<number | null>(null)
   const pharmacyContextQuery = useQuery({
-    queryKey: ['dashboard-pharmacy-context'],
+    queryKey: dashboardQueryKeys.context,
     queryFn: fetchDashboardContext,
     staleTime: 60_000,
     retry: (failureCount, error) => {
@@ -474,7 +475,7 @@ export function Dashboard() {
   const pharmacies = pharmacyContextQuery.data?.pharmacies ?? []
   const selectedPharmacyId = requestedPharmacyId ?? (pharmacies.length === 1 ? pharmacies[0].id : null)
   const dashboardQuery = useQuery({
-    queryKey: ['pharmacy-dashboard-summary', selectedPharmacyId, periodDays],
+    queryKey: dashboardQueryKeys.summary.byPharmacy(selectedPharmacyId, periodDays),
     queryFn: () => fetchDashboardSummary(selectedPharmacyId!, periodDays),
     enabled: selectedPharmacyId !== null,
     staleTime: 30_000,

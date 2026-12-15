@@ -48,7 +48,13 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
               />
               <Separator orientation='vertical' className='h-6' />
             </Header>
-            {children ?? <Outlet />}
+            <div
+              id='content'
+              tabIndex={-1}
+              className='min-w-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+            >
+              {children ?? <Outlet />}
+            </div>
           </SidebarInset>
         </SidebarProvider>
       </LayoutProvider>
