@@ -3,7 +3,7 @@
 **Статус:** аудит исходного кода; фактические значения runtime-конфигурации не проверялись.  
 **Проверенная ревизия:** `e9ccee474dea0ade1c042ec73a472188513933fb`  
 **Дата проверки:** 2026-12-15  
-**Область:** `src/pharmaviyum/config.py`, `core/config.py`, `ai/config.py`, обнаруженные потребители и каноническая настройка database/session.
+**Область:** `src/pharmaviyum/config.py`, `core/config.py`, `shared/core/config.py`, `ai/config.py`, инициализация shared-core package, обнаруженные потребители и каноническая настройка database/session.
 
 ## Краткий вывод
 
