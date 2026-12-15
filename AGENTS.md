@@ -1,4 +1,4 @@
-# Repository Agent Instructions — Pharmaviyum ERP/CRM
+# Repository Agent Instructions — Pharmaviyum ERP
 
 ## Project context
 - Pharmacy ERP/CRM with a FastAPI backend and React/TypeScript admin frontend.
