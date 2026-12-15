@@ -29,6 +29,7 @@ For documentation ownership, evidence labels, environment boundaries and transla
 - [Repository target structure](./architecture/REPOSITORY_TARGET_STRUCTURE.md) — proposed modular-monolith package tree, ownership boundaries and safe migration gates.
 - [Backend Architecture Audit](./architecture/BACKEND_ARCHITECTURE_AUDIT.md) — evidence-based backend findings, dependency boundaries, risks and staged remediation.
 - [Backend Dependency Map](./architecture/BACKEND_DEPENDENCY_MAP.md) — targeted inventory of imports, settings, persistence, transactions and API boundaries.
+- [Backend File Ownership Map](./architecture/BACKEND_FILE_OWNERSHIP_MAP.md) — current backend areas, observed responsibilities, proposed owners and safe file-migration gates.
 - [Pharmacy sync event contract](./architecture/PHARMACY_SYNC_EVENT_CONTRACT_V1.md) — event envelope and synchronization contract.
 - [ADR index](./adr/README.md) — accepted, proposed and superseded architecture decisions.
 - [Developer Workspace information architecture](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) — intended developer navigation and internal tooling boundaries.
