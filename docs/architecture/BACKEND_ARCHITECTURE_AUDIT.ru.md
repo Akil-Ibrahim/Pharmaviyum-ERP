@@ -367,6 +367,7 @@ modules/<capability>/
 
 ## 11. Связанные канонические документы
 
+- [Карта зависимостей Backend](./BACKEND_DEPENDENCY_MAP.ru.md)
 - [Структура репозитория](./repository-structure.ru.md)
 - [Политика управления документацией](../DOCUMENTATION_GOVERNANCE.md)
 - [Инженерный справочник](../ENGINEERING_HANDBOOK.ru.md)
