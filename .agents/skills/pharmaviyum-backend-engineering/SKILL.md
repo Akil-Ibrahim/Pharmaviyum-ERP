@@ -77,6 +77,8 @@ Before changing authentication, authorization, tenant isolation, migrations, dis
 
 ### 3. Database and transaction discipline
 
+**Known architecture caution:** read-only inspection has found multiple session/Unit-of-Work entry points in `src/pharmaviyum/database.py`, `src/pharmaviyum/dependencies.py`, `src/pharmaviyum/db/unit_of_work.py`, and `src/pharmaviyum/core/uow.py`, plus legacy CRUD/routes with their own commits. Do not assume these form one consistent transaction policy. Trace the exact dependency and caller path for every change; do not introduce another session factory, UoW abstraction, or global commit rule. Treat consolidation as a separate architecture task with compatibility tests and an explicit migration plan.
+
 - Inspect existing SQLAlchemy models, repositories, query conventions, session lifecycle, and transaction ownership before changing persistence.
 - Keep transaction boundaries explicit and aligned with the owning business operation.
 - Do not add commits to low-level helpers or session dependencies without proving that this matches the existing unit-of-work design.
