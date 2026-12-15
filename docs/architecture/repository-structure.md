@@ -2,7 +2,7 @@
 
 [English](./repository-structure.md) · [Русский](./repository-structure.ru.md)
 
-This document defines the current repository layout and the ownership rules for new files. It is intentionally descriptive: directory moves must be performed separately with all CI, Docker, deployment, tooling, and documentation references updated in the same change.
+This document defines the current repository layout and the ownership rules for new files. For the proposed future-state tree and staged migration plan, see [Repository Target Structure](./REPOSITORY_TARGET_STRUCTURE.md). It is intentionally descriptive: directory moves must be performed separately with all CI, Docker, deployment, tooling, and documentation references updated in the same change.
 
 ## Application code
 
