@@ -7,7 +7,7 @@
 
 ## Executive summary
 
-The backend currently has four independently instantiated Pydantic Settings roots:
+The backend currently has four independently instantiated Pydantic Settings contexts:
 
 | Settings root | Environment parsing | Primary observed responsibility |
 |---|---|---|
@@ -102,6 +102,7 @@ These are source defaults only. They are not a report of deployed environment va
 
 - `src/pharmaviyum/config.py`
 - `src/pharmaviyum/core/config.py`
+- `src/pharmaviyum/shared/core/config.py` and `src/pharmaviyum/shared/core/__init__.py`
 - `src/pharmaviyum/ai/config.py`
 - `src/pharmaviyum/database.py`, `core/database.py`, `db/session.py`
 - `src/pharmaviyum/main.py`, `api/v1/endpoints/health.py`
