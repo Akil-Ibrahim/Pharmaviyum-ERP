@@ -19,8 +19,17 @@
 | Работать с Mortarium AI | [Документация Mortarium AI](./ai/README.ru.md) → [Проектирование AI/LLM-системы](./ai/AI_LLM_SYSTEM_DESIGN.ru.md) → [Изоляция сессий пациента](./ai/patient-session-isolation.ru.md) → [Оценка RAG](./ai/ragas-pharmaceutical-evaluation.ru.md) |
 | Развёртывать или эксплуатировать систему | [Границы Production/Demo](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.ru.md) → выберите [Demo](./deployment/FASTAPI_CLOUD.ru.md) или [Production](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md) → [Эксплуатация Production](./operations/PRODUCTION_OPERATIONS_RUNBOOK.ru.md) |
 
+## Как читать статусы и доказательства
+
+- **Код и конфигурация** показывают, что существует в проверяемой ревизии. Тесты и результаты CI для конкретного commit показывают, что именно проверено.
+- **ADR** фиксируют архитектурные решения и их статус. Статус Accepted сам по себе не доказывает полную реализацию или готовность к Production.
+- **Аудиты, дорожные карты и отчёты о готовности** привязаны к ревизии или дате. Считайте их выводы историческими, пока они не сверены с текущей веткой и runtime.
+- **Demo и Production — разные границы доверия и развёртывания.** Инструкции FastAPI Cloud в этом репозитории относятся только к Demo; Production использует утверждённый путь Pharmacy Edge/Ansible.
+- Если документ противоречит коду, утверждённой конфигурации окружения или проверенным доказательствам, следуйте [политике документации](./DOCUMENTATION_GOVERNANCE.md), зафиксируйте расхождение и исправьте документ. Не выбирайте трактовку наугад.
+
 ## Продукт и аптечные процессы
 
+- [Индекс аптечных процессов](./workflows/README.ru.md) — точка входа в спецификации процессов и подтверждения реализации.
 - [Обзор экосистемы продуктов](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) — роли Pharmaviyum ERP, Mortarium AI и VERIDARIUM.
 - [Спецификация аптечного процесса](./workflows/pharmacy-workflow.ru.md) — POS, отпуск, склад, закупки, аудит и границы offline-режима.
 - [Трассировка реализации аптечных процессов](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.ru.md) — связь бизнес-процессов с моделями, API, UI, тестами и статусом реализации.
@@ -30,6 +39,7 @@
 
 ## Архитектура и технические решения
 
+- [Индекс архитектурной документации](./architecture/README.ru.md) — системная архитектура, доменные границы и записи решений.
 - [Архитектурное видение](./architecture/pharmaviyum-architecture.ru.md) — обязанности компонентов, границы доверия, владение данными и направление Central/Edge.
 - [Системный контекст](./architecture/system-context.ru.md) — участники системы, внешние зависимости и границы контекста.
 - [Целевая структура репозитория](./architecture/REPOSITORY_TARGET_STRUCTURE.ru.md) — целевое дерево модульного монолита, границы владения и безопасные этапы миграции.
@@ -42,6 +52,7 @@
 
 ## Mortarium AI, LLM и RAG
 
+- [Навигация по документации Mortarium AI](./ai/README.ru.md) — маршруты по архитектуре, запросам, RAG, MCP, изоляции пациента и оценке качества.
 - [Проектирование системы Mortarium AI](./ai/AI_LLM_SYSTEM_DESIGN.ru.md) — жизненный цикл, Agent Harness, LangGraph, RAG, MCP, безопасность, оценка и наблюдаемость.
 - [Архитектура Mortarium AI и глоссарий](./ai/MORTARIUM_AI_ARCHITECTURE.ru.md) — термины и связи компонентов AI-стека.
 - [Архитектура AI](./ai_architecture.ru.md) — заметки о текущей реализации.
