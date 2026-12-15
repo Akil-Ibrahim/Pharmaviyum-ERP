@@ -213,6 +213,27 @@ Settings classes имеют существенно разные defaults, име
 
 **Рекомендация:** проверить все references и test imports до классификации второго aggregator как dead code. После проверки оставить один канонический composition root.
 
+
+### 5.9 Владение миграциями: корневой Alembic config указывает на корневую историю
+
+**Подтверждено:**
+- Корневой `alembic.ini` задаёт `script_location = alembic`.
+- Корневой `alembic/env.py` импортирует `Base` из `src.pharmaviyum.db.base`, импортирует `src.pharmaviyum.models` для регистрации ORM metadata и выбирает migration database URL через `src.pharmaviyum.db.migration_config`.
+- В package tree также существует `src/pharmaviyum/db/migrations/`; проверенный `env.py` в нём пустой (zero-byte file), при этом в дереве есть отдельный template и revision files.
+
+**Оценка:** настроенная Alembic entry point — корневая директория `alembic/`. Вложенная package migration directory не выбирается корневым `alembic.ini`; использование её отдельным инструментом, тестом или legacy workflow пока не установлено.
+
+**Риск:** разработчики могут принять вложенные revision files за активную историю миграций или обновлять не ту историю. Регистрация model metadata также зависит от явного package import в корневом env.
+
+**Обязательные действия до очистки:**
+1. Найти ссылки на `src/pharmaviyum/db/migrations` во всех workflows, scripts, Docker/Ansible commands и developer docs.
+2. Сравнить revision identifiers и parent links в обоих расположениях.
+3. Выполнить `uv run alembic heads` и `uv run alembic history` с корневым config в безопасном окружении.
+4. Проверить `alembic_version` целевой БД только через разрешённый read-only запрос.
+5. Определить, является ли вложенная директория исторической, tooling-only или неиспользуемой; архивировать/удалять её только отдельным проверенным изменением после доказательства отсутствия consumers.
+
+**Приоритет:** P0 для ясности migration path; в рамках аудита migration files не перемещать и не переписывать.
+
 ## 6. Предлагаемая карта канонического владения
 
 Это целевая политика, а не утверждение, что репозиторий уже ей соответствует.
