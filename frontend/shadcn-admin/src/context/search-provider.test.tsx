@@ -156,7 +156,7 @@ describe('SearchProvider and CommandMenu', () => {
       'Procurement / Receiving',
       'Pharmacies',
       'Administration / Settings / General Settings',
-      'Administration / Settings / Admin for developers / Developer Workspace',
+      'Administration / Settings / Developer Workspace',
     ]
 
     for (const destination of enabledDestinations) {
