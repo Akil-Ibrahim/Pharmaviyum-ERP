@@ -180,3 +180,39 @@ Capability владеет своими use cases и business rules. Platform п�
 6. Только после этого предложить первое небольшое изменение с перемещением файлов.
 
 **При подготовке этой карты production source files не перемещались и не удалялись.**
+
+## 9. Дополнительные выводы: композиция router и источник конфигурации
+
+### 9.1 Authentication routes используют общее пространство имён, но не одинаковые операции
+
+Application factory импортирует `api_v1_router` из `api/v1/__init__.py` и монтирует его без дополнительного prefix. Этот aggregator подключает:
+- `api/v1/auth.py`: prefix `/api/v1/auth`; объявлены `POST /register`, `POST /token` и `GET /me`.
+- `modules/auth/routes/login.py`: prefix `/auth`, дополнительно смонтированный с prefix `/api/v1`; объявлены `POST /login/access-token`, `POST /refresh`, `POST /logout`, `POST /password-recovery/{email}` и `POST /reset-password/`.
+
+Оба router используют namespace `/api/v1/auth`, но проверенные объявления маршрутов **не показывают одинаковых пар method/path**. Следовательно, это пересекающееся владение и разделённые authentication contracts, но не доказанная регистрация дублирующихся маршрутов. Отдельный `api/v1/router.py` также создаёт `api_router` с prefix `/api/v1`, однако `main.py` монтирует aggregator из `api/v1/__init__.py`; первый файл выглядит как альтернативная поверхность композиции, внешних consumers ещё нужно проверить.
+
+**Необходимое действие:** определить единый authentication API contract и одного владельца capability. До этого сохранить обе группы routes и добавить route-table tests для method, path, operation ID, dependency chain и response schema. Перед объединением проверить frontend callers и совместимость токенов.
+
+### 9.2 Patient-purchase routes намеренно подключены как aliases
+
+Один и тот же `patient_purchases_router` подключается один раз со своим prefix `/patient-purchases`, а второй раз — с дополнительным prefix `/api/v1`. Комментарий в исходнике прямо указывает, что root path сохраняется, одновременно публикуется canonical API v1 path. Это намеренный compatibility alias, а не автоматически дефект.
+
+**Необходимое действие:** документировать canonical path, установить deprecation policy для legacy path, если он действительно устаревший, и тестировать оба набора маршрутов до миграции клиентов. Не удалять ни одно подключение без доказательств отсутствия consumers.
+
+### 9.3 У конфигурации несколько источников истины
+
+Проверенные runtime imports показывают:
+- `main.py` импортирует `settings` из `ai.config` и использует его для environment, CORS, docs exposure, требований к static files и поведения сервера.
+- `database.py` импортирует `settings` из корневого `config.py` и использует его для database URL и pool configuration.
+- Legacy auth router импортирует package-root `config.settings` для admin credentials.
+- Modular auth login/users modules импортируют `core.config.settings`.
+
+Все три модуля создают собственный экземпляр Pydantic settings. Корневой config регистронезависим; core config явно задаёт `case_sensitive=True`; AI config является отдельной aggregate-конфигурацией с вложенными provider settings. Это создаёт несколько источников конфигурации и потенциально разные validation/defaults для одного deployment environment.
+
+**Необходимое действие:** построить матрицу каждого поля (имя, env alias, default, validation, consumers, secret classification). Определить один application settings composition root; provider-specific AI settings при необходимости оставить типизированными вложенными настройками. Не объединять классы вслепую: сначала сравнить поля и environment aliases, затем добавить тесты стабильного production env parsing.
+
+### 9.4 Владение Database session сейчас централизовано за фасадами
+
+`database.py` создаёт async engine, `AsyncSessionLocal` и `get_db`. `db/session.py`, `core/database.py` и `shared/core/database.py` повторно экспортируют эти объекты. Проверенные facade-модули не создают второй engine/session factory.
+
+**Решение:** сохранить одного владельца engine/session. Стандартизировать import paths только после инвентаризации consumers; при поэтапной миграции могут потребоваться compatibility facades.
