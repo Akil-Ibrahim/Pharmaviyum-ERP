@@ -80,7 +80,7 @@ exclude-dependencies = ["orjson"]
 
 ## Текущий статус
 
-PR #493 перенёс временную compatibility mitigation `meteorjson[orjson]` в `main`. Канонический lockfile исключает уязвимый upstream distribution `orjson`. В PR с исправлением прошли `pip-audit`, runtime compatibility guard, unit/integration/frontend checks, RAG Safety Regression и Docker smoke validation. Исправление находится в исходном коде и проверенных build environments; это не подтверждает Production deployment. Для release-path ещё требуются SBOM evidence и отдельный security review достижимости путей обработки недоверенных данных. Контролируйте срок сопровождения временного fork до **2027-05-31** и заранее запланируйте переход на поддерживаемую альтернативу. См. [запись о миграции ORJSON](./ORJSON_MIGRATION.md).
+PR #493 перенёс временную compatibility mitigation `meteorjson[orjson]` в `main`. Канонический lockfile исключает уязвимый upstream distribution `orjson`. В PR с исправлением прошли `pip-audit`, runtime compatibility guard, unit/integration/frontend checks, RAG Safety Regression и Docker smoke validation. Исправление находится в исходном коде и проверенных build environments; это не подтверждает Production deployment. Для release-path ещё требуются SBOM evidence и отдельный security review достижимости путей обработки недоверенных данных. Контролируйте срок сопровождения временного fork до **2027-05-31** и заранее запланируйте переход на поддерживаемую альтернативу. Работа по удалению временной зависимости отслеживается в [Issue #487](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/487); целевой срок завершения — до окончания периода сопровождения. См. [запись о миграции ORJSON](./ORJSON_MIGRATION.md).
 
 ## Источники
 
