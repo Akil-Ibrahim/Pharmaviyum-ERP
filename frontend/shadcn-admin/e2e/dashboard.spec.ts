@@ -216,10 +216,37 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('New patient registered')).toBeVisible()
 
     if (testInfo.project.name === 'chromium') {
-      const pageHasVerticalOverflow = await page.evaluate(
-        () => document.documentElement.scrollHeight > window.innerHeight
-      )
-      expect(pageHasVerticalOverflow, 'Dashboard should fit within a 1440×900 desktop viewport without page scrolling').toBe(false)
+      const layoutMetrics = await page.evaluate(() => {
+        const describe = (element: Element | null) => {
+          if (!element) return null
+          const rect = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          return {
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            height: Math.round(rect.height),
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+            minHeight: style.minHeight,
+            heightStyle: style.height,
+            flex: style.flex,
+            overflowY: style.overflowY,
+          }
+        }
+        return {
+          viewportHeight: window.innerHeight,
+          document: describe(document.documentElement),
+          body: describe(document.body),
+          sidebarInset: describe(document.querySelector('[data-slot="sidebar-inset"]')),
+          main: describe(document.querySelector('main[data-layout="fixed"]')),
+          dashboard: describe(document.querySelector('.pharmaviyum-dashboard')),
+          footer: describe(document.querySelector('.pharmaviyum-dashboard footer')),
+        }
+      })
+      expect(
+        layoutMetrics.document?.scrollHeight,
+        `Dashboard should fit within a 1440×900 desktop viewport without page scrolling: ${JSON.stringify(layoutMetrics)}`
+      ).toBeLessThanOrEqual(layoutMetrics.viewportHeight)
     }
 
     await page.getByRole('combobox', { name: 'Reporting period' }).click()
