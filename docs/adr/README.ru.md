@@ -16,6 +16,7 @@ ADR фиксируют решения, влияющие на границы си
 | ADR-0006 | Неизменяемый журнал движений запасов | [Русская версия](./ADR-0006-inventory-movement-ledger.ru.md) | [Append-only Inventory Movement Ledger](./ADR-0006-inventory-movement-ledger.md) | Принято; общий movement service и основные POS/admin paths существуют; CI PR #377 подтвердил PostgreSQL immutability, rollback и reconciliation tests; остаются production-schema verification, failure-injection полной транзакции, lifecycle и Edge consumer gates |
 | ADR-0007 | Упорядоченный идемпотентный Central Inbox Consumer | [Русская версия](./ADR-0007-central-inbox-consumer.ru.md) | [Central Inbox Consumer](./ADR-0007-central-inbox-consumer.md) | Предложено; Inbox только принимает события, запуск Consumer блокируют исходные остатки/события и sale projection |
 | ADR-0008 | Международный справочник лекарств и медицинских изделий | [Русская версия](./ADR-0008-international-medicine-and-device-reference-catalog.ru.md) | [International medicine and medical-device reference catalog](./ADR-0008-international-medicine-and-device-reference-catalog.md) | Принято; источники, адаптеры, миграции, тесты и rollout ещё предстоят |
+| ADR-0009 | Долговременная и идемпотентная загрузка документов Mortarium | [Русская версия](./ADR-0009-durable-mortarium-ingestion.ru.md) | [Durable, idempotent Mortarium ingestion](./ADR-0009-durable-mortarium-ingestion.md) | Предложено; PostgreSQL job ledger и transactional outbox спроектированы, runtime/schema и failure-injection tests ещё предстоят |
 
 ## Значения статусов
 
