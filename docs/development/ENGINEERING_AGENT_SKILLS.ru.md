@@ -14,6 +14,7 @@
 - [Индекс Skills](../../.agents/skills/README.md) — навигация по собственным и управляемым скиллам.
 - [Инженерный справочник](../ENGINEERING_HANDBOOK.ru.md) — жизненный цикл изменений, архитектурные и data-инварианты, проверка и выпуск.
 - [Backend Engineering skill](../../.agents/skills/pharmaviyum-backend-engineering/SKILL.md).
+- [Database Engineering skill](../../.agents/skills/pharmaviyum-database-engineering/SKILL.md) — жизненный цикл сессий, владение транзакциями, эволюция схемы и операции с БД.
 - [Mortarium AI Engineering skill](../../.agents/skills/pharmaviyum-ai-engineering/SKILL.md).
 - [Руководство по Frontend Agent Skills](./FRONTEND_AGENT_SKILLS.md) — frontend-интеграции и ограничения.
 - [Внутренние AI engineering guidelines](../internal/PHARMAVIYUM_AI_GUIDELINES.md) — требования безопасности и архитектуры для AI coding agents.
@@ -23,6 +24,7 @@
 | Скилл | Область | Когда применять |
 |---|---|---|
 | [Backend Engineering](../../.agents/skills/pharmaviyum-backend-engineering/SKILL.md) | Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic, Redis, Celery и аптечная доменная логика | Изменение backend, API, persistence или production readiness |
+| [Database Engineering](../../.agents/skills/pharmaviyum-database-engineering/SKILL.md) | Async-сессии, владение транзакциями, PostgreSQL schema design, Alembic migrations, connection pools и фоновые задачи с БД | Изменение транзакций, persistence, миграций, запросов, пула или надёжности БД |
 | [AI Engineering — Mortarium](../../.agents/skills/pharmaviyum-ai-engineering/SKILL.md) | LangGraph, LLM, RAG, memory/checkpoints, MCP tools, evaluation, privacy и observability | Изменение AI/RAG/agent-поведения или архитектуры |
 | [Codebase Design](../../.agents/skills/pharmaviyum-codebase-design/SKILL.md) | Глубина модулей, интерфейсы, seams, adapters, владение и направление зависимостей | Существенный рефакторинг или архитектурное решение |
 | [Test-Driven Development](../../.agents/skills/pharmaviyum-tdd/SKILL.md) | Red-green-refactor, содержательные тесты, публичные seams и регрессионное покрытие доменных/защитных правил | Реализация функции или исправление ошибки |
@@ -48,12 +50,12 @@ Frontend Engineering и Library Skills документируются отдел
 
 Мы **не устанавливаем весь upstream-набор автоматически** и не запускаем `setup-matt-pocock-skills` по умолчанию. Этот setup может добавить issue-tracker labels, структуру документов и процессы, которые не являются установленными контрактами Pharmaviyum. Собственные скиллы проекта — самостоятельные адаптации, согласованные с modular monolith, Python 3.15.0, `uv`, pytest, архитектурой Mortarium, аптечными инвариантами и разделением Demo/Production.
 
-Upstream-материалы являются источником рекомендаций, а не авторитетом. Перед копированием или установкой нужно проверить актуальное содержимое, лицензию, зависимости, команды и предположения. Нельзя выполнять shell-команды из стороннего скилла только потому, что он их предписывает.
+Upstream-материалы являются источником рекомендаций, а не авторитетом. Перед копированием или установкой нужно проверить актуальное содержимое, лицензию, зависимости, команды и предположения. Нельзя выполнять shell-команды из стороннего скилла только потому, что они предписаны в скилле.
 
 ## Другие рассмотренные upstream-источники
 
 - [suleyman/fullstack-agent-skills — Python FastAPI](https://github.com/suleyman/fullstack-agent-skills/tree/main/skills/python-fastapi) — специализированный reference с лицензией MIT. Полезные идеи: отдельные схемы для операций, authorization-aware queries, дисциплина async I/O, отдельное выполнение миграций и идемпотентные фоновые задачи.
-- Скилл **не устанавливается целиком**. Его пример предполагает структуру `app/`, собственные соглашения сериализации API и стек аутентификации/хеширования паролей. Его правило транзакций предписывает commit на уровне service, тогда как в Pharmaviyum уже существуют несколько точек управления session и Unit of Work. Read-only проверка обнаружила разные паттерны в `src/pharmaviyum/database.py`, `src/pharmaviyum/dependencies.py`, `src/pharmaviyum/db/unit_of_work.py`, `src/pharmaviyum/core/uow.py`, а также в legacy CRUD/routes. Нельзя навязывать глобальное правило транзакций из upstream-шаблона, пока владение Unit of Work не будет отдельно проверено и согласовано.
+- Скилл **не устанавливается целиком**. Его пример предполагает структуру `app/`, собственные соглашения сериализации API и стек аутентификации/хеширования паролей. Его правило транзакций предписывает commit на уровне service, но его нельзя переносить в Pharmaviyum без трассировки текущего владения сессиями и транзакциями. Read-only проверка исходников подтвердила один canonical async engine/session factory в `src/pharmaviyum/database.py`, compatibility re-exports в `src/pharmaviyum/db/session.py` и `src/pharmaviyum/core/database.py`, две реализации request dependency и различные политики UoW в `src/pharmaviyum/db/unit_of_work.py` и `src/pharmaviyum/core/uow.py`. Текущий `uow_scope()` закрывает сессию, не вызывая `__aexit__` обёрнутого UoW; некоторые legacy CRUD/routes также выполняют commit напрямую. Это наблюдения по проверенному снимку исходников, а не доказательство того, что каждый путь реально используется. Точные выводы и безопасная процедура проверки описаны в Database Engineering skill.
 - [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills), [anthropics/skills](https://github.com/anthropics/skills) и [github/awesome-copilot](https://github.com/github/awesome-copilot) рассматриваются как каталоги и источники примеров, а не как зависимости для массовой установки.
 - LangGraph, OpenAI Agents SDK, LlamaIndex, DSPy и Arize Phoenix — фреймворки или платформы, а не взаимозаменяемые пакеты SKILL.md. В Mortarium уже существует архитектура на LangGraph; добавление другой платформы orchestration, retrieval, evaluation или observability требует конкретного обоснования, проверки совместимости и принятого ADR.
 
