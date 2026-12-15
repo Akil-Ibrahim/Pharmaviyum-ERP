@@ -367,6 +367,21 @@ Settings classes имеют существенно разные defaults, име
 
 **Связанные тесты, просмотренные по исходникам:** `tests/integration/test_pgvector_schema_migration.py`, `tests/unit/ai/test_pgvector_schema_contract.py` и `tests/unit/ai/test_mortarium_rag_core_contracts.py`. Просмотренные тесты не доказывают атомарность между archival версий и vector upsert либо retry/idempotency активного Celery ingestion worker.
 
+### 11.6 Окно retry и idempotency активного ingestion
+
+Активный API route отправляет Celery worker. В worker исходный `Document` и каждый `Chunk` по умолчанию получают случайные UUID. `PgVectorStore.upsert()` фиксирует строки с помощью `ON CONFLICT (document_id, chunk_index)`. Затем задача удаляет source object из object storage (для object-backed upload) **до** обновления Redis job status на `completed`.
+
+Это создаёт конкретное окно отказа:
+1. Vector rows успешно commit.
+2. Source object удалён.
+3. Redis completion update завершается ошибкой.
+4. Celery task перехватывает исключение и запускает retry.
+5. Повторная задача уже не может загрузить удалённый source; в БД chunks уже существуют, но job в итоге может получить статус failed.
+
+Если retry происходит после persistence, но до удаления source, новые случайные UUID документа/chunks также могут обойти существующий conflict key `(document_id, chunk_index)` и создать дубликат логического содержимого. Это риск, выведенный из проверенного control flow; runtime-воспроизведение не выполнялось.
+
+**Направление исправления:** завершение ingestion не должно зависеть от доступности Redis после durable persistence; source должен оставаться доступным для восстановления до надёжной фиксации durable terminal state; повторные запуски должны сходиться к одному логическому документу через стабильные idempotency identities или durable ingestion ledger. До изменения реализации нужны failure-injection tests.
+
 ### 11.6 Что ещё требуется подтвердить
 
 1. Построить полный AST-based reference inventory для всех dependency wrappers, UoW-классов, прямых commit и session factories.
