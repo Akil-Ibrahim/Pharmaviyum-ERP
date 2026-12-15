@@ -6,7 +6,7 @@
 
 Expose one **Developer Workspace** entry under:
 
-`Administration → Settings → Admin for developers → Developer Workspace`
+`Administration → Settings → Developer Workspace`
 
 Do not expose Developer Overview, QA, QA Copilot, Agentic Testing, QA Intelligence, Test Runs & Evidence, and System & Agent Logs as separate nested sidebar entries.
 
@@ -61,7 +61,7 @@ Project-level authorization, environment permissions and artifact access must be
 
 ## Acceptance criteria
 
-- Sidebar shows exactly one Developer Workspace entry under Settings → Admin for developers.
+- Sidebar shows exactly one Developer Workspace entry as a direct child of Settings.
 - No duplicate nested QA/Developer menu hierarchy remains.
 - All six workspace routes render within the same shared navigation shell.
 - Direct URL navigation and browser history continue to work.
