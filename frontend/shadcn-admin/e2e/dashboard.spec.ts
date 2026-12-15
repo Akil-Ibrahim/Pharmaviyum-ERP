@@ -204,7 +204,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('Stock Health', { exact: true })).toBeVisible()
     await expect(page.getByText('Median Stock Cover')).toBeVisible()
     await expect(page.getByRole('img', { name: 'Median Stock Cover: 42 Days' })).toBeVisible()
-    await expect(page.getByText('Expiry-Risk Share')).toBeVisible()
+    await expect(page.getByText('Expiry Profile', { exact: true })).toBeVisible()
     await expect(page.getByText('Omeprazole 20mg')).toBeVisible()
     await expect(page.getByText('Recent Activity')).toBeVisible()
     await expect(page.getByText('Sale completed')).toBeVisible()
