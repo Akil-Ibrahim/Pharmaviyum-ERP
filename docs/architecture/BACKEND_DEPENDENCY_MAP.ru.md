@@ -1,0 +1,301 @@
+# Карта зависимостей Backend
+
+**Статус:** адресная статическая инвентаризация; это ещё не полный экспорт import graph  
+**Проверенная ветка:** `docs/simplify-documentation-index-2026-12-15`  
+**Дата проверки:** 2026-12-15  
+**Английская версия:** [Backend Dependency Map](./BACKEND_DEPENDENCY_MAP.md)  
+**Связанный аудит:** [Аудит архитектуры Backend](./BACKEND_ARCHITECTURE_AUDIT.ru.md)
+
+> Документ фиксирует зависимости, подтверждённые выбранными исходными файлами и поиском по репозиторию. Результаты поиска полезны как доказательства, но не заменяют полный AST/import graph или runtime inventory маршрутов. Отсутствие результата поиска не доказывает отсутствие использования: индекс или запрос могут быть неполными.
+
+## 1. Назначение и область проверки
+
+Цель — сделать явными владение зависимостями и транзакционные границы до начала структурного рефакторинга.
+
+Проверены:
+- inventory пакета: 355 Python-файлов в `src/pharmaviyum/` на проверенной ветке;
+- application entry point и API router composition;
+- application repository port, patient service/repository;
+- application/core/shared/AI settings modules;
+- каноническая database implementation и compatibility exports;
+- обе реализации Unit of Work;
+- обе generic repository abstractions;
+- выбранные API endpoints и authentication modules;
+- architecture tests и результаты поиска по репозиторию.
+
+**Не выполнялись:** построение полного AST import graph, полный call-graph analysis, трассировка dynamic imports, runtime route-table export, полный набор тестов, type checking, linting или production runtime validation.
+
+## 2. Уровни доказательности
+
+| Маркер | Значение |
+|---|---|
+| **Подтверждено** | Непосредственно проверено в исходном файле или точном Git tree. |
+| **Найдено поиском** | Получено через repository-scoped code search; полнота поиска ограничена. |
+| **Вывод** | Обоснованная интерпретация подтверждённых фактов; требует проверки перед изменением кода. |
+| **Не установлено** | Нужна отдельная инспекция или runtime-проверка. |
+
+## 3. Инвентаризация пакета
+
+В проверенном дереве находится 355 Python-файлов в `src/pharmaviyum/`. Распределение по пакетам первого уровня:
+
+| Пакет / область | Python-файлы |
+|---|---:|
+| ai | 87 |
+| api | 43 |
+| core | 36 |
+| models | 27 |
+| shared | 20 |
+| services | 17 |
+| db | 16 |
+| schemas | 14 |
+| modules | 13 |
+| workers | 10 |
+| middleware | 7 |
+| tasks | 7 |
+| cqrs | 6 |
+| utils | 6 |
+| health | 4 |
+| application | 3 |
+| archiving | 3 |
+| cache | 3 |
+| events | 6 |
+| Остальные корневые и небольшие пакеты | 14 |
+
+Подсчёт сделан по проверенному Git tree и группировке по первому уровню. Количество файлов не характеризует сложность, владение или качество.
+
+## 4. Карта основных зависимостей (подтверждённые пути)
+
+```text
+src/pharmaviyum/main.py
+  ├── ai.config.settings
+  ├── ai.dependencies.ai_container
+  ├── api.v1.api_v1_router
+  ├── core.health / core.logging / core.static_files
+  ├── database.AsyncSessionLocal
+  └── observability.opentelemetry
+
+api.v1.__init__
+  ├── api.v1.auth
+  ├── modules.auth.routes.login
+  ├── api.v1.ai / dashboard / orders / users / ...
+  └── api.v1.endpoints.patients
+
+api.v1.endpoints.patients
+  ├── core.database.get_db
+  ├── models.Patient / Pharmacy / Membership / PHIAccessAudit
+  ├── modules.auth.deps и tenant resolver
+  ├── repositories.PatientRepository
+  └── services.PatientService
+        └── application.ports.PatientRepositoryPort
+
+database.py
+  ├── config.settings
+  └── observability.metrics
+
+core.database / db.session / shared.core.database
+  └── re-export объектов database.py
+```
+
+Это выбранная карта зависимостей, а не полный граф. Схема показывает импорты и границы владения, видимые в проверенных файлах; она не означает, что каждая связь является прямым runtime-вызовом.
+
+## 5. Выводы по границам зависимостей
+
+### 5.1. Application settings: три application-контекста и отдельная AI-конфигурация
+
+**Подтверждённые файлы:**
+- `src/pharmaviyum/config.py`
+- `src/pharmaviyum/core/config.py`
+- `src/pharmaviyum/shared/core/config.py`
+- `src/pharmaviyum/ai/config.py`
+
+Первые три файла определяют собственный application-level `Settings` и создают глобальный объект `settings`. AI-модуль определяет настройки подсистемы и провайдеров, включая Ollama, Groq, Qwen, OpenAI, Gemini, Redis и pgvector.
+
+**Подтверждённые потребители:**
+- `main.py` импортирует `settings` из `ai.config`.
+- `database.py`, `redis_client.py`, `core/oauth2.py` и legacy API/auth code импортируют из `config.py`.
+- Core health, metrics, logging, security, lifecycle, storage и modular authentication code содержат импорты из `core.config`.
+- Поиск в текущем индексированном code search не обнаружил прямых импортов из `shared.core.config`. Это не доказывает отсутствия dynamic или внешних потребителей.
+
+Settings classes имеют существенно разные defaults, имена полей, case-sensitivity и validation behavior. Например, различаются defaults для database pool и срока жизни токенов. Root settings проверяет длину production/staging secret; core и shared settings имеют собственные пути валидации.
+
+**Риск:** эффективная конфигурация компонента зависит от того, какой модуль он импортирует. Простая замена import paths может изменить размер connection pool, token lifetime, URL normalization или security validation.
+
+**Целевая политика:**
+1. Определить один канонический application settings object для общей идентичности приложения, environment, security и infrastructure.
+2. Оставить AI provider credentials и model/runtime tuning в AI subsystem settings.
+3. Организовать получение AI-подсистемой общих инфраструктурных настроек через явную composition mechanism, а не через конкурирующую database/Redis configuration.
+4. Сохранить документированные environment-variable aliases на время миграции.
+5. Добавить profile tests для development, CI, Demo и Production.
+6. Сохранять `shared/core/config.py`, пока не классифицированы все static, dynamic, test и external references.
+
+### 5.2. Database: одна реализация, несколько compatibility paths
+
+**Подтверждено:** `database.py` создаёт async engine, `AsyncSessionLocal`, declarative `Base` и `get_db`.
+
+**Подтверждённые compatibility exports:**
+- `core/database.py`
+- `db/session.py`
+- `shared/core/database.py`
+
+**Найдено поиском:**
+- `main.py` импортирует `database.AsyncSessionLocal`.
+- `dependencies.py` импортирует `db.session.AsyncSessionLocal`.
+- Legacy API handlers импортируют `db.session.get_db`.
+- Patient endpoints импортируют `core.database.get_db`.
+- Modular authentication dependencies и login routes импортируют `shared.core.database.get_session`.
+
+**Оценка:** создание engine имеет одного владельца. Остаточная проблема — непоследовательные import vocabulary и состояние миграции, а не несколько независимо создаваемых engine в проверенных файлах.
+
+**Целевая политика:** пока считать `src.pharmaviyum.database` канонической инфраструктурной реализацией. Выбрать один канонический session dependency path и переносить импорты постепенно. Сохранять явные compatibility re-exports до миграции потребителей и тестов. Добавить тест, запрещающий новые импорты из устаревающих путей.
+
+### 5.3. Жизненный цикл Session и владение транзакциями
+
+**Подтверждено:** `database.py` определяет каноническую session factory и `get_db`. `dependencies.py` определяет ещё одну функцию `get_db`, использующую ту же импортированную session factory и выполняющую commit после успешного yield, rollback — при исключении.
+
+**Не установлено:** совпадает ли поведение двух dependencies во всех граничных случаях и какая из них используется каждым маршрутом. Полный inventory dependency overrides и test fixtures ещё не построен.
+
+**Необходимое решение:** владение транзакцией должно быть явным для каждого workflow. Request-scoped session provider не должен конфликтовать с application service или Unit of Work, который также делает commit. Для многошаговых операций application use case должен определять атомарную транзакционную границу.
+
+### 5.4. Unit of Work: две реализации с разными контрактами
+
+**Подтверждено:**
+- `core/uow.py` самостоятельно создаёт session через `core.database.async_session`; предоставляет `commit()` и `rollback()`.
+- `db/unit_of_work.py` получает готовую `AsyncSession`; context manager делает commit при успехе или rollback при исключении, затем закрывает session.
+- `db/unit_of_work.py` также предоставляет `uow_scope()`, который создаёт session и передаёт Unit of Work.
+
+**Найдено поиском:** repository code search по `UnitOfWork(` вернул определения двух классов, но не production constructors. Поиск `uow_scope(` вернул только определение helper.
+
+**Оценка:** целевой поиск не обнаружил production call site. Это не доказательство отсутствия dynamic или неиндексированных потребителей.
+
+**Рекомендация:** не выбирать реализацию только по названию каталога. Сначала проверить все references, test coverage и возможные reflection/import-string use. Если обе реализации не используются, удалять их можно только отдельным проверенным cleanup. Если одна нужна, стандартизировать передачу session вызывающим кодом и документировать commit/rollback/close semantics.
+
+### 5.5. Repository abstractions: разные API, ограниченное подтверждённое использование
+
+**Подтверждено:**
+- `core/repository.py` определяет `BaseRepository` с методами `get_by_id`, `get_all`, `count`, `create`, `update`, `delete`, `exists`.
+- `db/repository.py` определяет `AsyncRepository` с API `get`, `list`, `add`, `delete`; явно оставляет transaction ownership вызывающему коду.
+- `repositories/patient.py` наследуется от `BaseRepository`.
+- `application/ports/repositories.py` определяет `PatientRepositoryPort`, но импортирует и возвращает ORM-модель `Patient`.
+- `services/patient.py` импортирует port и принимает его в конструкторе.
+
+**Найдено поиском:** `AsyncRepository` встречается в `tests/unit/db/test_repository_transaction_boundaries.py`; production subclass целевой поиск не вернул.
+
+**Оценка:** patient workflow — наиболее явно подтверждённая связка port/adapter. Для generic `AsyncRepository` найден профильный тест, но его использование в production не доказано.
+
+**Рекомендация:** сохранять domain-specific repository contracts для реальных query requirements. Не создавать универсальный repository. Решить, является ли generic adapter поддерживаемой основой или test-only primitive, после полного inventory references.
+
+### 5.6. API layer: прямой доступ к ORM присутствует
+
+**Подтверждённые примеры:**
+- `api/v1/endpoints/patients.py` использует `PatientService` и `PatientRepository`, но также выполняет прямые запросы для pharmacy/membership scope и записывает PHI access audit.
+- `api/v1/orders.py` напрямую запрашивает `Order`, `Patient` и `PatientPurchase` с tenant-aware query helpers.
+- `api/v1/patient_purchases.py` напрямую запрашивает patient purchases, memberships и PHI audit records.
+- `api/v1/users.py` напрямую работает с user/avatar models.
+- `api/v1/pharmacy_entities.py` совмещает API schemas, SQLAlchemy model imports и вызовы inventory movement service.
+
+**Оценка:** API layer не является равномерно тонким. Одни endpoints работают как transport adapters; другие содержат application workflow, authorization/query scoping, persistence и audit orchestration.
+
+**Приоритет:** сначала инвентаризировать и переносить рискованные business workflows (tenant-scoped patient data, PHI access, inventory movement, dispensing и sales). Не начинать с простых read endpoints до выяснения бизнес-инвариантов.
+
+### 5.7. Authentication: композиция двух route modules
+
+**Подтверждено:** `api/v1/__init__.py` подключает и `api/v1/auth.py`, и `modules/auth/routes/login.py`. Modular router подключается с дополнительным prefix `/api/v1`.
+
+**Подтверждено:** модули имеют разные route prefixes, наборы endpoints, security helpers и session imports. Modular route использует `core.config`, `core.security`, Redis и `shared.core.database.get_session`; legacy route использует root `config`, `core.oauth2`, `db.session.get_db` и собственный password context.
+
+**Не установлено:** фактические route collisions, OpenAPI operation IDs, владение frontend callers и маршруты, используемые внешними клиентами.
+
+**Следующий обязательный шаг:** импортировать FastAPI app в контролируемом тестовом окружении и экспортировать фактическую route table и OpenAPI document. Затем сопоставить каждый auth route с frontend usage и tests. Удалять auth route нельзя до подтверждения совместимости и поведения миграции токенов/паролей.
+
+### 5.8. Router composition: существует второй aggregator
+
+**Подтверждено:** `main.py` импортирует `api_v1_router` из `api/v1/__init__.py`. `api/v1/router.py` определяет отдельные `api_router` и `system_router`; в проверенной точке входа приложения он не импортируется.
+
+**Рекомендация:** проверить все references и test imports до классификации второго aggregator как dead code. После проверки оставить один канонический composition root.
+
+## 6. Предлагаемая карта канонического владения
+
+Это целевая политика, а не утверждение, что репозиторий уже ей соответствует.
+
+| Ответственность | Канонический владелец (цель) | Текущее свидетельство / переход |
+|---|---|---|
+| Application composition | `main.py` + один API composition module | `main.py` использует `api/v1/__init__.py`; второй router требует классификации |
+| Общие application settings | один канонический app settings module | Существуют три application settings-контекста |
+| AI provider settings | `ai/config.py` | Сохранить типизированные настройки провайдеров |
+| Database engine/session factory | `database.py` | Уже есть одна реализация; compatibility exports остаются |
+| Request session dependency | одна каноническая dependency | Несколько `get_db` wrappers/import paths требуют сравнения контрактов |
+| Business workflows | application use cases / module application | В выбранных API endpoints остаются прямые ORM workflows |
+| Domain invariants | business capability modules | Полная карта domain ownership ещё открыта |
+| Persistence adapters | module infrastructure / repositories | Текущая структура смешанная |
+| Transaction boundary | application use case / explicit UoW | Сосуществуют разные session/commit conventions |
+| API schemas | API/module transport layer | Некоторые endpoints смешивают schema и workflow logic |
+| Architecture tests | root `tests/architecture` | Сейчас проверяются только отдельные границы |
+
+## 7. Безопасный порядок улучшений
+
+### Этап A — собрать доказательства (без изменения Production behavior)
+1. Построить полный AST import graph для всех 355 backend Python-файлов на точном проверенном commit.
+2. Сформировать runtime route table и OpenAPI snapshot.
+3. Перечислить все импорты и references трёх settings modules, database aliases, repository classes и UoW classes.
+4. Зафиксировать все transaction commits/rollbacks в API handlers, services, dependencies и workers.
+5. Сохранить текущие pytest collection и CI commands.
+
+**Критерий:** каждый кандидат классифицирован как production, test-only, tooling-only, compatibility-only или unreferenced (с доказательством).
+
+### Этап B — утвердить контракты (сначала ADR)
+1. ADR: владение canonical settings и совместимость environment variables.
+2. ADR: canonical database/session dependency и transaction ownership.
+3. ADR: политика repository contracts.
+4. ADR: владение authentication routes и deprecation.
+5. ADR: module/domain ownership для inventory, dispensing, POS и patient records.
+
+**Критерий:** ADR рассмотрены; для каждого breaking boundary существует migration и rollback plan.
+
+### Этап C — постепенная реализация
+1. Добавить architecture tests для запрета новых импортов.
+2. Переносить одну группу settings consumers за раз.
+3. Переносить одну группу database compatibility imports за раз.
+4. Перенести один высокорисковый workflow в application use case.
+5. Удалять compatibility exports только после нулевого использования и подтверждения CI.
+
+**Критерий:** целевые regression tests проходят, route contracts не меняются неожиданно, dependency map обновлена.
+
+## 8. Архитектурные guardrails
+
+Начать с небольшого детерминированного набора:
+
+- `domain` code не импортирует FastAPI, SQLAlchemy, Redis или provider SDKs.
+- API handlers не владеют многошаговыми business transactions.
+- Production modules не добавляют новые импорты из deprecated `shared.core` compatibility paths.
+- Создание database engine остаётся в каноническом database module.
+- Application ports не импортируют FastAPI request types или transport schemas.
+- Tenant-scoped query/use-case paths требуют явного pharmacy scope или документированной superuser policy.
+- PHI audit persistence остаётся durable и транзакционно согласованной с решением о доступе.
+
+Правила следует включать только после инвентаризации и документирования существующих исключений.
+
+## 9. Открытые вопросы
+
+- Каков точный import graph, включая dynamic imports и import strings?
+- Какова runtime route table и есть ли дубли method/path pairs или operation IDs?
+- Какой settings object является авторитетным для каждой production subsystem?
+- Семантически ли эквивалентны две `get_db` реализации и какая используется каждым маршрутом?
+- Unit of Work classes действительно неактивны или существуют внешние/dynamic consumers?
+- Есть ли формальный deprecation plan у вложенного `shared/core`?
+- Какие business modules владеют каждой model/table и Alembic migration?
+- Какие transaction boundaries необходимы для inventory movements, prescription dispensing и POS sales?
+
+## 10. Критерии приёмки
+
+Инвентаризацию можно переводить в implementation plan, когда:
+1. Полный import graph и route table построены на воспроизводимом commit.
+2. Для каждого settings/database/repository/UoW compatibility path классифицированы потребители.
+3. Transaction ownership задокументирован для критических workflows.
+4. Для authentication routes существует route-to-client matrix.
+5. Domain ownership сопоставлен с models, migrations и use cases.
+6. Для каждого предполагаемого удаления или перемещения есть доказательство нулевого использования и rollback plan.
+7. Architecture tests проверяют согласованные границы.
+
+---
+
+**Статус:** адресные выводы по зависимостям зафиксированы. В рамках этой инвентаризации production source code, authentication behavior, database schema и deployment configuration не изменялись.
