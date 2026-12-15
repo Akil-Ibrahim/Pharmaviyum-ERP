@@ -13,7 +13,8 @@
 |---|---|---|
 | `src.pharmaviyum.config.settings` | `.env`; без учёта регистра; неизвестные поля игнорируются | Канонический SQLAlchemy engine, legacy-аутентификация, Redis client, часть middleware и scripts |
 | `src.pharmaviyum.core.config.settings` | `.env`; с учётом регистра; неизвестные поля игнорируются | Модульная аутентификация/security, email-конфигурация, отдельные core- и AI/RAG-компоненты |
-| `src.pharmaviyum.shared.core.config.settings` | `.env`; с учётом регистра; неизвестные поля игнорируются | Объект настроек shared-core, который eagerly создаётся через `shared/core/__init__.py` как побочный эффект импорта пакета; прямых чтений его полей в проверенных потребителях не обнаружено |\n| `src.pharmaviyum.ai.config.settings` | `.env`; без учёта регистра; неизвестные поля игнорируются | Конфигурация жизненного цикла FastAPI и AI provider, RAG, MCP и telemetry |
+| `src.pharmaviyum.shared.core.config.settings` | `.env`; с учётом регистра; неизвестные поля игнорируются | Объект настроек shared-core, который eagerly создаётся через `shared/core/__init__.py` как побочный эффект импорта пакета; прямых чтений его полей в проверенных потребителях не обнаружено |
+| `src.pharmaviyum.ai.config.settings` | `.env`; без учёта регистра; неизвестные поля игнорируются | Конфигурация жизненного цикла FastAPI и AI provider, RAG, MCP и telemetry |
 
 Это не псевдонимы одного объекта. Каждый модуль настроек при импорте создаёт собственный `Settings()` или `AISettings()`. Кроме того, импорт `src.pharmaviyum.shared.core.*` сначала выполняет `shared/core/__init__.py`, который импортирует и экспортирует `shared.core.config.settings` до загрузки запрошенного submodule. Поэтому один процесс может одновременно содержать разные значения environment, secret, database URL, Redis URL, CORS и сроков действия токенов.
 
@@ -26,7 +27,8 @@
 - `src/pharmaviyum/database.py` создаёт общий async SQLAlchemy engine из корневого settings: `DATABASE_URL`, `DEBUG`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT` и `DB_POOL_RECYCLE`.
 - `src/pharmaviyum/core/database.py` и `src/pharmaviyum/db/session.py` экспортируют совместимые ссылки на тот же engine/session factory. Они не создают engine из `core.config.settings`.
 - Корневые настройки нормализуют PostgreSQL URL для asyncpg, преобразуют `sslmode` в `ssl` и удаляют `channel_binding`.
-- `src/pharmaviyum/shared/core/config.py` и `src/pharmaviyum/shared/core/__init__.py`\n- `src/pharmaviyum/ai/config.py` определяет отдельный `PgVectorSettings.database_url` с приоритетом alias `PGVECTOR_DATABASE_URL`, затем `DATABASE_URL`. AI dependency container использует его для LangGraph checkpointer, тогда как vector store получает общий DB session factory приложения.
+- `src/pharmaviyum/shared/core/config.py` и `src/pharmaviyum/shared/core/__init__.py`
+- `src/pharmaviyum/ai/config.py` определяет отдельный `PgVectorSettings.database_url` с приоритетом alias `PGVECTOR_DATABASE_URL`, затем `DATABASE_URL`. AI dependency container использует его для LangGraph checkpointer, тогда как vector store получает общий DB session factory приложения.
 
 Таким образом, в AI runtime существуют два пути конфигурации подключения к БД: общий engine приложения и DSN checkpointer. Они могут намеренно указывать на одну БД, но текущие defaults и правила alias не гарантируют этого.
 
@@ -45,7 +47,7 @@
 - `ai.dependencies`, monitoring, OpenTelemetry и RAG ingestion используют AI settings для выбора provider, credentials, маршрутизации моделей, vector dimensions, RAG-параметров и telemetry.
 - Core settings используются модульной аутентификацией/security, email delivery, отдельными rate-limit компонентами, AI API/session memory/RAG, Celery и другими core-сервисами.
 - Root settings также используются каноническим DB engine, Redis client, legacy auth, WebSocket auth, частью middleware и operational scripts.
-- Health/version endpoint импортирует все три корня и возвращает три отдельных представления environment/debug. Это подтверждает, что корни не объединены; это не доказывает совпадение их значений.
+- Health/version endpoint явно импортирует root, core и AI roots и возвращает три отдельных представления environment/debug; shared-core settings создаётся отдельно как побочный эффект package initialization. Это подтверждает, что корни не объединены; это не доказывает совпадение их значений.
 
 ## Существенные различия defaults в исходном коде
 
@@ -63,15 +65,23 @@
 
 Это defaults исходного кода, а не отчёт о переменных окружения или фактическом Production runtime.
 
-## Настройки shared-core: создание как побочный эффект импорта\n\n- `src/pharmaviyum/shared/core/__init__.py` импортирует и экспортирует `.config.settings` до импорта shared database facade и других членов пакета.\n- Python выполняет initializer пакета до загрузки запрошенного submodule. Поэтому импорт `src.pharmaviyum.shared.core.database` также создаёт `shared.core.config.Settings()`.\n- Это побочный эффект импорта, а не доказательство того, что значения shared settings являются authoritative. Прямых чтений полей этого объекта в проверенных потребителях не обнаружено.\n- Не удаляйте `shared/core/config.py`, пока package initialization и возможные compatibility imports не будут целенаправленно перенесены и протестированы.\n\n## Риски и пробелы проверки
+## Настройки shared-core: создание как побочный эффект импорта
+
+- `src/pharmaviyum/shared/core/__init__.py` импортирует и экспортирует `.config.settings` до импорта shared database facade и других членов пакета.
+- Python выполняет initializer пакета до загрузки запрошенного submodule. Поэтому импорт `src.pharmaviyum.shared.core.database` также создаёт `shared.core.config.Settings()`.
+- Это побочный эффект импорта, а не доказательство того, что значения shared settings являются authoritative. Прямых чтений полей этого объекта в проверенных потребителях не обнаружено.
+- Не удаляйте `shared/core/config.py`, пока package initialization и возможные compatibility imports не будут целенаправленно перенесены и протестированы.
+
+## Риски и пробелы проверки
 
 1. **Разделённый источник environment.** Startup приложения читает AI environment, модульная аутентификация — core environment, legacy аутентификация — root environment. Несовпадение может привести к разному поведению безопасности и эксплуатации в одном процессе.
 2. **Разделённые JWT-контракты.** Legacy и modular auth используют разные имена настроек, defaults и семантику токенов. Миграция должна проверить все клиенты, routes, refresh-процесс и непрерывность signing key.
 3. **Разделённые database DSN.** Engine приложения использует root DSN; AI checkpointer может использовать вложенный PgVector DSN. Необходимо проверить целевую БД и TLS policy для каждого окружения.
-4. **Различная чувствительность к регистру.** Core settings чувствительны к регистру, два других корня — нет. Нужно проверить фактическое написание env-переменных и приоритет источников.
+4. **Различная чувствительность к регистру.** Core и shared-core settings чувствительны к регистру, root и AI — нет. Нужно проверить фактическое написание env-переменных и приоритет источников.
 5. **Дублирующиеся Redis defaults.** Root, core и AI settings описывают разные локальные endpoints Redis. Основной Redis client сейчас читает root object; вложенные AI Redis settings — отдельная конфигурационная поверхность.
 6. **Создание при импорте.** Settings создаются при импорте модулей. Тесты, меняющие env после импорта, могут увидеть уже созданные объекты, clients или engines. Для проверки приоритетов безопаснее изолированные subprocess-тесты или явная инъекция настроек.
-7. **Побочный эффект импорта shared-core.** Импорт submodule shared-core выполняет initializer пакета и создаёт shared settings object; его validation может завершиться ошибкой ещё на этапе импорта.\n8. **Значения deployed окружения не проверялись.** Этот аудит намеренно не читает секреты, значения переменных окружения и конфигурацию FastAPI Cloud.
+7. **Побочный эффект импорта shared-core.** Импорт submodule shared-core выполняет initializer пакета и создаёт shared settings object; его validation может завершиться ошибкой ещё на этапе импорта.
+8. **Значения deployed окружения не проверялись.** Этот аудит намеренно не читает секреты, значения переменных окружения и конфигурацию FastAPI Cloud.
 
 ## Рекомендуемая последовательность исправлений
 
