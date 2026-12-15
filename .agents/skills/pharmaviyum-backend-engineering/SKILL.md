@@ -40,7 +40,7 @@ Always inspect installed versions and neighboring implementations. Do not copy v
 
 ## Engineering workflow
 
-Use the project-owned workflow skills as focused companions: `pharmaviyum-codebase-design` before material module/interface changes, `pharmaviyum-tdd` for behavior changes and regressions, `pharmaviyum-diagnosing-bugs` for difficult defects, and `pharmaviyum-code-review` before merge recommendations. These workflows supplement the backend-specific invariants below; they do not replace this skill or root `AGENTS.md`.
+Use the project-owned workflow skills as focused companions: `pharmaviyum-codebase-design` before material module/interface changes, `pharmaviyum-tdd` for behavior changes and regressions, `pharmaviyum-diagnosing-bugs` for difficult defects, and `pharmaviyum-code-review` before merge recommendations. Use [Database Engineering](../pharmaviyum-database-engineering/SKILL.md) for transaction ownership, SQLAlchemy session lifecycle, PostgreSQL schema changes, Alembic migrations, connection pools, and database-backed background work. These workflows supplement the backend-specific invariants below; they do not replace this skill or root `AGENTS.md`.
 
 
 ### 1. Trace the complete change
@@ -77,7 +77,7 @@ Before changing authentication, authorization, tenant isolation, migrations, dis
 
 ### 3. Database and transaction discipline
 
-**Known architecture caution:** read-only inspection has found multiple session/Unit-of-Work entry points in `src/pharmaviyum/database.py`, `src/pharmaviyum/dependencies.py`, `src/pharmaviyum/db/unit_of_work.py`, and `src/pharmaviyum/core/uow.py`, plus legacy CRUD/routes with their own commits. Do not assume these form one consistent transaction policy. Trace the exact dependency and caller path for every change; do not introduce another session factory, UoW abstraction, or global commit rule. Treat consolidation as a separate architecture task with compatibility tests and an explicit migration plan.
+**Known architecture caution:** read-only inspection has found multiple session/Unit-of-Work entry points in `src/pharmaviyum/database.py`, `src/pharmaviyum/dependencies.py`, `src/pharmaviyum/db/unit_of_work.py`, and `src/pharmaviyum/core/uow.py`, plus legacy CRUD/routes with their own commits. These are not necessarily independent session factories: the inspected `db.session` and `core.database` modules re-export or alias the canonical `AsyncSessionLocal` from `src/pharmaviyum/database.py`. The implementations nevertheless express different transaction policies. In particular, `db.unit_of_work.uow_scope()` currently closes its session without invoking the UoW's `__aexit__`, while `core.uow.UnitOfWork` expects an explicit commit. Trace the exact dependency and caller path for every change; do not introduce another session factory, UoW abstraction, or global commit rule. See the dedicated [Database Engineering skill](../pharmaviyum-database-engineering/SKILL.md) for the verified snapshot and review procedure. Treat consolidation as a separate architecture task with compatibility tests and an explicit migration plan.
 
 - Inspect existing SQLAlchemy models, repositories, query conventions, session lifecycle, and transaction ownership before changing persistence.
 - Keep transaction boundaries explicit and aligned with the owning business operation.
