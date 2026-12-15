@@ -71,7 +71,7 @@ export interface DashboardSummary {
     expiry_yellow: number
     expiry_green: number
   }
-  patients: { active: number }
+  patients: { active: number; with_purchases_in_period: number }
   recent_activity: {
     id: string
     type: 'sale' | 'stock_updated' | 'patient_registered'
