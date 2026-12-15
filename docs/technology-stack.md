@@ -44,7 +44,7 @@ This section explains not only which technologies are present, but why Pharmaviy
 
 | Technology | Definition | Why Pharmaviyum uses it |
 |---|---|---|
-| **React 19.3** | JavaScript library for building component-based user interfaces. | Builds the pharmacy ERP screens and integrated CRM workflows, dashboards, POS and operational workflows. |
+| **React 19.3** | JavaScript library for building component-based user interfaces. | Builds the pharmacy ERP interface, integrated CRM workflows, dashboards and POS screens. |
 | **TypeScript 6.0.x** | JavaScript superset with static type checking. | Detects many interface and data-contract errors during development and makes frontend code easier to maintain. |
 | **Vite 8.x** | Frontend development server and build tool. | Provides fast local development, asset processing and optimized production bundles. |
 | **Tailwind CSS 4.x** | Utility-first CSS framework. | Implements the responsive design system, layout, spacing, typography, colors and themes. |

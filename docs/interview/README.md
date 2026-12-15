@@ -10,7 +10,7 @@
 
 ## 1. What this project demonstrates
 
-Pharmaviyum ERP is a modular pharmacy ERP platform with integrated CRM capabilities built around:
+Pharmaviyum ERP is a modular pharmacy operations platform with integrated CRM capabilities. Its engineering stack includes:
 
 - **CPython 3.15.0 / FastAPI** for the backend API
 - **PostgreSQL + pgvector** for pharmacy-server Production transactional and vector data, provisioned under the Ansible Pharmacy Edge profile; Demo uses isolated Demo data services
