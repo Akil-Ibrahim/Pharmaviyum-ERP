@@ -39,7 +39,7 @@ GitHub Codespaces используется как лабораторная/contr
 
 - Ansible: server provisioning, configuration, deployment, updates and health checks.
 - Docker Compose: application runtime and service composition.
-- Pharmaviyum: ERP/CRM application and Mortarium AI layer.
+- Pharmaviyum: ERP application with integrated CRM capabilities and Mortarium AI layer.
 - PostgreSQL + pgvector: application and vector data.
 - Redis-compatible cache/queue: supporting runtime state; the current Pharmacy Edge Compose uses Valkey 8.
 - Ollama: local LLM runtime.
@@ -47,7 +47,7 @@ GitHub Codespaces используется как лабораторная/contr
 
 - Ansible: подготовка сервера, конфигурация, deployment, обновления и health checks.
 - Docker Compose: runtime приложения и композиция сервисов.
-- Pharmaviyum: ERP/CRM-приложение и AI layer Mortarium.
+- Pharmaviyum: ERP-приложение с интегрированными CRM-возможностями и AI layer Mortarium.
 - PostgreSQL + pgvector: прикладные и векторные данные.
 - Redis-compatible cache/queue: вспомогательное runtime-состояние; текущий Pharmacy Edge Compose использует Valkey 8.
 - Ollama: локальный runtime LLM.
@@ -71,7 +71,7 @@ The laboratory intentionally starts below the recommended production hardware pr
 | Database | PostgreSQL + pgvector |
 | Cache/queue | Redis-compatible service (Valkey 8 in current Compose profile) |
 | Local LLM | Candidate lab target: Ollama + Qwen3.5 9B (separate provisioning required) |
-| Application | Pharmaviyum ERP/CRM + Mortarium |
+| Application | Pharmaviyum ERP + Mortarium |
 
 The lab AI stage is a separate target validation step: the current Ansible Compose does not define an Ollama service or provision model weights. If Ollama is provisioned separately for the lab, it may run Qwen3.5 9B on CPU. CPU execution validates integration only; it does not represent Production LLM performance.
 
