@@ -7,7 +7,7 @@
 
 ## Краткий вывод
 
-В Backend существуют четыре независимо создаваемых корневых контекста Pydantic Settings:
+В Backend существуют четыре независимо создаваемых контекста Pydantic Settings:
 
 | Корень настроек | Обработка переменных окружения | Основная обнаруженная ответственность |
 |---|---|---|
@@ -104,11 +104,12 @@
 
 - `src/pharmaviyum/config.py`
 - `src/pharmaviyum/core/config.py`
+- `src/pharmaviyum/shared/core/config.py` and `src/pharmaviyum/shared/core/__init__.py`
 - `src/pharmaviyum/ai/config.py`
 - `src/pharmaviyum/database.py`, `core/database.py`, `db/session.py`
 - `src/pharmaviyum/main.py`, `api/v1/endpoints/health.py`
 - `modules/auth/routes/login.py`, `core/security.py`, `core/security/__init__.py`, `api/v1/auth.py`, `core/oauth2.py`
 - `ai/dependencies.py`, `ai/mortarium_rag/ingestion/celery_app.py`, `observability/opentelemetry.py`
-- Результаты GitHub code search по импортам всех трёх корней settings
+- Результаты GitHub code search по импортам трёх явно используемых корней settings; shared-core package initialization проверен отдельно
 
 Повторяйте аудит после изменений конфигурации, аутентификации, БД или deployment.
