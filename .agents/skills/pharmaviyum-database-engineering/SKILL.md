@@ -65,6 +65,10 @@ Rules:
 - Avoid hidden commits in event handlers, model hooks, and utility functions.
 - For pharmacy-critical operations (sale, dispensing, stock movement, receiving, batch allocation, financial posting), keep all mutually dependent durable writes atomic and auditable.
 
+## Durable background-job state
+
+Redis-backed progress, locks, and coordination are not automatically durable business records. The inspected `IngestionProgressTracker` defaults to a 24-hour TTL for job and batch keys. If a background workflow needs recovery after Redis loss/expiry, durable audit history, or reconciliation with PostgreSQL writes, define a PostgreSQL job/operation ledger as the source of truth and treat Redis as a rebuildable projection. Persist state transitions and idempotency keys with explicit tenant scope and uniqueness constraints. Do not make a successful durable write depend on a subsequent Redis status update for correctness.
+
 ## Ingestion failure-window test inventory — inspected snapshot
 
 - `tests/unit/test_celery_broker_recovery.py` covers bounded broker retry settings and terminal retry exhaustion behavior. It does not test a successful vector commit followed by a failed Redis completion update.
