@@ -2,79 +2,126 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-This directory is the engineering documentation home for Pharmaviyum ERP/CRM. The English documentation is canonical for engineering and operations; a Russian pharmacy workflow companion is maintained where useful. The repository-wide rules for documentation ownership, evidence labels, environment boundaries and link validation are defined in [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md).
+This is the entry point to Pharmaviyum ERP/CRM engineering documentation. Use this index to find the canonical guide for a topic; use the language switch above to open the corresponding Russian index. English is the canonical language for engineering and operational contracts. Translation availability is stated explicitly where a Russian counterpart is not maintained.
+
+For documentation ownership, evidence labels, environment boundaries and translation rules, see [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md).
 
 ## Start here
 
-| Area | English | Русский | What it covers |
-|---|---|---|---|
-| Product ecosystem | [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md) | [Обзор экосистемы](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) | Pharmaviyum ERP, integrated Mortarium AI, and VERIDARIUM boundaries |
-| VERIDARIUM — Engineering the Flow of Quality | [Full product and engineering description](./quality/VERIDARIUM.md) · [Product implementation guide](./ai/agentic-testing-demo.md) · [Backend implementation audit](./quality/VERIDARIUM_BACKEND_AUDIT_2026-11-29.md) · [Run API & Evidence architecture](./quality/VERIDARIUM_RUN_API_ARCHITECTURE.md) · [Execution acceptance matrix](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.md) · [Brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) | [Полное описание](./quality/VERIDARIUM.ru.md) · [Матрица приёмки](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.ru.md) | Quality Engineering, Agentic Testing, verified implementation status, evidence-driven lifecycle and acceptance gates |
-| Pharmacy workflows | [Workflow specification](./workflows/pharmacy-workflow.en.md) | [Спецификация аптечного процесса](./workflows/pharmacy-workflow.ru.md) | Pharmacy operations, POS, dispensing, inventory, procurement, audit and offline boundaries |
-| Business value & KPIs | [Business value and KPI specification](./workflows/PHARMACY_BUSINESS_VALUE_AND_KPIS.md) | [Бизнес-ценность и KPI](./workflows/PHARMACY_BUSINESS_VALUE_AND_KPIS.ru.md) | Business outcomes, KPI definitions, measurement contracts, NDA and CV evidence rules |
-| Workflow implementation audit | [Implementation traceability](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.md) | [Трассировка реализации](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.ru.md) | Evidence-based mapping of pharmacy processes to models, APIs, UI routes, tests and implementation status |
-| P0.2 prescription dispensing | [Domain contract](./architecture/P0_2_PRESCRIPTION_DISPENSING_DOMAIN_CONTRACT.md) | [Доменный контракт](./architecture/P0_2_PRESCRIPTION_DISPENSING_DOMAIN_CONTRACT.ru.md) | Proposed patient/prescription/sale linkage, dispense ledger, transaction semantics and acceptance gates |
-| System architecture | [Architecture vision](./architecture/pharmaviyum-architecture.en.md) · [System context](./architecture/system-context.md) | [Архитектурное видение](./architecture/pharmaviyum-architecture.ru.md) · [Системный контекст](./architecture/system-context.ru.md) | Component boundaries, trust model, data ownership and Central/Edge target |
-| Developer Workspace | [Unified Developer Workspace information architecture](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) | [English specification](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) | Single developer navigation surface, internal QA/agent/evidence/observability areas, and backend ownership boundaries |
-| Engineering handbook | [Engineering Handbook](./ENGINEERING_HANDBOOK.md) · [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md) | [Инженерный справочник](./ENGINEERING_HANDBOOK.ru.md) | Change lifecycle, architecture/data invariants, verification, security, release paths and documentation ownership |
-| Security | [ORJSON Security Advisory](./security/ORJSON_SECURITY_ADVISORY.md) · [ORJSON migration record](./security/ORJSON_MIGRATION.md) | [Уведомление безопасности ORJSON](./security/ORJSON_SECURITY_ADVISORY.ru.md) | Historical vulnerability, mitigation status, residual assurance and temporary-fork lifecycle |
-| Technology | [Technology Stack & Glossary](./technology-stack.md) | [Стек и глоссарий](./technology-stack.ru.md) | Definitions, architectural roles, version policy, environment boundaries and dependency updates |
-| Environment infrastructure architecture | [Production and Demo Infrastructure Baseline](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) | [Архитектура инфраструктуры Production и Demo](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.ru.md) | Hosting boundary, data-service versions, environment isolation and verification rules |
-| Repository structure | [Repository Structure Guide](./architecture/repository-structure.md) | [Структура репозитория](./architecture/repository-structure.ru.md) | Directory ownership, file placement and safe moves |
-| AI coding guidance | [Internal AI engineering guidelines](./internal/PHARMAVIYUM_AI_GUIDELINES.md) | [English original](./internal/PHARMAVIYUM_AI_GUIDELINES.md) | Repository-specific coding-agent rules, security invariants, RAG boundaries and change policy |
-| Mortarium AI / LLM system design | [Mortarium AI system design](./ai/AI_LLM_SYSTEM_DESIGN.md) | [Проектирование Mortarium AI](./ai/AI_LLM_SYSTEM_DESIGN.ru.md) | Mortarium lifecycle, Agent Harness, LangGraph, RAG, MCP, safety, evaluation and observability |
-| Mortarium glossary | [Architecture & glossary](./ai/MORTARIUM_AI_ARCHITECTURE.md) | [Архитектура и глоссарий](./ai/MORTARIUM_AI_ARCHITECTURE.ru.md) | AI/LLM, PostgreSQL, pgvector, Redis, MCP, Ragas and OpenTelemetry |
-| Pharmacy operations AI | [Mortarium pharmacy operations](./ai/mortarium-pharmacy-operations.md) | [Операционная работа Mortarium](./ai/mortarium-pharmacy-operations.ru.md) | Available read-only tools and safety boundaries |
-| Patient session isolation | [Patient-scoped state](./ai/patient-session-isolation.md) | [Изоляция состояния пациента](./ai/patient-session-isolation.ru.md) | Session, memory and checkpoint isolation requirements |
-| QwenCloud demo | [QwenCloud demo](./ai/QWENCLOUD_DEMO.md) | [Демо QwenCloud](./ai/QWENCLOUD_DEMO.ru.md) | Demo provider configuration and quota safeguards |
-| AI architecture | [AI architecture](./ai_architecture.md) | [Архитектура AI](./ai_architecture.ru.md) | Current implementation details |
-| LangGraph RAG | [RAG graph architecture](./ai/langgraph-rag-architecture.md) | [Архитектура LangGraph RAG](./ai/langgraph-rag-architecture.ru.md) | Graph nodes, state, retrieval, bounded execution and persistence |
-| RAG audit | [RAG architecture audit](./rag_architecture_audit.md) | [Аудит архитектуры RAG](./rag_architecture_audit.ru.md) | Dated findings, gaps and remediation priorities |
-| Pharmaceutical evaluation | [Ragas evaluation](./ai/ragas-pharmaceutical-evaluation.md) | [Оценка RAG](./ai/ragas-pharmaceutical-evaluation.ru.md) | Offline evaluator and pharmacy-specific quality metrics |
-| Hallucination and red-team | [Safety evaluation](./ai/hallucination-detection-and-red-team.md) | [Выявление галлюцинаций и red-team](./ai/hallucination-detection-and-red-team.ru.md) | Groundedness, adversarial testing and safe abstention |
-| Chunking | [Chunking pipeline](./ai/chunking-pipeline.md) | [Pipeline чанкинга](./ai/chunking-pipeline.ru.md) | Current chunking implementation and target architecture |
-| LLM standards | [LLM engineering standards](./llm_engineering_standards.md) | [Стандарт инженерии LLM](./llm_engineering_standards.ru.md) | Context, token budgets, model routing, cache, memory and MCP standards |
-| ADRs | [ADR index](./adr/README.md) · [ADR-0005: tenant-scoped pricing and pharmacy RBAC](./adr/ADR-0005-tenant-scoped-pricing-and-pharmacy-rbac.md) | [Индекс архитектурных решений](./adr/README.ru.md) · [ADR-0005: цены и роли аптек](./adr/ADR-0005-tenant-scoped-pricing-and-pharmacy-rbac.ru.md) | Accepted and proposed architecture decisions, statuses and lifecycle |
-| Development | [Development and testing handbook](./guides/DEVELOPMENT_AND_TESTING.md) · [Library Skills and FastAPI agent tooling](./development/library-skills.md) · [Frontend Agent Skills](./development/FRONTEND_AGENT_SKILLS.md) · [Frontend Project Skill Integration](./development/FRONTEND_PROJECT_SKILL_INTEGRATION.md) · [Frontend Engineering Standards](./development/FRONTEND_ENGINEERING_STANDARDS.md) · [Frontend Engineering Maturity Model](./development/FRONTEND_ENGINEERING_MATURITY_MODEL.md) · [Frontend Implementation Audit](./development/FRONTEND_IMPLEMENTATION_AUDIT.md) · [Frontend Route Readiness Audit](./development/FRONTEND_ROUTE_READINESS_AUDIT.md) · [Frontend API Error Contract](./development/FRONTEND_API_ERROR_CONTRACT.md) | [Разработка и тестирование](./guides/DEVELOPMENT_AND_TESTING.ru.md) · [GitHub Codespaces](./guides/CODESPACES_GUIDE.ru.md) · [Library Skills и инструменты FastAPI для ИИ-агентов](./development/library-skills.ru.md) | Contributor workflow, frontend agent guidance, architecture governance, accessibility, performance, observability, testing, localization and quality gates |
-| Environment | [Environment setup](./guides/ENVIRONMENT_SETUP.md) | [Настройка окружения](./guides/ENVIRONMENT_SETUP.ru.md) | Local services, configuration and prerequisites |
-| Testing | [Testing guide](./guides/TESTING.md) | [Руководство по тестированию](./guides/TESTING.ru.md) | Test layout, markers and CI gates |
-| Operations | [Production operations runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md) · [Production engineering](./operations/PRODUCTION_ENGINEERING.md) | [Эксплуатация Production](./operations/PRODUCTION_OPERATIONS_RUNBOOK.ru.md) · [Production engineering](./operations/PRODUCTION_ENGINEERING.ru.md) · [Инциденты](./operations/INCIDENT_RUNBOOK.ru.md) | Health checks, incident triage, backup and recovery |
-| Release | [Release runbook](./operations/RELEASE_RUNBOOK.md) | [Runbook релиза](./operations/RELEASE_RUNBOOK.ru.md) | Controlled release and rollback |
-| Demo hosting | [FastAPI Cloud Demo deployment](./deployment/FASTAPI_CLOUD.md) | [Развёртывание Demo в FastAPI Cloud](./deployment/FASTAPI_CLOUD.ru.md) | Demo hosting, runtime constraints and controlled deployment |
-| Production deployment | [Pharmacy Edge Ansible rollout](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md) · [Production hardware sizing](./devops/PRODUCTION_HARDWARE_SIZING.md) · [Ansible hardware profile contract](./devops/ANSIBLE_HARDWARE_PROFILE_CONTRACT.md) · [Ansible guide](./devops/ANSIBLE_PHARMACY_EDGE_GUIDE.md) · [Lab Pharmacy Server](./deployment/LAB_PHARMACY_SERVER.md) | [План Ansible rollout](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md) · [Руководство Ansible](./devops/ANSIBLE_PHARMACY_EDGE_GUIDE.ru.md) · Lab guide (English only) | Pharmacy-server provisioning, lab validation, immutable releases, health checks, backup and rollback |
-| Engineering traceability | [Requirements traceability matrix](./devops/ENGINEERING_REQUIREMENTS_TRACEABILITY.md) | [Матрица трассировки](./devops/ENGINEERING_REQUIREMENTS_TRACEABILITY.ru.md) | Requirement → ADR → implementation → tests → CI/runtime evidence and release blockers |
-| DevOps roadmap | [Engineering stages](./devops/ENGINEERING_ROADMAP.md) | [Инженерные этапы](./devops/ENGINEERING_ROADMAP.ru.md) | Stage goals, workstreams and exit criteria |
-| DevOps detail | [DevOps roadmap](./devops/README.md) | [DevOps и Production Engineering](./devops/README.ru.md) | Capacity, observability, reliability, security and recovery |
-| WebSocket | [WebSocket protocol](./websocket-protocol.md) | [Протокол WebSocket](./websocket-protocol.ru.md) | Proposed v1 contract and current scaffold limitations |
-| Observability | [OpenTelemetry](./observability/opentelemetry.md) | [OpenTelemetry на русском](./observability/opentelemetry.ru.md) | Tracing configuration and privacy boundaries |
-| Pharmacy Edge offline | [Offline capability matrix](./devops/PHARMACY_OFFLINE_CAPABILITY_MATRIX.md) | [Матрица офлайн-возможностей](./devops/PHARMACY_OFFLINE_CAPABILITY_MATRIX.ru.md) | Offline workflow policy and controls |
-| Pharmacy Edge | [Outbox dispatcher](./devops/PHARMACY_EDGE_OUTBOX_DISPATCHER.md) · [Ansible rollout](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md) · [Ansible guide](./devops/ANSIBLE_PHARMACY_EDGE_GUIDE.md) | [Dispatcher Outbox](./devops/PHARMACY_EDGE_OUTBOX_DISPATCHER.ru.md) · [Руководство Ansible](./devops/ANSIBLE_PHARMACY_EDGE_GUIDE.ru.md) · [План внедрения](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md) | Outbox delivery, controlled rollout and fleet guardrails |
-| Interview material | [Interview guide](./interview/README.md) · [Senior Python/AI curriculum](./interview/SENIOR_PYTHON_AI_CURRICULUM.md) | [Программа Senior Python/AI](./interview/SENIOR_PYTHON_AI_CURRICULUM.ru.md) | 260 primary questions, ~700 answered follow-ups, bilingual model answers and Senior-level evaluation |
+1. **Understand the product:** [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md).
+2. **Understand the system:** [Architecture vision](./architecture/pharmaviyum-architecture.en.md) and [system context](./architecture/system-context.md).
+3. **Set up development:** [Environment setup](./guides/ENVIRONMENT_SETUP.md), then the [development and testing handbook](./guides/DEVELOPMENT_AND_TESTING.md).
+4. **Change the system safely:** [Engineering Handbook](./ENGINEERING_HANDBOOK.md) and [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md).
+5. **Operate an environment:** choose the correct [Demo deployment](./deployment/FASTAPI_CLOUD.md), [Production operations](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md), or [release runbook](./operations/RELEASE_RUNBOOK.md).
+
+## Product and pharmacy workflows
+
+- [Pharmacy workflow specification](./workflows/pharmacy-workflow.en.md) — pharmacy operating model, POS, dispensing, inventory, procurement, audit and offline boundaries.
+- [Workflow implementation traceability](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.md) — maps business workflows to models, APIs, UI routes, tests and verified implementation status.
+- [POS catalog and checkout audit](./architecture/PHARMACY_POS_CATALOG_AUDIT.md) — current POS architecture, stock allocation and known capability gaps.
+- [Business value and KPI specification](./workflows/PHARMACY_BUSINESS_VALUE_AND_KPIS.md) — business outcomes, KPI definitions, measurement rules and evidence boundaries.
+- [P0.2 prescription-dispensing domain contract](./architecture/P0_2_PRESCRIPTION_DISPENSING_DOMAIN_CONTRACT.md) — proposed patient, prescription and sale linkage with transaction and acceptance requirements.
+
+## Architecture and technical decisions
+
+- [Architecture vision](./architecture/pharmaviyum-architecture.en.md) — component responsibilities, trust boundaries, data ownership and Central/Edge direction.
+- [System context](./architecture/system-context.md) — system actors, external dependencies and context boundaries.
+- [Repository structure](./architecture/repository-structure.md) — directory ownership and file-placement rules.
+- [Pharmacy sync event contract](./architecture/PHARMACY_SYNC_EVENT_CONTRACT_V1.md) — event envelope and synchronization contract.
+- [ADR index](./adr/README.md) — accepted, proposed and superseded architecture decisions.
+- [Developer Workspace information architecture](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) — intended developer navigation and internal tooling boundaries.
+
+## Mortarium AI, LLM and RAG
+
+- [Mortarium AI system design](./ai/AI_LLM_SYSTEM_DESIGN.md) — lifecycle, Agent Harness, LangGraph, RAG, MCP, safety, evaluation and observability.
+- [Mortarium AI architecture and glossary](./ai/MORTARIUM_AI_ARCHITECTURE.md) — terminology and relationships across the AI stack.
+- [AI architecture](./ai_architecture.md) — current implementation-oriented architecture notes.
+- [LangGraph RAG architecture](./ai/langgraph-rag-architecture.md) — graph nodes, state, retrieval, bounded execution and persistence.
+- [RAG architecture audit](./rag_architecture_audit.md) — dated findings, gaps and remediation priorities.
+- [Pharmacy operations tools](./ai/mortarium-pharmacy-operations.md) — available tools and operational safety boundaries.
+- [Patient-scoped session isolation](./ai/patient-session-isolation.md) — session, memory and checkpoint isolation requirements.
+- [Pharmaceutical RAG evaluation](./ai/ragas-pharmaceutical-evaluation.md) — offline evaluation approach and pharmacy-specific metrics.
+- [Hallucination detection and red-team](./ai/hallucination-detection-and-red-team.md) — groundedness, adversarial testing and safe abstention.
+- [Chunking pipeline](./ai/chunking-pipeline.md) — current document chunking implementation and target architecture.
+- [LLM engineering standards](./llm_engineering_standards.md) — context management, token budgets, routing, caching, memory and MCP.
+- [QwenCloud demo](./ai/QWENCLOUD_DEMO.md) — demo provider configuration and quota safeguards.
+
+## Engineering and contribution
+
+- [Engineering Handbook](./ENGINEERING_HANDBOOK.md) — change lifecycle, invariants, verification, security and release discipline.
+- [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md) — canonical ownership, evidence and translation rules.
+- [Technology stack and glossary](./technology-stack.md) — technology roles, versions and dependency policy.
+- [Internal AI engineering guidelines](./internal/PHARMAVIYUM_AI_GUIDELINES.md) — repository-specific coding-agent rules and security invariants.
+- [Development and testing handbook](./guides/DEVELOPMENT_AND_TESTING.md) — contributor workflow and quality checks.
+- [Testing guide](./guides/TESTING.md) — test layout, markers and CI gates.
+- [Frontend engineering standards](./development/FRONTEND_ENGINEERING_STANDARDS.md) — frontend quality, accessibility and maintainability.
+- [Frontend maturity model](./development/FRONTEND_ENGINEERING_MATURITY_MODEL.md) — frontend capability and maturity criteria.
+- [Frontend implementation audit](./development/FRONTEND_IMPLEMENTATION_AUDIT.md) — evidence-based frontend findings.
+- [Frontend route readiness audit](./development/FRONTEND_ROUTE_READINESS_AUDIT.md) — route-level readiness findings.
+- [Frontend API error contract](./development/FRONTEND_API_ERROR_CONTRACT.md) — frontend-facing API error behavior.
+- [Frontend Agent Skills](./development/FRONTEND_AGENT_SKILLS.md) and [project skill integration](./development/FRONTEND_PROJECT_SKILL_INTEGRATION.md) — agent-assisted frontend workflow.
+- [Library Skills and FastAPI agent tooling](./development/library-skills.md) — reusable skills and development tooling.
+- [Codespaces guide](./guides/CODESPACES_GUIDE.ru.md) — Russian-language guide.
+
+## Deployment and operations
+
+- [Production and Demo infrastructure baseline](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) — hosting boundaries, data services and environment isolation.
+- [FastAPI Cloud Demo deployment](./deployment/FASTAPI_CLOUD.md) — Demo deployment and runtime constraints.
+- [Production operations runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md) — health checks, operational verification and recovery.
+- [Production engineering](./operations/PRODUCTION_ENGINEERING.md) — production engineering practices.
+- [Incident runbook](./operations/INCIDENT_RUNBOOK.md) — incident triage and response.
+- [Release runbook](./operations/RELEASE_RUNBOOK.md) — controlled release and rollback.
+- [Pharmacy Edge offline capability matrix](./devops/PHARMACY_OFFLINE_CAPABILITY_MATRIX.md) — supported, constrained, online-only and blocked workflows.
+- [Pharmacy Edge outbox dispatcher](./devops/PHARMACY_EDGE_OUTBOX_DISPATCHER.md) — event delivery and retry behavior.
+- [Pharmacy Edge Ansible rollout](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md) and [Ansible guide](./devops/ANSIBLE_PHARMACY_EDGE_GUIDE.md) — provisioning and controlled rollout.
+- [Ansible hardware profile contract](./devops/ANSIBLE_HARDWARE_PROFILE_CONTRACT.md) and [production hardware sizing](./devops/PRODUCTION_HARDWARE_SIZING.md) — hardware profiles and sizing assumptions.
+- [Engineering requirements traceability](./devops/ENGINEERING_REQUIREMENTS_TRACEABILITY.md) — requirement-to-ADR, implementation, test and runtime evidence.
+- [Engineering roadmap](./devops/ENGINEERING_ROADMAP.md) — workstreams, milestones and exit criteria.
+- [DevOps index](./devops/README.md) — reliability, capacity, observability and recovery work.
+- [OpenTelemetry](./observability/opentelemetry.md) — tracing configuration and privacy boundaries.
+- [WebSocket protocol](./websocket-protocol.md) — protocol contract and current scaffold limitations.
+
+## Quality engineering: VERIDARIUM
+
+VERIDARIUM is a separate Quality Engineering and Agentic Testing product in the Pharmaviyum ecosystem.
+
+- [VERIDARIUM product and engineering guide](./quality/VERIDARIUM.md).
+- [Run API and Evidence architecture](./quality/VERIDARIUM_RUN_API_ARCHITECTURE.md).
+- [Execution acceptance matrix](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.md).
+- [Backend implementation audit](./quality/VERIDARIUM_BACKEND_AUDIT_2026-11-29.md).
+- [Agentic testing implementation guide](./ai/agentic-testing-demo.md).
+- [Brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md).
+
+## Security, reference data and learning
+
+- [ORJSON security advisory](./security/ORJSON_SECURITY_ADVISORY.md) and [migration record](./security/ORJSON_MIGRATION.md) — mitigation history, residual assurance and temporary-fork lifecycle.
+- [International medicine and medical-device catalog sources](./catalog/INTERNATIONAL_CATALOG_SOURCES.md).
+- [ADR-0008: international medicine and medical-device reference catalog](./adr/ADR-0008-international-medicine-and-device-reference-catalog.md).
+- [Interview guide](./interview/README.md) and [Senior Python/AI curriculum](./interview/SENIOR_PYTHON_AI_CURRICULUM.md).
 
 ## Documentation map
 
-- workflows/: business processes and pharmacy operating model.
-- architecture/: system context, component boundaries and repository architecture.
-- adr/: durable architectural decisions and their lifecycle.
-- ai/: Mortarium operations, LangGraph RAG, evaluation and AI system design.
-- guides/: contributor setup, development and testing.
-- operations/: incident, production operations and release procedures.
-- devops/: engineering roadmap, benchmarks, load tests, observability and Pharmacy Edge operations.
-- deployment/: hosting-specific deployment instructions.
-- observability/: telemetry configuration and privacy controls.
+| Directory | Purpose |
+|---|---|
+| `architecture/` | System context, component boundaries and repository architecture |
+| `adr/` | Durable architecture decisions and their lifecycle |
+| `ai/` | Mortarium, LangGraph, RAG, evaluation and AI system design |
+| `workflows/` | Pharmacy business processes and domain rules |
+| `guides/` | Environment setup, development and testing |
+| `development/` | Frontend engineering and agent tooling |
+| `operations/` | Production operations, incidents and releases |
+| `deployment/` | Environment-specific deployment instructions |
+| `devops/` | Roadmaps, benchmarks and Pharmacy Edge operations |
+| `observability/` | Telemetry configuration and privacy controls |
+| `quality/` | VERIDARIUM product and engineering documentation |
+| `security/` | Security advisories and dependency lifecycle records |
 
-## Documentation ownership rules
+## Documentation principles
 
-- Document the implemented repository, not historical or hypothetical infrastructure. Python dependencies are declared in pyproject.toml and resolved in uv.lock; frontend dependencies are declared in frontend/shadcn-admin/package.json.
-- Keep one canonical procedure for each workflow; link to it rather than copying it into several documents.
-- Architectural decisions belong in adr/. Operational procedures belong in operations/. Development procedures belong in guides/. Roadmaps and benchmark plans belong in devops/.
-- Label every capability as implemented, proposed, planned or not validated. An Accepted ADR does not prove implementation or production readiness.
-- When a command, service, path, API contract or architectural invariant changes, update the canonical document in the same change.
-- Never place credentials, real customer/patient data, provider secrets or unredacted logs in documentation.
-- Use synthetic examples. Any clinical evaluation threshold requires qualified pharmacy/clinical review.
-- Every production runbook must identify its environment, preconditions, owner, verification and rollback/recovery boundary.
-
-## International medicine and medical-device reference catalog
-
-- [International catalog sources and coverage](./catalog/INTERNATIONAL_CATALOG_SOURCES.md)
-- [ADR-0008: International medicine and medical-device reference catalog](./adr/ADR-0008-international-medicine-and-device-reference-catalog.md)
+- Document observed repository behavior; distinguish **implemented**, **proposed**, **planned** and **not validated**.
+- Maintain one canonical procedure or contract per topic. Link to it rather than duplicating instructions.
+- Keep architecture decisions in `adr/`, operational procedures in `operations/`, contributor procedures in `guides/`, and plans in `devops/`.
+- Update the owning document when commands, paths, APIs or architectural invariants change.
+- Never commit credentials, real patient/customer data, provider secrets or unredacted logs.
+- Use synthetic examples. Clinical evaluation thresholds require qualified pharmacy/clinical review.
+- Every production runbook must state its environment, preconditions, owner, verification and rollback/recovery boundary.
