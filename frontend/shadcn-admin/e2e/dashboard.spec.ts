@@ -199,7 +199,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('24,780')).toBeVisible()
     await expect(page.getByText('76', { exact: true })).toBeVisible()
     await expect(page.getByText('Patients with purchases')).toBeVisible()
-    await expect(page.getByText('Completed receipts')).toBeVisible()
+    await expect(page.getByText('Completed receipts', { exact: true })).toBeVisible()
     await expect(page.getByText('56,320')).toBeVisible()
     await expect(page.getByText('Stock Health', { exact: true })).toBeVisible()
     await expect(page.getByText('Median Stock Cover')).toBeVisible()
