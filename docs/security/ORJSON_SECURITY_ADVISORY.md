@@ -81,7 +81,7 @@ Do not add a `pip-audit` ignore, skip the scanner, or downgrade to an affected u
 
 ## Current status
 
-PR #493 merged the temporary `meteorjson[orjson]` compatibility mitigation to `main`. The canonical lockfile excludes the vulnerable upstream `orjson` distribution. CI passed `pip-audit`, the runtime compatibility guard, unit/integration/frontend checks, RAG Safety Regression and Docker smoke validation on the remediation PR. The remediation is in source and tested build environments; this does not certify a production deployment. Release-path SBOM evidence and a focused security reachability review remain outstanding. Track the temporary fork's maintenance window through **2027-05-31** and plan migration to a maintained alternative before then. See [ORJSON migration record](./ORJSON_MIGRATION.md).
+PR #493 merged the temporary `meteorjson[orjson]` compatibility mitigation to `main`. The canonical lockfile excludes the vulnerable upstream `orjson` distribution. CI passed `pip-audit`, the runtime compatibility guard, unit/integration/frontend checks, RAG Safety Regression and Docker smoke validation on the remediation PR. The remediation is in source and tested build environments; this does not certify a production deployment. Release-path SBOM evidence and a focused security reachability review remain outstanding. Track the temporary fork's maintenance window through **2027-05-31** and plan migration to a maintained alternative before then. The removal work is tracked in [Issue #487](https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/issues/487), with a target completion before the maintenance window closes. See [ORJSON migration record](./ORJSON_MIGRATION.md).
 
 ## References
 
