@@ -50,6 +50,15 @@ We do **not** install the complete upstream pack or run `setup-matt-pocock-skill
 
 Upstream material is a reference, not an authority. Review its current contents, license, dependencies, commands and assumptions before vendoring or installing anything. Do not execute upstream shell commands merely because they appear in a skill.
 
+## Other upstream references assessed
+
+- [suleyman/fullstack-agent-skills — Python FastAPI](https://github.com/suleyman/fullstack-agent-skills/tree/main/skills/python-fastapi) is an MIT-licensed specialist reference. Its useful ideas include explicit operation-specific schemas, authorization-aware queries, async I/O discipline, migration separation, and idempotent background work.
+- It is **not installed wholesale**. Its sample layout assumes `app/`, its API serialization conventions and authentication/password stack are project-specific, and its transaction guidance prescribes service-owned commits while Pharmaviyum currently contains multiple session and Unit-of-Work entry points. A read-only inspection found transaction/session patterns in `src/pharmaviyum/database.py`, `src/pharmaviyum/dependencies.py`, `src/pharmaviyum/db/unit_of_work.py`, `src/pharmaviyum/core/uow.py`, and legacy CRUD/routes. Do not impose a global transaction rule from an upstream template until the current Unit-of-Work ownership is audited and reconciled.
+- [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills), [anthropics/skills](https://github.com/anthropics/skills), and [github/awesome-copilot](https://github.com/github/awesome-copilot) are discovery/reference catalogs, not dependencies to install in bulk.
+- LangGraph, OpenAI Agents SDK, LlamaIndex, DSPy, and Arize Phoenix are frameworks or platforms rather than interchangeable SKILL.md packages. Mortarium already has an established LangGraph architecture; adding another orchestration, retrieval, evaluation, or observability platform requires a concrete gap, compatibility review, and accepted ADR.
+
+These assessments are selective and do not represent a comprehensive repository survey.
+
 ## Precedence and safety
 
 Follow this precedence:
