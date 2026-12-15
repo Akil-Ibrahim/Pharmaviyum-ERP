@@ -79,6 +79,7 @@ Use the route that matches your task. The topic sections below remain the full c
 - [Frontend route readiness audit](./development/FRONTEND_ROUTE_READINESS_AUDIT.md) — route-level readiness findings.
 - [Frontend API error contract](./development/FRONTEND_API_ERROR_CONTRACT.md) — frontend-facing API error behavior.
 - [Frontend Agent Skills](./development/FRONTEND_AGENT_SKILLS.md) and [project skill integration](./development/FRONTEND_PROJECT_SKILL_INTEGRATION.md) — agent-assisted frontend workflow.
+- [Engineering Agent Skills](./development/ENGINEERING_AGENT_SKILLS.md) — project-owned backend, architecture, TDD, code-review, debugging and Mortarium AI skills; [skills index](../.agents/skills/README.md).
 - [Library Skills and FastAPI agent tooling](./development/library-skills.md) — reusable skills and development tooling.
 - [Codespaces guide](./guides/CODESPACES_GUIDE.ru.md) — Russian-language guide.
 
