@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { apiFetch } from '@/lib/api-client'
+import { dashboardQueryKeys } from '@/lib/query-keys'
 
 type Pharmacy = { id: number; name: string; code?: string }
 type Product = {
