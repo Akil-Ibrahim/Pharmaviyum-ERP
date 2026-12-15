@@ -151,9 +151,9 @@ Route modules реализуют разные наборы endpoint и испо�
 
 ### 4.4. Конфигурация приложения разделена на несколько контекстов
 
-**Подтверждено:** `src/pharmaviyum/config.py` определяет основной `Settings` и глобальный объект. `src/pharmaviyum/core/config.py` определяет другой `Settings` и глобальный объект. `src/pharmaviyum/ai/config.py` определяет AI/provider-specific settings, включая provider, Redis, pgvector и observability.
+**Подтверждено:** `src/pharmaviyum/config.py`, `src/pharmaviyum/core/config.py` и `src/pharmaviyum/shared/core/config.py` каждый определяют application-level `Settings` и глобальный объект. `src/pharmaviyum/ai/config.py` определяет AI/provider-specific settings, включая provider, Redis и pgvector.
 
-**Подтверждено:** `main.py` импортирует `settings` из `ai.config`; `database.py` импортирует `settings` из `config.py`; modular authentication route импортирует `core.config.settings`.
+**Подтверждено:** `main.py` импортирует `settings` из `ai.config`; `database.py` импортирует `settings` из `config.py`; modular authentication route импортирует `core.config.settings`. Repository-scoped code search не обнаружил прямых импортов из `shared.core.config`, однако это не доказывает отсутствие dynamic или external consumers.
 
 **Оценка:** это отдельные settings-контексты с разными defaults, именами полей и правилами валидации. Настройки AI-провайдеров — обоснованная ответственность подсистемы; дублирование общих параметров приложения (environment, database, Redis, security, application identity) требует явного владельца.
 
