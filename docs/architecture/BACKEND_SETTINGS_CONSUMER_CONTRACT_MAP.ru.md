@@ -7,7 +7,7 @@
 
 ## Назначение
 
-Предыдущий аудит выявил три независимых корня настроек. Этот документ показывает важнейших runtime-потребителей и фиксирует конкретные конфликты контрактов, которые необходимо устранить до унификации.
+Предыдущий аудит выявил четыре независимо создаваемых корня настроек, включая объект shared-core settings, который создаётся как побочный эффект импорта. Этот документ показывает важнейших runtime-потребителей и фиксирует конкретные конфликты контрактов, которые необходимо устранить до унификации.
 
 Результаты GitHub code search помогают инвентаризации, но не доказывают, что найдены все динамические обращения и косвенные импорты. Пути ниже проверены в исходном коде, но не являются автоматически построенным исчерпывающим dependency graph.
 
@@ -15,7 +15,7 @@
 
 | Область | Используемый корень настроек | Runtime-потребители | Следствие для контракта |
 |---|---|---|---|
-| SQLAlchemy engine приложения | Root `config.settings` | `database.py`; compatibility exports в `core/database.py` и `db/session.py` | Общий engine управляется root DB URL и pool-параметрами. Core DB defaults его не настраивают. |
+| Объект настроек shared-core | Shared `shared.core.config.settings` | `shared/core/__init__.py` eagerly импортирует и экспортирует объект настроек до загрузки shared-core submodules | Создание при импорте подтверждено; прямых чтений полей в проверенных потребителях не найдено. Сохраняйте import contract до проверки совместимости. |\n| SQLAlchemy engine приложения | Root `config.settings` | `database.py`; compatibility exports в `core/database.py` и `db/session.py` | Общий engine управляется root DB URL и pool-параметрами. Core DB defaults его не настраивают. |
 | Общий Redis client | Root `config.settings` | `redis_client.py` | Root Redis URL, max connections и socket timeouts настраивают клиент приложения. |
 | Redis health probe | Core `core.config.settings` | `core/health.py::check_redis` | При разных effective values probe может проверять другой Redis endpoint, чем общий клиент приложения. |
 | Celery ingestion broker/backend | Core `core.config.settings` | `ai/mortarium_rag/ingestion/celery_app.py` | Worker broker может использовать другой Redis endpoint. |
@@ -80,7 +80,7 @@ Engine приложения использует root `DATABASE_URL` и asyncpg 
 
 ## Дополнительные технические замечания
 
-- `core/database.py` экспортирует общий engine/session factory из `database.py`; core `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` и `DB_POOL_RECYCLE` не настраивают этот engine.
+- `shared/core/__init__.py` eagerly импортирует `shared.core.config.settings`; поэтому импорт shared-core submodule создаёт объект настроек, даже если вызывающему коду нужен только submodule. Прямых чтений полей в проверенных потребителях не найдено.\n- `core/database.py` экспортирует общий engine/session factory из `database.py`; core `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` и `DB_POOL_RECYCLE` не настраивают этот engine.
 - `main.py` использует AI settings для environment/CORS/lifecycle приложения, а `/version` показывает core и root environment/debug как отдельные значения. Это доказательство нескольких authorities, а не гарантия, что эти поля безопасно раскрывать бессрочно.
 - Root CORS middleware и AI app CORS configuration — разные поверхности. Перед удалением любой из них необходимо проверить, какая реально подключена.
 - AI settings содержит вложенные provider-specific настройки. API keys должны оставаться в формате `SecretStr`; нельзя сериализовать settings objects в логи или diagnostics.
