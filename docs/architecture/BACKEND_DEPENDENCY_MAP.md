@@ -213,6 +213,27 @@ The settings classes have materially different defaults, field names, case-sensi
 
 **Recommendation:** verify all references and test imports before classifying the second aggregator as dead code. Keep one canonical composition root after this verification.
 
+
+### 5.9 Migration ownership: root Alembic configuration points to the root history
+
+**Confirmed:**
+- Root `alembic.ini` sets `script_location = alembic`.
+- Root `alembic/env.py` imports `Base` from `src.pharmaviyum.db.base`, imports `src.pharmaviyum.models` to register ORM metadata, and selects the migration database URL through `src.pharmaviyum.db.migration_config`.
+- The package tree also contains `src/pharmaviyum/db/migrations/`; its inspected `env.py` is empty (zero-byte file), and the tree includes a separate template and revision files.
+
+**Assessment:** the configured Alembic entry point is the root `alembic/` directory. The nested package migration directory is not selected by the root `alembic.ini`; whether it is referenced by a separate tool, test, or legacy workflow has not been established.
+
+**Risk:** developers may mistake the nested revision files for the active migration history or update the wrong history. Model metadata registration is also coupled to the root env's explicit package import.
+
+**Required action before cleanup:**
+1. Search all workflows, scripts, Docker/Ansible commands and developer docs for explicit `src/pharmaviyum/db/migrations` references.
+2. Compare revision identifiers and parent links in both locations.
+3. Run `uv run alembic heads` and `uv run alembic history` using the root config in a safe environment.
+4. Inspect the target database's `alembic_version` only through an authorized, non-destructive read.
+5. Decide whether the nested directory is historical, tooling-only or unused; archive/delete it only in a separate reviewed change after proving no consumer.
+
+**Priority:** P0 for migration-path clarity; no migration files should be moved or rewritten during this audit.
+
 ## 6. Proposed canonical ownership map
 
 This is a target policy, not a claim that the repository already matches it.
