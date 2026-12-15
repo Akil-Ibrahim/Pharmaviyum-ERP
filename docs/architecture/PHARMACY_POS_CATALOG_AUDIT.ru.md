@@ -1,8 +1,9 @@
 # Pharmacy POS 2.0 и лекарственный каталог — первоначальный аудит кода
 
 **Ветка аудита:** feature/pharmacy-pos-2  
-**Базовая версия:** main на коммите 3d436a1b2280cb1e6d88a6c0664a1acf9b2c6dc9  
-**Область:** read-only проверка кода приложения и файлов миграций. Production database не использовалась и не изменялась.
+**Базовая версия первоначального аудита:** `main`, commit `3d436a1b2280cb1e6d88a6c0664a1acf9b2c6dc9`  
+**Повторная проверка исходников:** `main`, commit `cded496758f2b229cc45fca9184be31504c44bc0` (2026-12-14), проверено 2026-12-15  
+**Область:** проверка исходного кода приложения, миграций и тестов. Production database и live runtime не использовались и не изменялись.
 
 ## Краткое резюме
 
@@ -16,7 +17,7 @@
 - Поиск локальных товаров и поиск по справочному каталогу.
 - React POS с поиском локальных товаров и справочника, вводом штрихкода, черновой корзиной, управлением количеством, скидками и диалогом оплаты.
 
-Критический функциональный пробел — сохранение завершённой продажи. POS намеренно не завершает продажу, поскольку backend не сохраняет атомарно строки продажи, оплату, чек и складские движения на уровне партий.
+Вывод первоначального аудита о POS является историческим и больше не описывает текущую базовую версию исходников. В репозитории уже есть транзакционные модели `Sale` / `SaleItem` / `Payment` / `SaleItemAllocation` и POS checkout API, который распределяет партии `Inventory` в scope аптеки по FEFO и записывает складские движения. Оставшиеся пробелы — не отсутствие транзакции продажи: это cash-only поверхность текущего frontend, отсутствие связи checkout с пациентом/рецептом и отсутствие полного lifecycle возвратов/refunds и кассовых смен.
 
 ## Результаты аудита
 
@@ -42,17 +43,34 @@ RxNorm не является полным международным катал�
 
 ### 3. POS и сохранение продажи
 
-Файлы: frontend/shadcn-admin/src/features/pos/index.tsx, src/pharmaviyum/api/v1/orders.py, src/pharmaviyum/models/order.py.
+**Текущее состояние исходников (повторная проверка 2026-12-15):** backend-транзакция продажи существует; прежнее утверждение о блокировке checkout из-за отсутствия безопасной серверной транзакции устарело.
 
-POS поддерживает локальный поиск, поиск по справочнику, черновую корзину, изменение количества, скидки и подготовку оплаты. Frontend блокирует завершение и показывает уведомление, поскольку безопасная серверная транзакция пока отсутствует.
+Основные файлы:
+- `frontend/shadcn-admin/src/routes/_authenticated/pos.tsx` — активный authenticated route.
+- `frontend/shadcn-admin/src/features/pos/workspace.tsx` — активный POS workspace.
+- `src/pharmaviyum/api/v1/pos.py` — поиск товара/партии, checkout, приёмка товара и lifecycle платежа.
+- `src/pharmaviyum/models/pos.py` — `Sale`, `SaleItem`, `SaleItemAllocation` и `Payment`.
+- `src/pharmaviyum/models/order.py` и `src/pharmaviyum/api/v1/orders.py` — отдельный patient-oriented order workflow, не POS sale aggregate.
+- `tests/integration/test_pos_checkout.py` — тесты транзакции checkout и поведения inventory/payment.
 
-Текущий Order API не является POS checkout API:
-- Order ориентирован на пациента и не имеет сохраняемых строк заказа.
-- Завершение создаёт одну агрегированную PatientPurchase, а не детализированные продажи товара/партии.
-- Сумма использует поле БД с плавающей точкой в текущей миграции.
-- Нет FEFO-распределения партий и атомарного сохранения оплаты, чека и складских движений.
+Ссылки на исходники в проверенной базовой ревизии: [активный POS route](<https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/blob/cded496758f2b229cc45fca9184be31504c44bc0/frontend/shadcn-admin/src/routes/_authenticated/pos.tsx#L1-L6>), [cash POS workspace](<https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/blob/cded496758f2b229cc45fca9184be31504c44bc0/frontend/shadcn-admin/src/features/pos/workspace.tsx#L66-L120>), [POS API transaction](<https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/blob/cded496758f2b229cc45fca9184be31504c44bc0/src/pharmaviyum/api/v1/pos.py#L343-L610>), [модели sale/payment/allocation](<https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/blob/cded496758f2b229cc45fca9184be31504c44bc0/src/pharmaviyum/models/pos.py#L27-L173>), [интеграционные тесты checkout](<https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/blob/cded496758f2b229cc45fca9184be31504c44bc0/tests/integration/test_pos_checkout.py#L189-L320>).
 
-Не включайте подтверждение оплаты на frontend как обходное решение. Реализуйте отдельный sale/checkout domain с транзакционными строками, состоянием оплаты, чеком, распределением партий и аудируемыми складскими движениями.
+Активный route `/pos` отображает `PosWorkspace`. Workspace поддерживает поиск товаров, просмотр партий, корзину и оплату наличными. Варианты Card и Online в этом UI отключены/не настроены. Backend-модель и API платежей поддерживают методы `cash`, `card_terminal` и `online`, но наличие backend-контракта не доказывает, что соответствующий UI или платёжный провайдер настроен для безналичной работы.
+
+POS transaction сохраняет строки продажи, состояние оплаты, номер чека и lot allocations, используя pharmacy-scoped inventory movement records. FEFO allocation выполняется по партиям `Inventory`, а не по legacy-модели `ProductBatch`. Интеграционные тесты проверяют поведение checkout; они не доказывают наличие browser-level cashier journeys или готовность Production rollout.
+
+`Order` API остаётся отдельным patient-oriented aggregate:
+- `Order` не содержит сохраняемых товарных строк.
+- Завершение Order создаёт агрегированную `PatientPurchase`, а не POS `Sale` с записями оплаты и распределения партий.
+- Денежное представление и lifecycle Order нельзя считать финансовым контрактом POS.
+
+Оставшиеся пробелы POS/domain:
+- `Sale` не содержит patient reference, а `SaleItem` — prescription-line reference; отпуск по рецепту не интегрирован в checkout.
+- Полный workflow возврата/refund/reversal завершённой продажи не подтверждён проверенным POS API.
+- Не подтверждён lifecycle кассовой смены/регистра, закрытия кассы, сверки наличных и передачи смены.
+- В рамках этого аудита не выполнялись browser-level end-to-end проверки и live Production validation.
+
+Не смешивайте patient-oriented путь `Order` / `PatientPurchase` с POS-транзакцией `Sale` / `Payment` / inventory allocations.
 
 ### 4. Склад и партии
 
@@ -101,28 +119,27 @@ GET /drug-catalog/sources/{record_id}/matches ранжирует существ�
 - Проверяйте уникальность SKU и barcode/GTIN в правильной области.
 - Сохраняйте legacy fields при переводе новых денежных операций на Decimal.
 
-### C. Транзакционный POS checkout
+### C. Транзакционный POS checkout — оставшаяся работа
 
-- Введите контракты sale, sale item, payment, receipt и stock movement.
-- Распределяйте подходящие партии по FEFO с блокировкой строк или эквивалентным concurrency control.
-- Отклоняйте просроченные, quarantined, отозванные и иным образом заблокированные остатки.
-- Используйте idempotency keys, чтобы retry не создавал дубли продаж.
-- Атомарно фиксируйте строки продажи, состояние оплаты, чек и складские движения.
-- Добавьте void/return/refund как аудируемые обратные операции.
+- Сохраняйте существующие контракты транзакции sale, sale items, payment, receipt number и lot allocation; не вводите конкурирующий checkout aggregate.
+- Проверить и укрепить активный cash POS workspace: browser-level cashier journeys, accessibility, ошибки/retry и сценарии конкурентного доступа.
+- Доступность non-cash UI оставить gated до проверки конфигурации платёжного провайдера, проверки подписанных callbacks и reconciliation behavior.
+- Добавить аудируемые return/refund/reversal для завершённой продажи с явным решением о состоянии возвращённого товара и компенсирующими movement records.
+- Добавлять patient/prescription linkage только в рамках отдельно проверяемого доменного контракта P0.2.
 
 ### D. Проверка
 
 - Unit-тесты matching, duplicate detection и FEFO selection.
 - API-тесты authorization, tenant isolation, import review и checkout invariants.
 - Integration-тесты rollback при ошибке оплаты/склада и конкурентной продажи последней единицы.
-- Playwright-покрытие cashier workflow только после появления backend-контракта.
+- Playwright-покрытие активного cashier workspace и сценариев ошибок/retry checkout; backend-контракт уже существует. Отпуск по рецепту остаётся заблокированным до выполнения P0.2.
 
 ## Явные исключения из этого audit commit
 
 - Production database не изменялась.
 - Нет автоматического создания утверждённых записей каталога, локальных продаваемых товаров или остатков из внешних импортов.
 - RxNorm, EMA, OpenFDA и DrugBank не объявляются доказательством локальной регистрации препарата.
-- Checkout не включается до реализации backend-транзакции и тестов.
+- Наличие backend checkout transaction само по себе не означает завершённость cash POS, non-cash payment UI, patient-linked dispensing по рецепту, возвратов/refunds, закрытия кассовой смены или Production rollout.
 
 ## Очередь проверки исходных записей в Admin
 
@@ -145,7 +162,7 @@ Match endpoint сначала выполняет лёгкий проход по 
 
 ## Повторный аудит: карта зависимостей legacy ProductBatch
 
-**Базовая версия повторного аудита:** актуальный `main`, проверенный 2026-11-21. Ниже зафиксированы только выводы из исходного кода; это не утверждение о количестве строк или качестве данных в production.
+**Базовая версия повторного аудита ProductBatch:** `main`, проверенный 2026-11-21. Ниже зафиксированы только выводы из исходного кода; это не утверждение о количестве строк или качестве данных в production. POS-статус в разделе 3 отдельно перепроверен по `main` на commit `cded496758f2b229cc45fca9184be31504c44bc0` (2026-12-14); runtime/Production не проверялись.
 
 ### Подтверждённые пути чтения и записи
 
