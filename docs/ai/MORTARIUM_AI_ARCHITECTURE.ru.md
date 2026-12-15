@@ -11,7 +11,7 @@ Mortarium AI — возможность поддержки принятия ре
 ## 2. Концептуальная архитектура
 
 ```text
-Pharmaviyum ERP/CRM (React UI, FastAPI API)
+Pharmaviyum ERP (React UI, FastAPI API)
                     |
           Аутентификация и авторизация
                     |
