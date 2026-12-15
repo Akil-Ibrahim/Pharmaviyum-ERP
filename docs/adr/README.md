@@ -16,6 +16,7 @@ ADRs capture decisions that affect system boundaries, data ownership, security, 
 | [ADR-0006](./ADR-0006-inventory-movement-ledger.md) · [RU](./ADR-0006-inventory-movement-ledger.ru.md) | Append-only inventory movement ledger | Accepted; implementation in progress | Shared movement service and core POS/admin paths exist; PR #377 CI passed PostgreSQL immutability, rollback and reconciliation tests; production-schema, wider transaction failure-injection, lifecycle and Edge-consumer gates remain |
 | [ADR-0007](./ADR-0007-central-inbox-consumer.md) · [RU](./ADR-0007-central-inbox-consumer.ru.md) | Ordered, idempotent Central Inbox domain consumer | Proposed | Inbox is receipt-only; stock baseline/events and source-aware sale projection block activation |
 | [ADR-0008](./ADR-0008-international-medicine-and-device-reference-catalog.md) · [RU](./ADR-0008-international-medicine-and-device-reference-catalog.ru.md) | Official international medicine and medical-device reference catalog | Accepted | Scope approved; source validation, adapters, migrations, tests and rollout pending |
+| [ADR-0009](./ADR-0009-durable-mortarium-ingestion.md) · [RU](./ADR-0009-durable-mortarium-ingestion.ru.md) | Durable, idempotent Mortarium document ingestion | Proposed | PostgreSQL job ledger + transactional outbox; runtime/schema implementation and failure-injection validation pending |
 
 ## Status vocabulary
 
