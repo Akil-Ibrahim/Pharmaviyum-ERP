@@ -4,6 +4,27 @@
 
 This directory is the engineering documentation home for Pharmaviyum ERP/CRM. The English documentation is canonical for engineering and operations; a Russian pharmacy workflow companion is maintained where useful. The repository-wide rules for documentation ownership, evidence labels, environment boundaries and link validation are defined in [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md).
 
+## Choose a reading path
+
+Start with the path that matches the work you need to do. The index below is a catalogue; these short paths are the recommended reading order.
+
+| If you need to… | Read in this order |
+|---|---|
+| Join the project | [Repository overview](../README.md) → [Environment setup](./guides/ENVIRONMENT_SETUP.md) → [Development and testing](./guides/DEVELOPMENT_AND_TESTING.md) → [Testing guide](./guides/TESTING.md) |
+| Understand the pharmacy domain | [Product ecosystem](./PRODUCT_ECOSYSTEM_OVERVIEW.md) → [Pharmacy workflow](./workflows/pharmacy-workflow.en.md) → [Workflow traceability](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.md) |
+| Understand system architecture | [System context](./architecture/system-context.md) → [Architecture vision](./architecture/pharmaviyum-architecture.en.md) → [ADR index](./adr/README.md) → [Architecture readiness roadmap](./architecture/architecture-readiness-roadmap.en.md) |
+| Change backend or frontend | [Engineering handbook](./ENGINEERING_HANDBOOK.md) → [Technology stack](./technology-stack.md) → the relevant [development standards](./development/FRONTEND_ENGINEERING_STANDARDS.md) and [testing guide](./guides/TESTING.md) |
+| Work on Mortarium AI | [AI/LLM system design](./ai/AI_LLM_SYSTEM_DESIGN.md) → [Mortarium architecture](./ai/MORTARIUM_AI_ARCHITECTURE.md) → [Patient session isolation](./ai/patient-session-isolation.md) → [RAG evaluation](./ai/ragas-pharmaceutical-evaluation.md) |
+| Deploy or operate the system | [Production/Demo boundary](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) → choose **Demo** ([FastAPI Cloud runbook](./deployment/FASTAPI_CLOUD.md)) or **Production** ([Pharmacy Edge Ansible rollout](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md)) → [Production operations](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md) |
+
+## How to read status and evidence
+
+- **Code and configuration** describe what exists at the inspected revision. Use tests and exact-commit CI results to determine what has been verified.
+- **ADRs** record architectural decisions and their status; an Accepted ADR does not prove that its full design is implemented or production-ready.
+- **Audits, roadmaps and readiness reports** are revision- or date-sensitive. Treat their findings as historical until revalidated against the current branch and runtime.
+- **Demo and Production are separate trust and deployment boundaries.** FastAPI Cloud instructions in this repository are Demo-only; Production procedures use the approved Pharmacy Edge/Ansible path.
+- When a document conflicts with code, approved environment configuration or verified evidence, follow the [documentation governance policy](./DOCUMENTATION_GOVERNANCE.md), record the discrepancy and correct the document. Do not silently guess.
+
 ## Start here
 
 | Area | English | Русский | What it covers |
