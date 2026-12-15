@@ -257,6 +257,23 @@ async def get_dashboard_summary(
         .label("active_patients")
     ).where(Patient.id.in_(patient_scope))
 
+    # PatientPurchase is a legacy patient-linked dispensing history, not a POS
+    # receipt relation. Report distinct patients with recorded purchases in the
+    # selected window separately; never imply anonymous POS receipts are patients.
+    patients_with_purchases_query = (
+        select(func.count(func.distinct(PatientPurchase.patient_id)))
+        .select_from(PatientPurchase)
+        .join(Patient, Patient.id == PatientPurchase.patient_id)
+        .where(
+            PatientPurchase.purchased_at >= selected_period_start,
+            PatientPurchase.purchased_at <= now,
+        )
+    )
+    if scope is not None:
+        patients_with_purchases_query = patients_with_purchases_query.where(
+            Patient.pharmacy_id == scope
+        )
+
     sales_category_expression = case(
         (PatientPurchase.prescription_required.is_(True), "Rx"), else_="OTC"
     )
@@ -382,6 +399,9 @@ async def get_dashboard_summary(
     order_kpi = (await session.execute(order_kpi_query)).one()
     prescription_kpi = (await session.execute(prescription_kpi_query)).one()
     patient_kpi = (await session.execute(patient_kpi_query)).one()
+    patients_with_purchases = (
+        await session.execute(patients_with_purchases_query)
+    ).scalar_one()
 
     sales_category = (await session.execute(sales_category_query)).all()
     top_products = (await session.execute(top_products_query)).all()
@@ -775,6 +795,7 @@ async def get_dashboard_summary(
         "timezone": pharmacy_timezone,
         "patients": {
             "active": int(patient_kpi.active_patients or 0),
+            "with_purchases_in_period": int(patients_with_purchases or 0),
         },
         "sales": {
             "today": round(float(sales_kpi.today_sales or 0), 2),
