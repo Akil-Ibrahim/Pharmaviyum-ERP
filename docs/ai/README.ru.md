@@ -17,6 +17,7 @@
 | Проверить изоляцию данных пациента и диалогов | [Состояние диалога в контексте пациента](./patient-session-isolation.ru.md) | [ADR-0003](../adr/ADR-0003-patient-scoped-ai-state.ru.md) |
 | Оценить качество ответов и фармацевтические риски | [Фармацевтическая оценка Ragas](./ragas-pharmaceutical-evaluation.ru.md) | [Выявление галлюцинаций и red-team](./hallucination-detection-and-red-team.ru.md) |
 | Изменить ingestion или chunking документов | [Pipeline чанкинга](./chunking-pipeline.ru.md) | [Проектирование — ingestion](./AI_LLM_SYSTEM_DESIGN.ru.md#6-ingestion) |
+| Разобрать надёжность заданий ingestion, повторов и dispatch | [ADR-0009 — долговременная загрузка Mortarium](../adr/ADR-0009-durable-mortarium-ingestion.ru.md) | [Pipeline чанкинга](./chunking-pipeline.ru.md) |
 | Настроить модели, память, кеш или лимиты выполнения | [Стандарты инженерии LLM](../llm_engineering_standards.ru.md) | [Проектирование системы](./AI_LLM_SYSTEM_DESIGN.ru.md) |
 | Настроить или проверить Demo-провайдера модели | [Руководство QwenCloud](./QWENCLOUD_DEMO.ru.md) | [Runbook FastAPI Cloud](../deployment/FASTAPI_CLOUD.ru.md) |
 
