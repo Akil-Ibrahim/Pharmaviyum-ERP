@@ -13,7 +13,8 @@ The backend currently has four independently instantiated Pydantic Settings root
 |---|---|---|
 | `src.pharmaviyum.config.settings` | `.env`; case-insensitive; unknown fields ignored | Canonical SQLAlchemy engine, legacy authentication, Redis client, selected middleware and scripts |
 | `src.pharmaviyum.core.config.settings` | `.env`; case-sensitive; unknown fields ignored | Modular authentication/security, email configuration, selected AI/RAG and core services |
-| `src.pharmaviyum.shared.core.config.settings` | `.env`; case-sensitive; unknown fields ignored | Shared-core settings object, eagerly instantiated by `shared/core/__init__.py` as a package import side effect; no direct field reads found in inspected consumers |\n| `src.pharmaviyum.ai.config.settings` | `.env`; case-insensitive; unknown fields ignored | FastAPI application lifecycle/configuration and AI provider, RAG, MCP and telemetry configuration |
+| `src.pharmaviyum.shared.core.config.settings` | `.env`; case-sensitive; unknown fields ignored | Shared-core settings object, eagerly instantiated by `shared/core/__init__.py` as a package import side effect; no direct field reads found in inspected consumers |
+| `src.pharmaviyum.ai.config.settings` | `.env`; case-insensitive; unknown fields ignored | FastAPI application lifecycle/configuration and AI provider, RAG, MCP and telemetry configuration |
 
 These are not aliases for one configuration object. Each settings module constructs its own `Settings()` / `AISettings()` at import time. In addition, importing `src.pharmaviyum.shared.core.*` executes `shared/core/__init__.py`, which imports and re-exports `shared.core.config.settings` before loading the requested submodule. A single process can therefore hold different values for environment, secret, database URL, Redis URL, CORS and token lifetime.
 
@@ -26,7 +27,7 @@ These are not aliases for one configuration object. Each settings module constru
 - `src/pharmaviyum/database.py` constructs the process-wide async SQLAlchemy engine from the root settings object: `DATABASE_URL`, `DEBUG`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT` and `DB_POOL_RECYCLE`.
 - `src/pharmaviyum/core/database.py` and `src/pharmaviyum/db/session.py` are compatibility exports of that same engine/session factory. They do not construct an engine from `core.config.settings`.
 - The root settings normalize PostgreSQL URLs for asyncpg, translate `sslmode` to `ssl`, and drop `channel_binding`.
-- `src/pharmaviyum/shared/core/config.py` and `src/pharmaviyum/shared/core/__init__.py`\n- `src/pharmaviyum/ai/config.py` defines a separate `PgVectorSettings.database_url`, with alias precedence `PGVECTOR_DATABASE_URL` then `DATABASE_URL`. The AI dependency container uses this value for the LangGraph checkpointer, while the vector store receives the application's shared DB session factory.
+- `src/pharmaviyum/ai/config.py` defines a separate `PgVectorSettings.database_url`, with alias precedence `PGVECTOR_DATABASE_URL` then `DATABASE_URL`. The AI dependency container uses this value for the LangGraph checkpointer, while the vector store receives the application's shared DB session factory.
 
 This creates two database-connection configuration paths in the AI runtime: the shared application engine and the checkpointer DSN. They may intentionally target the same database, but code defaults and alias rules do not guarantee that they do.
 
@@ -45,21 +46,21 @@ Do not infer the effective Production values from these defaults. Environment va
 - `ai.dependencies`, monitoring, OpenTelemetry and RAG ingestion consume AI settings for provider selection, credentials, model routing, vector dimensions, RAG controls and telemetry.
 - Core settings are consumed by modular auth/security, email delivery, selected rate limiting, AI API/session-memory/RAG behavior, Celery configuration and other core services.
 - The root settings are also consumed by the canonical database engine, Redis client, legacy auth, WebSocket auth, selected middleware and operational scripts.
-- The health/version endpoint imports the root, core and AI roots and exposes three separate environment/debug views. This is useful evidence that the roots are not currently unified; it is not proof that their values agree.
+- The health/version endpoint explicitly imports the root, core and AI roots and exposes three separate environment/debug views; shared-core settings are separately instantiated through package initialization. This is useful evidence that the roots are not currently unified; it is not proof that their values agree.
 
 ## Material differences in code defaults
 
-| Concern | Root settings | Core settings | AI settings |
-|---|---|---|---|
-| Case sensitivity | Insensitive | Sensitive | Insensitive |
-| Environment field | `ENVIRONMENT`, string | `ENVIRONMENT`, enum | `environment`, literal |
-| DB URL | Local Docker-style default | Localhost default; not used by the canonical engine alias | Nested PgVector DSN, default localhost |
-| DB pool | 5 / overflow 5 / timeout 30s / recycle 1800s | 20 / overflow 10 / recycle 3600s; not used by canonical engine alias | No application pool |
-| Redis URL | `redis://redis:6379/0` | `redis://localhost:6379/0` | Nested AI Redis default `redis://localhost:6379/0` |
-| JWT algorithm | `JWT_ALGORITHM` | `ALGORITHM` | Not the primary auth authority |
-| Access-token lifetime | 1,440 minutes | 60 minutes | — |
-| Refresh-token lifetime | 30 days | 7 days | — |
-| CORS | `ALLOWED_ORIGINS` | `CORS_ORIGINS` | `cors_origins` |
+| Concern | Root settings | Core settings | Shared-core settings | AI settings |
+|---|---|---|---|---|
+| Case sensitivity | Insensitive | Sensitive | Sensitive | Insensitive |
+| Environment field | `ENVIRONMENT`, string | `ENVIRONMENT`, enum | `ENVIRONMENT`, enum | `environment`, literal |
+| DB URL | Local Docker-style default | Localhost default; not used by canonical engine | Localhost default; not used by canonical engine | Nested PgVector DSN, localhost default |
+| DB pool | 5 / overflow 5 / timeout 30s / recycle 1800s | 20 / overflow 10 / recycle 3600s; not used by canonical engine | 20 / overflow 10; not used by canonical engine | No application pool |
+| Redis URL | `redis://redis:6379/0` | `redis://localhost:6379/0` | `redis://localhost:6379/0` | Nested AI Redis default `redis://localhost:6379/0` |
+| JWT algorithm | `JWT_ALGORITHM` | `ALGORITHM` | `ALGORITHM` | Not the primary auth authority |
+| Access-token lifetime | 1,440 minutes | 60 minutes | 60 minutes | — |
+| Refresh-token lifetime | 30 days | 7 days | Not defined | — |
+| CORS | `ALLOWED_ORIGINS` | `CORS_ORIGINS` | `CORS_ORIGINS` | `cors_origins` |
 
 These are source defaults only. They are not a report of deployed environment variables or current Production runtime values.
 
