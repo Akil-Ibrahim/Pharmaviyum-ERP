@@ -6,13 +6,18 @@ This is the entry point to Pharmaviyum ERP/CRM engineering documentation. Use th
 
 For documentation ownership, evidence labels, environment boundaries and translation rules, see [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md).
 
-## Start here
+## Choose a reading path
 
-1. **Understand the product:** [Product ecosystem overview](./PRODUCT_ECOSYSTEM_OVERVIEW.md).
-2. **Understand the system:** [Architecture vision](./architecture/pharmaviyum-architecture.en.md) and [system context](./architecture/system-context.md).
-3. **Set up development:** [Environment setup](./guides/ENVIRONMENT_SETUP.md), then the [development and testing handbook](./guides/DEVELOPMENT_AND_TESTING.md).
-4. **Change the system safely:** [Engineering Handbook](./ENGINEERING_HANDBOOK.md) and [Documentation Governance](./DOCUMENTATION_GOVERNANCE.md).
-5. **Operate an environment:** choose the correct [Demo deployment](./deployment/FASTAPI_CLOUD.md), [Production operations](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md), or [release runbook](./operations/RELEASE_RUNBOOK.md).
+Use the route that matches your task. The topic sections below remain the full catalogue and point to the canonical documents.
+
+| If you need to… | Recommended reading order |
+|---|---|
+| Join the project | [Repository overview](../README.md) → [Environment setup](./guides/ENVIRONMENT_SETUP.md) → [Development and testing](./guides/DEVELOPMENT_AND_TESTING.md) → [Testing guide](./guides/TESTING.md) |
+| Understand the pharmacy domain | [Product ecosystem](./PRODUCT_ECOSYSTEM_OVERVIEW.md) → [Pharmacy workflow](./workflows/pharmacy-workflow.en.md) → [Workflow traceability](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.md) |
+| Understand system architecture | [System context](./architecture/system-context.md) → [Architecture vision](./architecture/pharmaviyum-architecture.en.md) → [ADR index](./adr/README.md) → [Architecture readiness roadmap](./architecture/architecture-readiness-roadmap.en.md) |
+| Change backend or frontend | [Engineering Handbook](./ENGINEERING_HANDBOOK.md) → [Technology stack](./technology-stack.md) → [Frontend engineering standards](./development/FRONTEND_ENGINEERING_STANDARDS.md) → [Testing guide](./guides/TESTING.md) |
+| Work on Mortarium AI | [Mortarium AI documentation](./ai/README.md) → [System design](./ai/AI_LLM_SYSTEM_DESIGN.md) → [Patient session isolation](./ai/patient-session-isolation.md) → [RAG evaluation](./ai/ragas-pharmaceutical-evaluation.md) |
+| Deploy or operate the system | [Production/Demo boundary](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md) → choose [Demo](./deployment/FASTAPI_CLOUD.md) or [Production](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md) → [Production operations](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md) |
 
 ## Product and pharmacy workflows
 
