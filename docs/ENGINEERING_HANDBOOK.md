@@ -144,6 +144,8 @@ For an incident, prioritize safety and data integrity: identify environment and 
 Canonical procedures: [Incident Runbook](./operations/INCIDENT_RUNBOOK.md), [Production Operations Runbook](./operations/PRODUCTION_OPERATIONS_RUNBOOK.md) and [Release Runbook](./operations/RELEASE_RUNBOOK.md).
 
 ## 9. Documentation maintenance
+- Use the [engineering document template](./templates/ENGINEERING_DOCUMENT_TEMPLATE.md) for substantial new specifications, audits and guides; remove non-applicable sections and preserve evidence/status distinctions.
+
 
 - Keep one canonical procedure per operational workflow; link to it instead of copying it.
 - Mark each capability as implemented, proposed, planned, historical or not verified.
