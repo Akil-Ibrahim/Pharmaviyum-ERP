@@ -389,6 +389,8 @@ This creates a concrete failure window:
 
 If a retry occurs after persistence but before source deletion, newly generated document/chunk UUIDs can also evade the existing `(document_id, chunk_index)` conflict key and create duplicate logical content. This is a source-level risk inferred from the inspected control flow; it was not reproduced at runtime.
 
+The inspected `IngestionProgressTracker` stores job JSON and batch counters in Redis with a default 24-hour TTL. Therefore Redis is currently an expiring progress/status store, not a durable ingestion ledger. A worker or operator cannot rely on that status record surviving Redis loss or TTL expiry. If the workflow requires durable recovery, audit history, or reconciliation, introduce a tenant-scoped PostgreSQL ingestion-job ledger and treat Redis as a rebuildable progress projection.
+
 **Required design direction:** make ingestion completion independent of Redis availability after durable persistence; preserve source recoverability until the durable terminal state is safely recorded; and use stable idempotency identities or a durable ingestion ledger so repeated task execution converges to one logical document. Add failure-injection tests before changing the implementation.
 
 ### 11.7 Next evidence required
