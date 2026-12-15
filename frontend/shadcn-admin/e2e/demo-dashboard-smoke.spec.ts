@@ -150,7 +150,7 @@ test('renders the deployed pharmacy Dashboard at desktop size', async ({ page })
   // Intl.NumberFormat follows the browser locale; accept comma, regular-space and
   // non-breaking-space grouping separators without weakening the numeric value.
   await expect(page.locator('[aria-label="Sales key performance indicators"]')).toContainText(
-    /24[\\s,\\u00a0\\u202f]780(?:[.,]00)?/,
+    /24[\s,\u00a0\u202f]780(?:[.,]00)?/,
     { timeout: 15_000 }
   )
   console.log('Dashboard smoke rendered text:', await page.locator('body').innerText())
