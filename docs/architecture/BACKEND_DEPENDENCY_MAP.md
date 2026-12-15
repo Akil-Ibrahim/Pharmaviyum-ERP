@@ -320,3 +320,49 @@ This inventory is ready to be converted into an implementation plan when:
 ---
 
 **Disposition:** targeted dependency findings recorded. No production source code, authentication behavior, database schema or deployment configuration was changed by this inventory.
+
+
+## 11. Supplemental transaction-path evidence (2026-12-15)
+
+**Reviewed branch for this supplement:** `feat/backend-ai-engineering-skills`  
+**Method:** read-only inspection of selected source/test files plus repository-scoped code search. This is not a complete AST call graph or runtime dependency-resolution audit.
+
+### 11.1 Dependency identity and wrappers
+
+- `src/pharmaviyum/shared/core/database.py:get_session` is assigned directly to the canonical `database.get_db` function. Imports of that same function object share FastAPI dependency-override identity.
+- `src/pharmaviyum/dependencies.py:get_db` is a separate async-generator function using the canonical `AsyncSessionLocal`. Targeted code search did not find application imports of this wrapper; verify before classifying it as unused.
+- `src/pharmaviyum/ai/dependencies.py:get_db_session` obtains the factory from `request.app.state.db_session_factory` and commits after successful yield. The application lifespan injects canonical `AsyncSessionLocal`. Targeted search returned the definition but no direct call site.
+- The AI components also receive the session factory directly for vector-store and ingestion persistence. These adapters must be audited at their own transaction boundaries rather than treated as request dependencies.
+
+### 11.2 Unit of Work call-site evidence
+
+Targeted code search for `uow_scope`, `UnitOfWork(`, and imports from the two UoW modules returned the definitions but no production constructor/call site. This is evidence of likely dormant abstractions, not proof that dynamic or external consumers do not exist. No UoW implementation should be removed or consolidated until static import/call analysis and runtime route/task coverage are complete.
+
+### 11.3 Transaction commits below route boundaries
+
+- `src/pharmaviyum/modules/auth/crud.py` commits inside `create_user`, `update_user`, and `delete_user`.
+- `src/pharmaviyum/modules/auth/routes/users.py` calls those helpers for user create/update/delete flows, while other handlers in the same router also commit directly.
+- The canonical request dependency commits after a successful yield. Thus a route/helper that explicitly commits may be followed by a second dependency-level commit on the same session. This is not, by itself, proof of data corruption; it is a redundant and potentially confusing ownership contract that should be simplified only after caller and error-path review.
+- POS receipt/checkout/payment and inventory workflows explicitly commit at business-operation boundaries while their injected session dependency also has commit-after-yield behavior. Existing workflow tests cover important rollback/idempotency cases; do not replace those explicit boundaries without preserving the tested behavior.
+
+### 11.4 Existing tests inspected
+
+| Test | Verified focus from source inspection |
+|---|---|
+| `tests/unit/db/test_repository_transaction_boundaries.py` | Generic repository add/delete flush without committing |
+| `tests/integration/test_pos_checkout.py` | Checkout, idempotency, insufficient-stock rollback, FEFO, payment settlement/failure, cancellation |
+| `tests/integration/test_inventory_movement_ledger.py` | Inventory movement journal and balance reconciliation |
+| `tests/integration/test_outbox_dispatcher.py` | Delivery, retries, ordering, lease fencing, dead-letter behavior |
+| `tests/unit/db/test_migration_config.py` | Migration credential selection and fail-closed staging/Production behavior |
+
+The test sources were inspected but not executed during this supplement. The current integration fixture creates and drops schema with `Base.metadata.create_all/drop_all`; it is a test fixture, not a production migration strategy.
+
+### 11.5 Next evidence required
+
+1. Build a complete AST-based reference inventory for all dependency wrappers, UoW classes, direct commits and session factories.
+2. Generate the actual FastAPI route table and resolve each route's database dependency by callable identity.
+3. Inspect AI vector-store and ingestion session-factory consumers, including commit/rollback boundaries.
+4. Add focused UoW and dependency tests only if those abstractions are confirmed active or retained as supported public interfaces.
+5. Decide transaction ownership per high-risk workflow before any runtime refactor.
+
+No application runtime code, schema, migration, or deployment configuration was changed for this supplement.
