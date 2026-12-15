@@ -68,7 +68,10 @@ testWithEvidence.describe('Dashboard access control', () => {
 })
 
 testWithEvidence.describe('Pharmacy dashboard', () => {
-  testWithEvidence('renders the reference dashboard with live API-backed metrics', async ({ page }) => {
+  testWithEvidence('renders the reference dashboard with live API-backed metrics', async ({ page }, testInfo) => {
+    if (testInfo.project.name === 'chromium') {
+      await page.setViewportSize({ width: 1440, height: 900 })
+    }
     let requestedPeriod: string | null = null
     let requestedPharmacyId: string | null = null
     await page.addInitScript(() => {
@@ -211,6 +214,13 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
     await expect(page.getByText('Sale completed')).toBeVisible()
     await expect(page.getByText('Amoxicillin 500mg')).toBeVisible()
     await expect(page.getByText('New patient registered')).toBeVisible()
+
+    if (testInfo.project.name === 'chromium') {
+      const pageHasVerticalOverflow = await page.evaluate(
+        () => document.documentElement.scrollHeight > window.innerHeight
+      )
+      expect(pageHasVerticalOverflow, 'Dashboard should fit within a 1440×900 desktop viewport without page scrolling').toBe(false)
+    }
 
     await page.getByRole('combobox', { name: 'Reporting period' }).click()
     await page.getByRole('option', { name: 'Last 7 days' }).click()
