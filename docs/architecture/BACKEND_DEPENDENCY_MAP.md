@@ -367,6 +367,21 @@ The test sources were inspected but not executed during this supplement. The cur
 
 **Related tests inspected:** `tests/integration/test_pgvector_schema_migration.py`, `tests/unit/ai/test_pgvector_schema_contract.py`, and `tests/unit/ai/test_mortarium_rag_core_contracts.py`. No inspected test proves atomicity between version archival and vector upsert or retry/idempotency behavior of the active Celery ingestion worker.
 
+### 11.6 Active ingestion retry and idempotency window
+
+The active API route dispatches the Celery worker. In the worker, the source `Document` and each `Chunk` receive random UUIDs by default. `PgVectorStore.upsert()` commits rows using `ON CONFLICT (document_id, chunk_index)`. The task then deletes an object-storage source (for object-backed uploads) before updating the Redis job status to `completed`.
+
+This creates a concrete failure window:
+1. Vector rows commit successfully.
+2. The source object is deleted.
+3. The Redis completion update fails.
+4. The Celery task catches the exception and retries.
+5. The retry can no longer load the deleted source; the database already contains the chunks, but the job may eventually be marked failed.
+
+If a retry occurs after persistence but before source deletion, newly generated document/chunk UUIDs can also evade the existing `(document_id, chunk_index)` conflict key and create duplicate logical content. This is a source-level risk inferred from the inspected control flow; it was not reproduced at runtime.
+
+**Required design direction:** make ingestion completion independent of Redis availability after durable persistence; preserve source recoverability until the durable terminal state is safely recorded; and use stable idempotency identities or a durable ingestion ledger so repeated task execution converges to one logical document. Add failure-injection tests before changing the implementation.
+
 ### 11.6 Next evidence required
 
 1. Build a complete AST-based reference inventory for all dependency wrappers, UoW classes, direct commits and session factories.
