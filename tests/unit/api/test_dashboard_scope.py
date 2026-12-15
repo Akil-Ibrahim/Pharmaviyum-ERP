@@ -206,7 +206,9 @@ async def test_dashboard_summary_applies_one_pharmacy_scope_to_all_aggregates():
     assert "prescriptions.created_at <=" in prescription_month_sql
 
     patient_purchase_sql = next(
-        sql for sql in sql_statements if "count(distinct(patient_purchases.patient_id))" in sql.lower()
+        sql
+        for sql in sql_statements
+        if "count(distinct(patient_purchases.patient_id))" in sql.lower()
     )
     assert "patient_purchases.purchased_at >=" in patient_purchase_sql
     assert "patient_purchases.purchased_at <=" in patient_purchase_sql
@@ -314,7 +316,10 @@ async def test_dashboard_summary_excludes_patient_level_data():
     ]
     assert all("patient_conditions" not in sql for sql in sql_statements)
     assert all("patients.full_name" not in sql for sql in sql_statements)
-    assert any("count(distinct(patient_purchases.patient_id))" in sql.lower() for sql in sql_statements)
+    assert any(
+        "count(distinct(patient_purchases.patient_id))" in sql.lower()
+        for sql in sql_statements
+    )
 
 
 @pytest.mark.asyncio
