@@ -180,3 +180,39 @@ A file may move only when all applicable gates pass:
 6. Only then propose the first narrow file-move change.
 
 **No production source files were moved or deleted while preparing this map.**
+
+## 9. Follow-up findings: router composition and configuration authority
+
+### 9.1 Authentication routes share a namespace, but not identical operations
+
+The application factory imports `api_v1_router` from `api/v1/__init__.py` and mounts it without an additional prefix. That aggregator includes:
+- `api/v1/auth.py`, whose router prefix is `/api/v1/auth` and currently declares `POST /register`, `POST /token`, and `GET /me`.
+- `modules/auth/routes/login.py`, whose router prefix is `/auth`, mounted with an additional `/api/v1` prefix. It declares `POST /login/access-token`, `POST /refresh`, `POST /logout`, `POST /password-recovery/{email}`, and `POST /reset-password/`.
+
+These routers share the `/api/v1/auth` namespace, but the inspected route declarations do **not** show identical method/path pairs. This is therefore overlapping ownership and split authentication contracts, not proven duplicate route registration. The separate `api/v1/router.py` also constructs an `api_router` with a `/api/v1` prefix, but `main.py` mounts the aggregator from `api/v1/__init__.py`; the former appears to be an alternate composition surface and its external consumers still need to be checked.
+
+**Required action:** define one authentication API contract and one owning capability. Until then, preserve both route groups and add route-table tests that assert method, path, operation ID, dependency chain and response schema. Verify frontend callers and token compatibility before consolidation.
+
+### 9.2 Patient-purchase routes are deliberately mounted as aliases
+
+The same `patient_purchases_router` is included once at its own `/patient-purchases` prefix and once more with an additional `/api/v1` prefix. A source comment explicitly says the root path is retained while the canonical API v1 path is exposed. This is an intentional compatibility alias, not automatically a defect.
+
+**Required action:** document which path is canonical, mark the legacy path with a deprecation policy if it is truly legacy, and test both route sets until clients have migrated. Avoid removing either include without consumer evidence.
+
+### 9.3 Configuration has multiple settings authorities
+
+The inspected runtime imports show:
+- `main.py` imports `settings` from `ai.config` and uses it for environment, CORS, docs exposure, static-file requirements and server behavior.
+- `database.py` imports `settings` from the package-root `config.py` and uses it for the database URL and pool configuration.
+- The legacy auth router imports package-root `config.settings` for admin credentials.
+- The modular auth login/users modules import `core.config.settings`.
+
+All three modules instantiate their own Pydantic settings object. The root config is case-insensitive; core config explicitly sets `case_sensitive=True`; AI config is a separate aggregate with nested provider settings. This creates multiple configuration authorities and potentially inconsistent validation/defaults for the same deployment environment.
+
+**Required action:** build a field-by-field matrix (field name, env alias, default, validation, consumers, secret classification). Decide on one application settings composition root, while keeping provider-specific AI settings as typed sub-settings if appropriate. Do not merge classes blindly: first compare every field and environment alias, then add tests that prove production env parsing is stable.
+
+### 9.4 Database session ownership is currently centralized behind facades
+
+`database.py` creates the async engine, `AsyncSessionLocal` and `get_db`. `db/session.py`, `core/database.py` and `shared/core/database.py` re-export those objects. The inspected facades do not create a second engine/session factory.
+
+**Decision:** retain one engine/session owner. Standardize import paths only after consumers are inventoried; compatibility facades may be needed during a staged migration.
