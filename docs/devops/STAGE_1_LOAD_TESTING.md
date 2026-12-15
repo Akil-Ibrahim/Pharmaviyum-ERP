@@ -1,4 +1,4 @@
-# Pharmaviyum ERP/CRM — Integrated Load, Stress and Transaction Testing
+# Pharmaviyum ERP — Integrated Load, Stress and Transaction Testing
 
 ## Purpose and status
 

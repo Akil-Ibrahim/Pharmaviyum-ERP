@@ -1,4 +1,4 @@
-# Environment setup — Pharmaviyum ERP/CRM
+# Environment setup — Pharmaviyum ERP
 
 This guide describes the configuration contract for local development, the FastAPI Cloud Demo, and Ansible-managed Production on a pharmacy server. Keep secrets in local ignored files or the relevant secret manager; never commit real credentials.
 
