@@ -248,7 +248,7 @@ implemented and tested.
 ## Developer Workspace UI
 
 The authenticated Pharmaviyum frontend exposes the VERIDARIUM Developer Workspace in the
-application sidebar under Administration → Settings → Admin for developers. It is a distinct
+application sidebar as a direct child of Settings under Administration. It is a distinct
 engineering workspace, separate from pharmacy-operational navigation; it is not a fourth
 product and does not change ERP ownership of business data. Its initial routes are:
 
