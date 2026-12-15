@@ -1,7 +1,7 @@
-# Pharmaviyum — аптечная ERP/CRM-система
+# Pharmaviyum — аптечная ERP-система
 
 <p align="center">
-  <img src="assets/pharmaviyum.png" alt="Pharmaviyum Pharmacy ERP/CRM" width="100%">
+  <img src="assets/pharmaviyum.png" alt="Pharmaviyum Pharmacy ERP" width="100%">
 </p>
 
 ![Python](https://img.shields.io/badge/Python-3.15.0-blue)
@@ -12,7 +12,7 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-Pharmaviyum — специализированная ERP/CRM-платформа для аптек, объединяющая POS, отпуск лекарственных средств, управление запасами, закупки, справочник товаров и основные аптечные процессы.
+Pharmaviyum — специализированная ERP-платформа для аптек с интегрированными CRM-возможностями, объединяющая POS, отпуск лекарственных средств, управление запасами, закупки, справочник товаров и основные аптечные процессы.
 
 ## Экосистема продуктов
 

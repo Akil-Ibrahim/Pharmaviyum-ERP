@@ -5,7 +5,7 @@
 **Статус:** Живой архитектурный документ  
 **Readiness roadmap:** [English](./architecture-readiness-roadmap.en.md) · [Русский](./architecture-readiness-roadmap.ru.md)  
 **Языки:** English / Russian  
-**Проект:** Pharmaviyum CRM  
+**Продукт:** Pharmaviyum ERP  
 **Основной backend:** FastAPI  
 **Frontend:** React + Vite + TypeScript  
 **AI-слой:** Mortarium
