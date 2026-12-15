@@ -116,7 +116,26 @@ test('renders the deployed pharmacy Dashboard at desktop size', async ({ page })
     })
   })
 
+  const contextResponsePromise = page.waitForResponse((response) =>
+    response.url().includes('/api/v1/dashboard/context')
+  )
+  const summaryResponsePromise = page.waitForResponse((response) =>
+    response.url().includes('/api/v1/dashboard/summary')
+  )
+
   await page.goto('/')
+
+  const contextResponse = await contextResponsePromise
+  expect(contextResponse.status(), 'Dashboard context API response').toBe(200)
+  expect(await contextResponse.json()).toEqual({
+    pharmacies: [{ id: 42, name: 'Main Pharmacy' }],
+  })
+
+  const summaryResponse = await summaryResponsePromise
+  expect(summaryResponse.status(), 'Dashboard summary API response').toBe(200)
+  const summaryPayload = await summaryResponse.json()
+  expect(summaryPayload.sales.selected_period.revenue).toBe(24780)
+  expect(summaryPayload.sales.selected_period.days).toBe(30)
 
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
   await expect(page.getByText('Sales · Last 30 days')).toBeVisible()
