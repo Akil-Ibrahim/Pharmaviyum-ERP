@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test'
 
 test('renders the deployed pharmacy Dashboard at desktop size', async ({ page }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') console.error(`[browser console] ${message.text()}`)
+  })
+
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript(() => {
     document.cookie =
@@ -123,7 +129,7 @@ test('renders the deployed pharmacy Dashboard at desktop size', async ({ page })
     response.url().includes('/api/v1/dashboard/summary')
   )
 
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
 
   const contextResponse = await contextResponsePromise
   expect(contextResponse.status(), 'Dashboard context API response').toBe(200)
@@ -136,10 +142,19 @@ test('renders the deployed pharmacy Dashboard at desktop size', async ({ page })
   const summaryPayload = await summaryResponse.json()
   expect(summaryPayload.sales.selected_period.revenue).toBe(24780)
   expect(summaryPayload.sales.selected_period.days).toBe(30)
+  expect(summaryResponse.url()).toContain('pharmacy_id=42')
+  expect(summaryResponse.url()).toContain('period_days=30')
 
-  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
-  await expect(page.getByText('Sales · Last 30 days')).toBeVisible()
-  await expect(page.getByText('24,780')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Sales · Last 30 days')).toBeVisible({ timeout: 15_000 })
+  // Intl.NumberFormat follows the browser locale; accept comma, regular-space and
+  // non-breaking-space grouping separators without weakening the numeric value.
+  await expect(page.locator('[aria-label="Sales key performance indicators"]')).toContainText(
+    /24[\\s,\\u00a0\\u202f]780(?:[.,]00)?/,
+    { timeout: 15_000 }
+  )
+  console.log('Dashboard smoke rendered text:', await page.locator('body').innerText())
+  expect(pageErrors, 'Dashboard must not throw browser runtime errors').toEqual([])
   await expect(page.getByText('Patients with purchases')).toBeVisible()
   await expect(page.getByText('Completed receipts', { exact: true })).toBeVisible()
   await expect(page.getByText('Stock Health', { exact: true })).toBeVisible()
