@@ -188,3 +188,30 @@ Status/list queries должны быть ограничены аптекой д
 - `tests/unit/ai/test_pgvector_schema_contract.py`
 
 Связанные документы: [Документация Mortarium AI](../ai/README.ru.md), [Pipeline чанкинга](../ai/chunking-pipeline.ru.md), [AI Engineering skill](../../.agents/skills/pharmaviyum-ai-engineering/SKILL.md).
+
+## Уточнение implementation contract — независимые жизненные циклы
+
+Задание, событие публикации в broker и операция очистки исходника — три независимые state machine. Нельзя перегружать одну колонку `status`, чтобы описывать все три процесса:
+
+- **Жизненный цикл задания:** `accepted`, `queued`, `processing`, `retryable_failed`, `completed`, `terminal_failed`. Поле `stage` хранит ограниченный прогресс: `loading`, `preprocessing`, `chunking`, `embedding`, `persisting`. Если запись chunks, активация версии документа и переход задания в `completed` входят в одну PostgreSQL-транзакцию, `persisted` является внутренней вехой транзакции, а не отдельным зафиксированным состоянием задания.
+- **Жизненный цикл outbox:** `pending`, `leased`, `published` (и, если это необходимо операционно, `dead_lettered`). Состояние published означает, что broker принял попытку dispatch; оно не означает завершение ingestion job. Используйте lease expiry и стабильный event ID, чтобы сбои dispatcher и повторная публикация оставались восстанавливаемыми.
+- **Жизненный цикл очистки источника:** `pending`, `leased`, `deleted`, `retained` (либо другой явно определённый policy outcome). Повтор cleanup не должен переводить завершённое задание обратно в failed. Срок хранения определяет retention policy, а не сам факт успеха Celery task.
+
+### Контракт request idempotency
+
+API должен принимать созданный клиентом высокоэнтропийный idempotency key для каждой логической отправки и ограничивать уникальность парой `(pharmacy_id, idempotency_key)`. Клиентский повтор той же логической отправки обязан использовать прежний ключ. Дополнительно API должен сохранять canonical request fingerprint, включающий идентичность/хэш содержимого источника и параметры, влияющие на обработку (без credentials и секретов):
+
+- одна аптека + тот же ключ + тот же fingerprint → вернуть существующее задание и его текущий статус;
+- одна аптека + тот же ключ + другой fingerprint → вернуть `409 Conflict`; нельзя молча менять или повторно использовать первое задание;
+- одинаковый ключ в разных аптеках → независимые задания;
+- отсутствие ключа → либо отклонить запрос, либо явно документировать, что отправка не защищена от повторов на уровне клиента/сети. Нельзя генерировать новый серверный ключ при каждом повторе и называть это request idempotency.
+
+Для загружаемых файлов рассчитывать SHA-256 во время приёма/streaming, не создавая дополнительную неограниченную копию файла в памяти. Для URL ingestion вычислять fingerprint безопасно нормализованного URL и релевантных параметров, но не сохранять URL credentials, секреты query string или fragments. Content deduplication разных намеренных отправок остаётся отдельной политикой.
+
+### Fencing worker и видимость API
+
+Захват задания worker должен быть условным относительно текущего состояния задания и монотонно возрастающего attempt/fencing token (либо эквивалентного поколения lease). Каждая долговременная запись worker должна подтверждать владение актуальной попыткой; просроченный/stale worker не должен перезаписывать состояние новой попытки. Вызовы provider выполняются вне DB-транзакций, а fencing token повторно проверяется в финальной persistence-транзакции.
+
+Status/list endpoints должны получать pharmacy scope из авторизованного server-side membership, а не из query parameter или task payload. Platform-wide visibility должна быть отдельной, явно авторизованной и аудируемой capability; `CurrentSuperuser` сам по себе не должен неявно означать доступ ко всем аптекам, если это не закреплённая platform policy. Возвращайте только безопасную status projection — без raw source locators, URL, object keys, operational secrets и неограниченных metadata.
+
+Эти уточнения проясняют implementation contracts; они не меняют статус Proposed данного ADR и не разрешают изменения schema/runtime.
