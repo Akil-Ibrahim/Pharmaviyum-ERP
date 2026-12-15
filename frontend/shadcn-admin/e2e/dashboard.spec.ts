@@ -159,7 +159,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
             expiry_yellow: 8,
             expiry_green: 187,
           },
-          patients: { active: 3842 },
+          patients: { active: 3842, with_purchases_in_period: 76 },
           recent_activity: [
             {
               id: 'sale:1245',
@@ -293,7 +293,7 @@ testWithEvidence.describe('Pharmacy dashboard', () => {
             expiry_tracked: 0, missing_expiry: 0, expired: 0, critical_expiry: 0, warning_expiry: 0,
             extended_expiry: 0, expiry_red: 0, expiry_yellow: 0, expiry_green: 0,
           },
-          patients: { active: 0 }, recent_activity: [],
+          patients: { active: 0, with_purchases_in_period: 0 }, recent_activity: [],
         }),
       })
     })
