@@ -367,6 +367,15 @@ The test sources were inspected but not executed during this supplement. The cur
 
 **Related tests inspected:** `tests/integration/test_pgvector_schema_migration.py`, `tests/unit/ai/test_pgvector_schema_contract.py`, and `tests/unit/ai/test_mortarium_rag_core_contracts.py`. No inspected test proves atomicity between version archival and vector upsert or retry/idempotency behavior of the active Celery ingestion worker.
 
+### 11.5.1 Existing ingestion-related test coverage
+
+- `tests/unit/test_celery_broker_recovery.py` verifies bounded broker retry configuration and terminal retry exhaustion: the task remains a Celery FAILURE while terminal Redis status and parent-batch accounting are attempted.
+- `tests/integration/test_ingestion_batch_progress.py` verifies atomic/idempotent Redis parent counters when the same child result is delivered more than once. This does not establish idempotency of document or vector writes.
+- `tests/unit/ai/test_pgvector_schema_contract.py` verifies read-only pgvector schema checks; it does not exercise upsert transaction/session lifecycle.
+- No inspected test covers the active worker's successful vector commit followed by failed Redis completion update, source-object deletion followed by retry, stable document/chunk identities across retries, or document-version activation atomicity.
+
+The test files were inspected but not run in this audit.
+
 ### 11.6 Active ingestion retry and idempotency window
 
 The active API route dispatches the Celery worker. In the worker, the source `Document` and each `Chunk` receive random UUIDs by default. `PgVectorStore.upsert()` commits rows using `ON CONFLICT (document_id, chunk_index)`. The task then deletes an object-storage source (for object-backed uploads) before updating the Redis job status to `completed`.
