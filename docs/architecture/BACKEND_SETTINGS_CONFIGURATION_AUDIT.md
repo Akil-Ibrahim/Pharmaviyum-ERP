@@ -3,7 +3,7 @@
 **Status:** Source-level audit; no runtime configuration values were inspected.  
 **Reviewed revision:** `e9ccee474dea0ade1c042ec73a472188513933fb` (plus shared-core package initialization verified on the same source tree)  
 **Review date:** 2026-12-15  
-**Scope:** `src/pharmaviyum/config.py`, `core/config.py`, `ai/config.py`, their observed consumers, and the canonical database/session wiring.
+**Scope:** `src/pharmaviyum/config.py`, `core/config.py`, `shared/core/config.py`, `ai/config.py`, shared-core package initialization, their observed consumers, and the canonical database/session wiring.
 
 ## Executive summary
 
