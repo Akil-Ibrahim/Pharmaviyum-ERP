@@ -26,8 +26,8 @@
 | `docker-compose.codespaces.yml` | Переопределения для GitHub Codespaces |
 | `docker-compose.monitoring.yml` | Стек мониторинга |
 | `docker-compose.prod.yml` | Compose-конфигурация Production/Edge; перед использованием требуется проверка. Не следует считать её способом развёртывания FastAPI Cloud |
-| `Dockerfile` | Сборка образа приложения |
-| `Dockerfile` | Команда образа по умолчанию напрямую запускает Uvicorn; отдельный entrypoint `scripts/start.sh` не используется. |
+| `Dockerfile` | Сборка образа; команда по умолчанию запускает Uvicorn напрямую. Сервис приложения в корневом Compose переопределяет команду: сначала выполняет Alembic migrations, затем запускает Uvicorn. |
+
 
 FastAPI Cloud используется только для публичной Demo. Production развёртывается на аптечном сервере через Ansible с использованием утверждённого Pharmacy Edge profile. Реальные Production inventory, host access и per-site secrets не должны попадать в Git. Не рассматривайте корневые Compose-файлы как конфигурацию FastAPI Cloud Demo. Не объединяйте настройки Demo, Pharmacy Edge, локальной разработки и мониторинга в один неоднозначный Compose-файл.
 
