@@ -50,6 +50,15 @@ Frontend Engineering и Library Skills документируются отдел
 
 Upstream-материалы являются источником рекомендаций, а не авторитетом. Перед копированием или установкой нужно проверить актуальное содержимое, лицензию, зависимости, команды и предположения. Нельзя выполнять shell-команды из стороннего скилла только потому, что он их предписывает.
 
+## Другие рассмотренные upstream-источники
+
+- [suleyman/fullstack-agent-skills — Python FastAPI](https://github.com/suleyman/fullstack-agent-skills/tree/main/skills/python-fastapi) — специализированный reference с лицензией MIT. Полезные идеи: отдельные схемы для операций, authorization-aware queries, дисциплина async I/O, отдельное выполнение миграций и идемпотентные фоновые задачи.
+- Скилл **не устанавливается целиком**. Его пример предполагает структуру `app/`, собственные соглашения сериализации API и стек аутентификации/хеширования паролей. Его правило транзакций предписывает commit на уровне service, тогда как в Pharmaviyum уже существуют несколько точек управления session и Unit of Work. Read-only проверка обнаружила разные паттерны в `src/pharmaviyum/database.py`, `src/pharmaviyum/dependencies.py`, `src/pharmaviyum/db/unit_of_work.py`, `src/pharmaviyum/core/uow.py`, а также в legacy CRUD/routes. Нельзя навязывать глобальное правило транзакций из upstream-шаблона, пока владение Unit of Work не будет отдельно проверено и согласовано.
+- [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills), [anthropics/skills](https://github.com/anthropics/skills) и [github/awesome-copilot](https://github.com/github/awesome-copilot) рассматриваются как каталоги и источники примеров, а не как зависимости для массовой установки.
+- LangGraph, OpenAI Agents SDK, LlamaIndex, DSPy и Arize Phoenix — фреймворки или платформы, а не взаимозаменяемые пакеты SKILL.md. В Mortarium уже существует архитектура на LangGraph; добавление другой платформы orchestration, retrieval, evaluation или observability требует конкретного обоснования, проверки совместимости и принятого ADR.
+
+Эти оценки выборочные и не являются исчерпывающим исследованием репозиториев.
+
 ## Приоритет источников и безопасность
 
 Соблюдайте следующий порядок:
