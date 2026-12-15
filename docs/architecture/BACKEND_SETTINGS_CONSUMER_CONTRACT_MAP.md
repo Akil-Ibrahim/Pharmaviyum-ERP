@@ -7,7 +7,7 @@
 
 ## Purpose
 
-The companion configuration audit identifies three independent settings roots. This document maps the important runtime consumers and records concrete cross-root contract conflicts that must be resolved before consolidation.
+The companion configuration audit identifies four independently instantiated settings roots, including the shared-core settings object created as an import-time side effect. This document maps the important runtime consumers and records concrete cross-root contract conflicts that must be resolved before consolidation.
 
 A GitHub code-search result is an inventory aid, not proof that every dynamic access or indirect import has been found. The paths below are verified source references, not an exhaustive generated dependency graph.
 
@@ -15,6 +15,7 @@ A GitHub code-search result is an inventory aid, not proof that every dynamic ac
 
 | Concern | Settings authority currently read | Runtime consumers | Contract implication |
 |---|---|---|---|
+| Shared-core settings and logging | Shared `shared.core.config.settings` | `shared/core/__init__.py`; `shared/core/logging.py::setup_logging` | `shared.core.logging` reads `settings.LOG_LEVEL` and configures the root logger when the module is imported. This is an active configuration consumer and an import-time side effect. |
 | SQLAlchemy application engine | Root `config.settings` | `database.py`; compatibility exports in `core/database.py` and `db/session.py` | Root DB URL and pool fields govern the shared engine. Core DB defaults do not configure this engine. |
 | Shared Redis client | Root `config.settings` | `redis_client.py` | Root Redis URL, max connections and socket timeouts configure the app client. |
 | Redis health probe | Core `core.config.settings` | `core/health.py::check_redis` | Probe can target a different Redis endpoint from the shared app client when effective values differ. |
@@ -80,6 +81,7 @@ This split can be intentional because the checkpointer uses a different driver, 
 
 ## Additional implementation notes
 
+- `shared/core/__init__.py` eagerly imports the shared settings object and `shared.core.logging`. The logging module reads `settings.LOG_LEVEL` and calls `setup_logging()` at import time, configuring the process root logger. Importing a shared-core submodule can therefore trigger logging configuration as a side effect.
 - `core/database.py` re-exports the shared engine/session factory from `database.py`; core `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` and `DB_POOL_RECYCLE` are not the settings that configure that engine.
 - `main.py` uses AI settings for app-level environment/CORS/lifecycle behavior, while `/version` exposes core and root environment/debug fields as separate values. This endpoint is evidence of multiple authorities, not a guarantee that those fields are safe to expose indefinitely.
 - Root CORS middleware and AI app CORS configuration are separate surfaces. Confirm which one is actually mounted before removing either.
