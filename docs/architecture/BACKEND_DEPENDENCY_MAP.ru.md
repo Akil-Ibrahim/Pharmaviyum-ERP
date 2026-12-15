@@ -389,6 +389,8 @@ Settings classes имеют существенно разные defaults, име
 
 Если retry происходит после persistence, но до удаления source, новые случайные UUID документа/chunks также могут обойти существующий conflict key `(document_id, chunk_index)` и создать дубликат логического содержимого. Это риск, выведенный из проверенного control flow; runtime-воспроизведение не выполнялось.
 
+Проверенный `IngestionProgressTracker` хранит job JSON и batch counters в Redis с TTL по умолчанию 24 часа. Следовательно, Redis сейчас является временным хранилищем progress/status, а не durable ingestion ledger. Нельзя рассчитывать, что статус переживёт потерю Redis или истечение TTL. Если workflow требует durable recovery, audit history или reconciliation, нужен tenant-scoped PostgreSQL ingestion-job ledger, а Redis следует использовать как восстанавливаемую progress projection.
+
 **Направление исправления:** завершение ingestion не должно зависеть от доступности Redis после durable persistence; source должен оставаться доступным для восстановления до надёжной фиксации durable terminal state; повторные запуски должны сходиться к одному логическому документу через стабильные idempotency identities или durable ingestion ledger. До изменения реализации нужны failure-injection tests.
 
 ### 11.7 Что ещё требуется подтвердить
