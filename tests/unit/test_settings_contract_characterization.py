@@ -9,6 +9,7 @@ from pydantic import SecretStr
 from src.pharmaviyum.ai.config import PgVectorSettings
 from src.pharmaviyum.config import Settings as RootSettings
 from src.pharmaviyum.core.config import Settings as CoreSettings
+from src.pharmaviyum.shared.core.config import Settings as SharedCoreSettings
 
 
 def test_root_secret_alias_precedence_is_legacy_first() -> None:
@@ -64,9 +65,7 @@ def test_pgvector_dsn_prefers_explicit_alias_and_uses_libpq_normalization() -> N
             "postgresql+asyncpg://user:password@db:5432/app"
             "?sslmode=require&channel_binding=require"
         ),
-        DATABASE_URL=SecretStr(
-            "postgresql://fallback:password@db:5432/fallback"
-        ),
+        DATABASE_URL=SecretStr("postgresql://fallback:password@db:5432/fallback"),
     )
 
     normalized = settings.database_url.get_secret_value()
@@ -92,3 +91,14 @@ def test_root_database_url_uses_asyncpg_normalization() -> None:
     assert "ssl=require" in settings.DATABASE_URL
     assert "sslmode=" not in settings.DATABASE_URL
     assert "channel_binding" not in settings.DATABASE_URL
+
+
+def test_shared_core_settings_environment_names_are_case_sensitive(
+    monkeypatch,
+) -> None:
+    monkeypatch.delenv("LOG_LEVEL", raising=False)
+    monkeypatch.setenv("log_level", "DEBUG")
+
+    settings = SharedCoreSettings(_env_file=None)
+
+    assert settings.LOG_LEVEL == "INFO"
