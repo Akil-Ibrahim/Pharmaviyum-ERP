@@ -320,3 +320,49 @@ Settings classes имеют существенно разные defaults, име
 ---
 
 **Статус:** адресные выводы по зависимостям зафиксированы. В рамках этой инвентаризации production source code, authentication behavior, database schema и deployment configuration не изменялись.
+
+
+## 11. Дополнительные доказательства по транзакционным путям (2026-12-15)
+
+**Ветка, проверенная для этого дополнения:** `feat/backend-ai-engineering-skills`  
+**Метод:** read-only проверка выбранных файлов исходного кода и тестов, а также поиск по репозиторию. Это не полный AST call graph и не runtime-аудит разрешения зависимостей.
+
+### 11.1 Идентичность dependencies и обёртки
+
+- `src/pharmaviyum/shared/core/database.py:get_session` напрямую присваивается canonical-функции `database.get_db`. Импорты того же объекта функции имеют общую идентичность для FastAPI dependency overrides.
+- `src/pharmaviyum/dependencies.py:get_db` — отдельная async-generator функция, использующая canonical `AsyncSessionLocal`. Целевой поиск по коду не обнаружил импортов этой обёртки в application modules; перед признанием её неиспользуемой это нужно перепроверить.
+- `src/pharmaviyum/ai/dependencies.py:get_db_session` получает фабрику из `request.app.state.db_session_factory` и выполняет commit после успешного yield. Application lifespan передаёт туда canonical `AsyncSessionLocal`. Целевой поиск обнаружил определение, но не прямые call sites.
+- AI-компоненты также получают фабрику сессий напрямую для vector-store и ingestion persistence. Эти адаптеры нужно проверять на собственных транзакционных границах, а не считать request dependencies.
+
+### 11.2 Доказательства использования Unit of Work
+
+Целевой поиск по `uow_scope`, `UnitOfWork(` и импортам двух UoW-модулей вернул определения, но не production-конструкторы или call sites. Это свидетельство вероятно неактивных абстракций, но не доказательство отсутствия dynamic или external consumers. Нельзя удалять или объединять UoW до завершения статического анализа импортов/call sites и runtime-проверки маршрутов и задач.
+
+### 11.3 Commit ниже границы API route
+
+- `src/pharmaviyum/modules/auth/crud.py` выполняет commit внутри `create_user`, `update_user` и `delete_user`.
+- `src/pharmaviyum/modules/auth/routes/users.py` вызывает эти helpers в сценариях создания, обновления и удаления пользователя; другие handlers этого router также выполняют commit напрямую.
+- Canonical request dependency выполняет commit после успешного yield. Поэтому route/helper, который уже сделал явный commit, может получить второй commit на том же session при завершении dependency. Само по себе это не доказывает повреждение данных; это избыточный и потенциально запутанный контракт владения транзакцией. Упрощать его можно только после проверки всех callers и error paths.
+- POS receipt/checkout/payment и inventory workflows явно фиксируют транзакции на границе бизнес-операции, при этом injected session dependency также имеет commit-after-yield поведение. Существующие workflow tests покрывают важные rollback/idempotency сценарии; нельзя убирать явные границы без сохранения проверенного поведения.
+
+### 11.4 Проверенные тесты
+
+| Тест | Подтверждённая по исходникам область |
+|---|---|
+| `tests/unit/db/test_repository_transaction_boundaries.py` | Generic repository выполняет flush для add/delete, не выполняя commit |
+| `tests/integration/test_pos_checkout.py` | Checkout, idempotency, rollback при нехватке stock, FEFO, settlement/failure оплаты, cancellation |
+| `tests/integration/test_inventory_movement_ledger.py` | Журнал inventory movements и сверка балансов |
+| `tests/integration/test_outbox_dispatcher.py` | Доставка, retry, порядок событий, lease fencing, dead-letter |
+| `tests/unit/db/test_migration_config.py` | Выбор migration credentials и fail-closed поведение для staging/Production |
+
+Исходники тестов были просмотрены, но в рамках этого дополнения они не запускались. Текущая integration fixture создаёт и удаляет схему через `Base.metadata.create_all/drop_all`; это тестовая fixture, а не production-стратегия миграций.
+
+### 11.5 Что ещё требуется подтвердить
+
+1. Построить полный AST-based reference inventory для всех dependency wrappers, UoW-классов, прямых commit и session factories.
+2. Сгенерировать фактическую FastAPI route table и определить database dependency каждого route по идентичности callable.
+3. Проверить consumers session factory в AI vector-store и ingestion, включая commit/rollback boundaries.
+4. Добавлять отдельные UoW/dependency tests только если эти абстракции подтверждены как активные или сохраняются как поддерживаемые публичные интерфейсы.
+5. Определить transaction ownership для каждого критичного workflow до любого runtime-рефакторинга.
+
+Для этого дополнения не изменялись application runtime code, схема БД, миграции или deployment-конфигурация.
