@@ -4,6 +4,27 @@
 
 Этот каталог — центральный индекс инженерной документации Pharmaviyum ERP/CRM. Здесь собраны архитектура, AI/RAG, разработка, эксплуатация, развёртывание и Pharmacy Edge. Общие правила единой правды, доказательности, границ Demo/Production и синхронизации переводов описаны в [Политике документации](./DOCUMENTATION_GOVERNANCE.md).
 
+## Быстрый маршрут по задаче
+
+Выберите маршрут, который соответствует вашей работе. Таблица ниже — полный каталог; эти короткие последовательности задают рекомендуемый порядок чтения.
+
+| Если вам нужно… | Читайте в таком порядке |
+|---|---|
+| Подключиться к проекту | [Обзор репозитория](../README.ru.md) → [Настройка окружения](./guides/ENVIRONMENT_SETUP.ru.md) → [Разработка и тестирование](./guides/DEVELOPMENT_AND_TESTING.ru.md) → [Руководство по тестированию](./guides/TESTING.ru.md) |
+| Понять аптечную предметную область | [Экосистема продуктов](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) → [Аптечный процесс](./workflows/pharmacy-workflow.ru.md) → [Трассировка процессов](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.ru.md) |
+| Разобраться в архитектуре | [Контекст системы](./architecture/system-context.ru.md) → [Архитектурное видение](./architecture/pharmaviyum-architecture.ru.md) → [Индекс ADR](./adr/README.ru.md) → [Дорожная карта архитектурной готовности](./architecture/architecture-readiness-roadmap.ru.md) |
+| Изменять backend или frontend | [Инженерный справочник](./ENGINEERING_HANDBOOK.ru.md) → [Технологический стек](./technology-stack.ru.md) → соответствующие [стандарты frontend-разработки](./development/FRONTEND_ENGINEERING_STANDARDS.md) и [руководство по тестированию](./guides/TESTING.ru.md) |
+| Работать с Mortarium AI | [Проектирование AI/LLM-системы](./ai/AI_LLM_SYSTEM_DESIGN.ru.md) → [Архитектура Mortarium](./ai/MORTARIUM_AI_ARCHITECTURE.ru.md) → [Изоляция сессий пациентов](./ai/patient-session-isolation.ru.md) → [Оценка RAG](./ai/ragas-pharmaceutical-evaluation.ru.md) |
+| Развёртывать или эксплуатировать систему | [Границы Production/Demo](./deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.ru.md) → выберите **Demo** ([руководство FastAPI Cloud](./deployment/FASTAPI_CLOUD.ru.md)) или **Production** ([развёртывание Pharmacy Edge через Ansible](./devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.ru.md)) → [Эксплуатация Production](./operations/PRODUCTION_OPERATIONS_RUNBOOK.ru.md) |
+
+## Как читать статусы и доказательства
+
+- **Код и конфигурация** показывают, что существует в проверяемой ревизии. Тесты и результаты CI для конкретного commit показывают, что именно проверено.
+- **ADR** фиксируют архитектурные решения и их статус. Статус Accepted сам по себе не доказывает полную реализацию или готовность к Production.
+- **Аудиты, дорожные карты и отчёты о готовности** привязаны к ревизии или дате. Считайте их выводы историческими, пока они не сверены с текущей веткой и runtime.
+- **Demo и Production — разные границы доверия и развёртывания.** Инструкции FastAPI Cloud в этом репозитории относятся только к Demo; Production использует утверждённый путь Pharmacy Edge/Ansible.
+- Если документ противоречит коду, утверждённой конфигурации окружения или проверенным доказательствам, следуйте [политике документации](./DOCUMENTATION_GOVERNANCE.md), зафиксируйте расхождение и исправьте документ. Не выбирайте трактовку наугад.
+
 ## С чего начать
 
 | Раздел | Русская версия | Английский оригинал | Содержание |
