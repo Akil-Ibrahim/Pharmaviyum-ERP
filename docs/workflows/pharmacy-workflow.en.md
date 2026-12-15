@@ -148,6 +148,8 @@ Patient-related operations must respect:
 
 Prescription workflows should validate the information required by the applicable business and regulatory rules before dispensing.
 
+**Implementation boundary (source audit):** the current POS `Sale` aggregate has no patient reference, and checkout does not accept a patient or prescription association. The pharmacist-facing patient-history read API is a separate capability; it does not establish a patient-linked sale or prescription dispense. Patient/prescription-to-sale linkage is specified as proposed work in [P0.2 — Patient, Prescription and Dispensing Domain Contract](../architecture/P0_2_PRESCRIPTION_DISPENSING_DOMAIN_CONTRACT.md). Do not describe prescription dispensing as implemented until that contract's implementation and acceptance gates are satisfied.
+
 The system should distinguish:
 
 - OTC sale;
@@ -164,6 +166,8 @@ The target-state pharmacist workflow is:
 Current implemented POS boundary: the active workspace supports product search, lot lookup, cart review and cash checkout. The checkout transaction allocates `Inventory` lots and writes sale/payment/movement records. Patient/prescription linkage is not implemented; Card/Online choices are disabled in the current UI. Do not read the target-state sequence above as evidence that the full dispensing workflow is already available. See the [workflow implementation traceability matrix](./PHARMACY_WORKFLOW_TRACEABILITY.md).
 
 A sale should have a deterministic lifecycle.
+
+The sequence below is the **target business workflow**, not a statement that every step is currently integrated. In the inspected baseline, POS checkout supports the sale/payment/inventory transaction, but patient and prescription linkage is not implemented. Treat steps involving patient/prescription attachment and automatic patient-history updates as requirements until the P0.2 contract is implemented and verified.
 
 A typical successful transaction:
 
@@ -374,6 +378,8 @@ Payment workflows should distinguish:
 - reconciliation result.
 
 Payment completion must be deterministic and must not depend on Mortarium.
+
+**Implementation status:** a complete cashier-shift lifecycle (opening float, cash movements, reconciliation, close and handover) is not established by the current source audit. Treat the lifecycle above as a domain requirement, not an available POS capability, until its API/UI, persistence, authorization and reconciliation tests are evidenced.
 
 ## 18. Audit & Compliance
 
