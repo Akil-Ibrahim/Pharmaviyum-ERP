@@ -8,7 +8,7 @@
 **Продукт:** Pharmaviyum ERP  
 **Основной backend:** FastAPI  
 **Frontend:** React + Vite + TypeScript  
-**AI-слой:** Mortarium
+**AI-слой:** Mortarium AI
 
 ---
 
