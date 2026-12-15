@@ -9,6 +9,7 @@ This directory contains project-owned skills and selectively installed upstream 
 | Skill | Use it for |
 |---|---|
 | [Backend Engineering](./pharmaviyum-backend-engineering/SKILL.md) | Python, FastAPI, SQLAlchemy, PostgreSQL, Redis, APIs, pharmacy workflows and backend production readiness |
+| [Database Engineering](./pharmaviyum-database-engineering/SKILL.md) | Session lifecycle, transaction ownership, PostgreSQL, Alembic migrations, connection pools and database-backed jobs |
 | [AI Engineering — Mortarium](./pharmaviyum-ai-engineering/SKILL.md) | LangGraph, LLM, RAG, memory, checkpoints, MCP tools, evaluation, AI security and observability |
 | [Codebase Design](./pharmaviyum-codebase-design/SKILL.md) | Module ownership, interfaces, seams, dependency direction and architectural refactoring |
 | [Test-Driven Development](./pharmaviyum-tdd/SKILL.md) | Red-green-refactor, regression tests, public seams and risk-based coverage |
