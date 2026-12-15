@@ -1,21 +1,22 @@
 # Backend Settings Configuration Audit
 
 **Status:** Source-level audit; no runtime configuration values were inspected.  
-**Reviewed revision:** `e9ccee474dea0ade1c042ec73a472188513933fb`  
+**Reviewed revision:** `e9ccee474dea0ade1c042ec73a472188513933fb` (plus shared-core package initialization verified on the same source tree)  
 **Review date:** 2026-12-15  
-**Scope:** `src/pharmaviyum/config.py`, `core/config.py`, `ai/config.py`, their observed consumers, and the canonical database/session wiring.
+**Scope:** `src/pharmaviyum/config.py`, `core/config.py`, `shared/core/config.py`, `ai/config.py`, shared-core package initialization, their observed consumers, and the canonical database/session wiring.
 
 ## Executive summary
 
-The backend currently has three independently instantiated Pydantic Settings roots:
+The backend currently has four independently instantiated Pydantic Settings contexts:
 
 | Settings root | Environment parsing | Primary observed responsibility |
 |---|---|---|
 | `src.pharmaviyum.config.settings` | `.env`; case-insensitive; unknown fields ignored | Canonical SQLAlchemy engine, legacy authentication, Redis client, selected middleware and scripts |
 | `src.pharmaviyum.core.config.settings` | `.env`; case-sensitive; unknown fields ignored | Modular authentication/security, email configuration, selected AI/RAG and core services |
+| `src.pharmaviyum.shared.core.config.settings` | `.env`; case-sensitive; unknown fields ignored | Shared-core settings object, eagerly instantiated by `shared/core/__init__.py` as a package import side effect; no direct field reads found in inspected consumers |
 | `src.pharmaviyum.ai.config.settings` | `.env`; case-insensitive; unknown fields ignored | FastAPI application lifecycle/configuration and AI provider, RAG, MCP and telemetry configuration |
 
-These are not aliases for one configuration object. Each module constructs its own `Settings()` / `AISettings()` at import time. A single process can therefore hold different values for environment, secret, database URL, Redis URL, CORS and token lifetime.
+These are not aliases for one configuration object. Each settings module constructs its own `Settings()` / `AISettings()` at import time. In addition, importing `src.pharmaviyum.shared.core.*` executes `shared/core/__init__.py`, which imports and re-exports `shared.core.config.settings` before loading the requested submodule. A single process can therefore hold different values for environment, secret, database URL, Redis URL, CORS and token lifetime.
 
 **Do not consolidate or rename these settings in a mechanical refactor.** First establish the effective environment contract, map every field consumer and preserve authentication, database and AI behavior with tests.
 
@@ -45,23 +46,30 @@ Do not infer the effective Production values from these defaults. Environment va
 - `ai.dependencies`, monitoring, OpenTelemetry and RAG ingestion consume AI settings for provider selection, credentials, model routing, vector dimensions, RAG controls and telemetry.
 - Core settings are consumed by modular auth/security, email delivery, selected rate limiting, AI API/session-memory/RAG behavior, Celery configuration and other core services.
 - The root settings are also consumed by the canonical database engine, Redis client, legacy auth, WebSocket auth, selected middleware and operational scripts.
-- The health/version endpoint imports all three roots and exposes three separate environment/debug views. This is useful evidence that the roots are not currently unified; it is not proof that their values agree.
+- The health/version endpoint explicitly imports the root, core and AI roots and exposes three separate environment/debug views; shared-core settings are separately instantiated through package initialization. This is useful evidence that the roots are not currently unified; it is not proof that their values agree.
 
 ## Material differences in code defaults
 
-| Concern | Root settings | Core settings | AI settings |
-|---|---|---|---|
-| Case sensitivity | Insensitive | Sensitive | Insensitive |
-| Environment field | `ENVIRONMENT`, string | `ENVIRONMENT`, enum | `environment`, literal |
-| DB URL | Local Docker-style default | Localhost default; not used by the canonical engine alias | Nested PgVector DSN, default localhost |
-| DB pool | 5 / overflow 5 / timeout 30s / recycle 1800s | 20 / overflow 10 / recycle 3600s; not used by canonical engine alias | No application pool |
-| Redis URL | `redis://redis:6379/0` | `redis://localhost:6379/0` | Nested AI Redis default `redis://localhost:6379/0` |
-| JWT algorithm | `JWT_ALGORITHM` | `ALGORITHM` | Not the primary auth authority |
-| Access-token lifetime | 1,440 minutes | 60 minutes | — |
-| Refresh-token lifetime | 30 days | 7 days | — |
-| CORS | `ALLOWED_ORIGINS` | `CORS_ORIGINS` | `cors_origins` |
+| Concern | Root settings | Core settings | Shared-core settings | AI settings |
+|---|---|---|---|---|
+| Case sensitivity | Insensitive | Sensitive | Sensitive | Insensitive |
+| Environment field | `ENVIRONMENT`, string | `ENVIRONMENT`, enum | `ENVIRONMENT`, enum | `environment`, literal |
+| DB URL | Local Docker-style default | Localhost default; not used by canonical engine | Localhost default; not used by canonical engine | Nested PgVector DSN, localhost default |
+| DB pool | 5 / overflow 5 / timeout 30s / recycle 1800s | 20 / overflow 10 / recycle 3600s; not used by canonical engine | 20 / overflow 10; not used by canonical engine | No application pool |
+| Redis URL | `redis://redis:6379/0` | `redis://localhost:6379/0` | `redis://localhost:6379/0` | Nested AI Redis default `redis://localhost:6379/0` |
+| JWT algorithm | `JWT_ALGORITHM` | `ALGORITHM` | `ALGORITHM` | Not the primary auth authority |
+| Access-token lifetime | 1,440 minutes | 60 minutes | 60 minutes | — |
+| Refresh-token lifetime | 30 days | 7 days | Not defined | — |
+| CORS | `ALLOWED_ORIGINS` | `CORS_ORIGINS` | `CORS_ORIGINS` | `cors_origins` |
 
 These are source defaults only. They are not a report of deployed environment variables or current Production runtime values.
+
+## Shared-core settings: import-time instantiation
+
+- `src/pharmaviyum/shared/core/__init__.py` imports and re-exports `.config.settings` before importing the shared database facade and other package members.
+- Python executes a package initializer before loading a requested submodule. Therefore, importing `src.pharmaviyum.shared.core.database` also instantiates `shared.core.config.Settings()`.
+- This is an import-time side effect, not evidence that the shared settings values are authoritative. No direct field reads from this settings object were found in the inspected consumers.
+- Do not remove `shared/core/config.py` until package initialization and any compatibility imports are deliberately migrated and tested.
 
 ## Configuration hazards and verification gaps
 
@@ -94,6 +102,7 @@ These are source defaults only. They are not a report of deployed environment va
 
 - `src/pharmaviyum/config.py`
 - `src/pharmaviyum/core/config.py`
+- `src/pharmaviyum/shared/core/config.py` and `src/pharmaviyum/shared/core/__init__.py`
 - `src/pharmaviyum/ai/config.py`
 - `src/pharmaviyum/database.py`, `core/database.py`, `db/session.py`
 - `src/pharmaviyum/main.py`, `api/v1/endpoints/health.py`
