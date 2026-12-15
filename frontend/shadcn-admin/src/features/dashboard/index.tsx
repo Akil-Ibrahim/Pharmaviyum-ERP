@@ -505,9 +505,6 @@ export function Dashboard() {
   })
   const summary = dashboardQuery.data
   const stockHealth = summary?.inventory.stock_health_pct ?? null
-  const expiryRisk = summary?.inventory.expiry_health_pct === null || summary?.inventory.expiry_health_pct === undefined
-    ? null
-    : Math.max(0, 100 - summary.inventory.expiry_health_pct)
 
   return (
     <Main>
@@ -657,10 +654,10 @@ export function Dashboard() {
             footer='Median coverage based on recent POS pack demand'
           />
           <RingMetric
-            title='Expiry-Risk Share'
-            value={expiryRisk === null ? '—' : `${formatNumber(expiryRisk, 1)}%`}
-            unit='At risk'
-            percent={expiryRisk}
+            title='Expiry Profile'
+            value={formatNumber((summary?.inventory.expiry_tracked ?? 0) + (summary?.inventory.missing_expiry ?? 0))}
+            unit='Lots'
+            percent={null}
             tone='amber'
             segments={[
               { value: summary?.inventory.expiry_red ?? 0, color: 'var(--destructive)' },
@@ -674,7 +671,7 @@ export function Dashboard() {
               { label: 'Healthy expiry', value: formatNumber(summary?.inventory.expiry_green), color: 'var(--chart-2)' },
               { label: 'Missing expiry date', value: formatNumber(summary?.inventory.missing_expiry), color: 'var(--muted-foreground)' },
             ]}
-            footer='Risk share is derived from tracked expiry records'
+            footer='Distribution includes lots with missing expiry dates'
           />
         </section>
 
