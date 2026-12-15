@@ -2,7 +2,7 @@
 
 [English](./repository-structure.md) · [Русский](./repository-structure.ru.md)
 
-This document defines the current repository layout and the ownership rules for new files. It is intentionally descriptive: directory moves must be performed separately with all CI, Docker, deployment, tooling, and documentation references updated in the same change.
+This document defines the current repository layout and the ownership rules for new files. For the proposed future-state tree and staged migration plan, see [Repository Target Structure](./REPOSITORY_TARGET_STRUCTURE.md). It is intentionally descriptive: directory moves must be performed separately with all CI, Docker, deployment, tooling, and documentation references updated in the same change.
 
 ## Application code
 
@@ -26,8 +26,8 @@ This document defines the current repository layout and the ownership rules for 
 | `docker-compose.codespaces.yml` | Codespaces-specific overrides |
 | `docker-compose.monitoring.yml` | Monitoring stack |
 | `docker-compose.prod.yml` | Production/Edge Compose definition; validate before use and do not assume it is the FastAPI Cloud Demo deployment path |
-| `Dockerfile` | Application image build |
-| `scripts/start.sh` | Container startup and migration entrypoint |
+| `Dockerfile` | Application image build; its default command starts Uvicorn directly. The root Compose application service overrides this command to run Alembic migrations before Uvicorn. |
+
 
 FastAPI Cloud is the public Demo hosting/deployment target only. Production is deployed to the pharmacy server through Ansible using the Pharmacy Edge profile. Keep real Production inventory, host access and per-site secrets outside Git. Do not treat the root Compose files as the Demo deployment configuration. Do not merge FastAPI Cloud Demo, Pharmacy Edge, local development, and monitoring settings into one ambiguous Compose file.
 
