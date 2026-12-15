@@ -3,10 +3,6 @@ import { expect, test } from '@playwright/test'
 test('renders the deployed pharmacy Dashboard at desktop size', async ({ page }) => {
   const pageErrors: string[] = []
   page.on('pageerror', (error) => pageErrors.push(error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') console.error(`[browser console] ${message.text()}`)
-  })
-
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript(() => {
     document.cookie =
@@ -153,7 +149,6 @@ test('renders the deployed pharmacy Dashboard at desktop size', async ({ page })
     /24[\s,\u00a0\u202f]780(?:[.,]00)?/,
     { timeout: 15_000 }
   )
-  console.log('Dashboard smoke rendered text:', await page.locator('body').innerText())
   expect(pageErrors, 'Dashboard must not throw browser runtime errors').toEqual([])
   await expect(page.getByText('Patients with purchases')).toBeVisible()
   await expect(page.getByText('Completed receipts', { exact: true })).toBeVisible()
