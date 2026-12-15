@@ -444,10 +444,9 @@ jobs:
           echo "Demo liveness, runtime identity, readiness, invalid-credential handling and protected POS access checks passed."
           echo "No Demo user, sale, inventory, or catalog data was created or modified by this smoke run."
 
-      # Exercise the deployed frontend in a real browser after backend rollout.
-      # Dashboard API responses are mocked by the existing UI contract test; this
-      # validates deployed JS/CSS delivery, client routing, rendering and layout
-      # without requiring or creating a Demo user or modifying Demo business data.
+      # Use a purpose-built UI contract test: the full dashboard suite also
+      # covers multi-membership and access-control scenarios outside this Demo
+      # smoke gate. This verifies the single-pharmacy Dashboard at desktop size.
       - name: Verify deployed Dashboard in Chromium
         working-directory: frontend/shadcn-admin
         env:
@@ -455,4 +454,4 @@ jobs:
         run: |
           set -euo pipefail
           bunx playwright install chromium --with-deps
-          bun run test:e2e -- e2e/dashboard.spec.ts --project=chromium
+          bun run test:e2e -- e2e/demo-dashboard-smoke.spec.ts --project=chromium
