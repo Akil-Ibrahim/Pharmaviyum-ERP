@@ -15,7 +15,7 @@
 
 | Область | Используемый корень настроек | Runtime-потребители | Следствие для контракта |
 |---|---|---|---|
-| Объект настроек shared-core | Shared `shared.core.config.settings` | `shared/core/__init__.py` eagerly импортирует и экспортирует объект настроек до загрузки shared-core submodules | Создание при импорте подтверждено; прямых чтений полей в проверенных потребителях не найдено. Сохраняйте import contract до проверки совместимости. |
+| Настройки и logging shared-core | Shared `shared.core.config.settings` | `shared/core/__init__.py`; `shared/core/logging.py::setup_logging` | `shared.core.logging` читает `settings.LOG_LEVEL` и настраивает root logger при импорте модуля. Это активный потребитель настроек и побочный эффект импорта. |
 | SQLAlchemy engine приложения | Root `config.settings` | `database.py`; compatibility exports в `core/database.py` и `db/session.py` | Общий engine управляется root DB URL и pool-параметрами. Core DB defaults его не настраивают. |
 | Общий Redis client | Root `config.settings` | `redis_client.py` | Root Redis URL, max connections и socket timeouts настраивают клиент приложения. |
 | Redis health probe | Core `core.config.settings` | `core/health.py::check_redis` | При разных effective values probe может проверять другой Redis endpoint, чем общий клиент приложения. |
@@ -81,7 +81,7 @@ Engine приложения использует root `DATABASE_URL` и asyncpg 
 
 ## Дополнительные технические замечания
 
-- `shared/core/__init__.py` eagerly импортирует `shared.core.config.settings`; поэтому импорт shared-core submodule создаёт объект настроек, даже если вызывающему коду нужен только submodule. Прямых чтений полей в проверенных потребителях не найдено.
+- `shared/core/__init__.py` eagerly импортирует shared settings object и `shared.core.logging`. Logging-модуль читает `settings.LOG_LEVEL` и вызывает `setup_logging()` при импорте, настраивая root logger процесса. Поэтому импорт shared-core submodule может иметь побочный эффект в виде конфигурации logging.
 - `core/database.py` экспортирует общий engine/session factory из `database.py`; core `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` и `DB_POOL_RECYCLE` не настраивают этот engine.
 - `main.py` использует AI settings для environment/CORS/lifecycle приложения, а `/version` показывает core и root environment/debug как отдельные значения. Это доказательство нескольких authorities, а не гарантия, что эти поля безопасно раскрывать бессрочно.
 - Root CORS middleware и AI app CORS configuration — разные поверхности. Перед удалением любой из них необходимо проверить, какая реально подключена.
