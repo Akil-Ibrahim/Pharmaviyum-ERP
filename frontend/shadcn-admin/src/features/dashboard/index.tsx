@@ -507,7 +507,7 @@ export function Dashboard() {
   const stockHealth = summary?.inventory.stock_health_pct ?? null
 
   return (
-    <Main>
+    <Main fixed>
       <div className='pharmaviyum-dashboard'>
         <header className='dashboard-header dashboard-layout-full'>
           <div>
