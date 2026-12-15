@@ -232,7 +232,8 @@
 /* Desktop operations overview: keep the complete dashboard in the available app viewport. */
 @media (min-width: 1280px) and (min-height: 800px) {
   .pharmaviyum-dashboard {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
+    height: 100%;
     min-height: 0;
     grid-template-rows: auto auto minmax(0, 1.1fr) auto minmax(0, 1fr) auto;
     gap: 0.5rem;
