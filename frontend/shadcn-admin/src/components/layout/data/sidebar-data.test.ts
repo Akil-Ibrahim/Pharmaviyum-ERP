@@ -95,7 +95,9 @@ describe('Pharmaviyum sidebar navigation', () => {
         url: '/developer',
       })
     )
-    expect(settings?.items?.some((entry) => entry.title === 'Admin for developers')).toBe(false)
+    expect(
+      settings?.items?.some((entry) => entry.title === 'Admin for developers')
+    ).toBe(false)
   })
 
   it('gives every nested sidebar destination a route and keeps every item enabled', () => {
