@@ -367,6 +367,7 @@ These questions must be answered from source, tests, workflow configuration and 
 
 ## 11. Related canonical documents
 
+- [Backend Dependency Map](./BACKEND_DEPENDENCY_MAP.md)
 - [Repository structure](./repository-structure.md)
 - [Documentation Governance](../DOCUMENTATION_GOVERNANCE.md)
 - [Engineering Handbook](../ENGINEERING_HANDBOOK.md)
