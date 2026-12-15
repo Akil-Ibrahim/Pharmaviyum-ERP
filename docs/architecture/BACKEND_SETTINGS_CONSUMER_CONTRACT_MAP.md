@@ -7,7 +7,7 @@
 
 ## Purpose
 
-The companion configuration audit identifies three independent settings roots. This document maps the important runtime consumers and records concrete cross-root contract conflicts that must be resolved before consolidation.
+The companion configuration audit identifies four independently instantiated settings roots, including the shared-core settings object created as an import-time side effect. This document maps the important runtime consumers and records concrete cross-root contract conflicts that must be resolved before consolidation.
 
 A GitHub code-search result is an inventory aid, not proof that every dynamic access or indirect import has been found. The paths below are verified source references, not an exhaustive generated dependency graph.
 
@@ -15,7 +15,7 @@ A GitHub code-search result is an inventory aid, not proof that every dynamic ac
 
 | Concern | Settings authority currently read | Runtime consumers | Contract implication |
 |---|---|---|---|
-| SQLAlchemy application engine | Root `config.settings` | `database.py`; compatibility exports in `core/database.py` and `db/session.py` | Root DB URL and pool fields govern the shared engine. Core DB defaults do not configure this engine. |
+| Shared-core settings object | Shared `shared.core.config.settings` | `shared/core/__init__.py` eagerly imports and re-exports the settings object before loading shared-core submodules | Import-time instantiation is confirmed; no direct field reads were found in reviewed consumers. Preserve the import contract until compatibility is tested. |\n| SQLAlchemy application engine | Root `config.settings` | `database.py`; compatibility exports in `core/database.py` and `db/session.py` | Root DB URL and pool fields govern the shared engine. Core DB defaults do not configure this engine. |
 | Shared Redis client | Root `config.settings` | `redis_client.py` | Root Redis URL, max connections and socket timeouts configure the app client. |
 | Redis health probe | Core `core.config.settings` | `core/health.py::check_redis` | Probe can target a different Redis endpoint from the shared app client when effective values differ. |
 | Celery ingestion broker/backend | Core `core.config.settings` | `ai/mortarium_rag/ingestion/celery_app.py` | Worker broker can target a different Redis endpoint from the app Redis client. |
@@ -80,7 +80,7 @@ This split can be intentional because the checkpointer uses a different driver, 
 
 ## Additional implementation notes
 
-- `core/database.py` re-exports the shared engine/session factory from `database.py`; core `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` and `DB_POOL_RECYCLE` are not the settings that configure that engine.
+- `shared/core/__init__.py` eagerly imports `shared.core.config.settings`; importing a shared-core submodule therefore constructs this settings object even when the caller only needs the submodule. No direct field reads were found in reviewed consumers.\n- `core/database.py` re-exports the shared engine/session factory from `database.py`; core `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` and `DB_POOL_RECYCLE` are not the settings that configure that engine.
 - `main.py` uses AI settings for app-level environment/CORS/lifecycle behavior, while `/version` exposes core and root environment/debug fields as separate values. This endpoint is evidence of multiple authorities, not a guarantee that those fields are safe to expose indefinitely.
 - Root CORS middleware and AI app CORS configuration are separate surfaces. Confirm which one is actually mounted before removing either.
 - The AI settings tree contains nested provider-specific configuration. Keep provider API keys as `SecretStr` and never serialize settings objects into logs or diagnostics.
