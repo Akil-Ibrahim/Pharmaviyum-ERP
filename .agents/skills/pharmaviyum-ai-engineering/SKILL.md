@@ -102,6 +102,7 @@ Identify the exact state fields and which component owns each one. Minimize dupl
 - Use stable source/job/document/chunk identities or a durable idempotency record so a retry after a successful database commit cannot create a second logical document. Random UUIDs generated anew on every retry are not an idempotency strategy.
 - Do not delete the only recoverable source object before the durable ingestion outcome is recorded. A Redis progress/status failure after vector persistence must not turn a completed database write into a retry that can no longer read its source.
 - Keep vector persistence, document-version activation, deduplication, and job terminal-state transitions consistent. If they cannot share one database transaction, define an explicit staged/compensating/reconciliation protocol.
+- Treat Redis progress as an expiring operational projection, not the only durable record of ingestion intent or outcome. The current `IngestionProgressTracker` defaults to a 24-hour TTL. If retries, auditability, recovery, or reconciliation must survive Redis loss/expiry, persist the ingestion job and its state transitions in PostgreSQL and rebuild/update Redis as a projection.
 - Verify the canonical ingestion entry point before adding or reviving alternate orchestrators.
 - Test retrieval relevance and security separately: a relevant result is not proof of correct authorization.
 - Do not change chunking, embedding models, dimensions, ranking, filters, or index schemas without compatibility analysis and evaluation evidence.
@@ -129,6 +130,7 @@ Before changing either path, add deterministic failure-injection tests for:
 3. retry after persistence uses stable identities and does not duplicate chunks;
 4. archival succeeds, embedding/upsert fails, previous active version remains retrievable or is restored;
 5. concurrent ingestion of the same source/tenant does not assign conflicting versions.
+6. Redis progress data expires or becomes unavailable after durable job state is committed; recovery reconstructs the operational view without repeating a completed vector write.
 
 Do not refactor the worker, vector store, or version manager until these tests and the current call graph are reviewed.
 
