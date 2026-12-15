@@ -378,3 +378,43 @@ modules/<capability>/
 ---
 
 **Решение по аудиту:** исходные выводы зафиксированы; рефакторинг реализации ожидает инвентаризации зависимостей, рассмотрения ADR и явного утверждения.
+
+## 12. Исходное состояние исполняемых архитектурных проверок
+
+В репозитории уже есть точечные архитектурные и authentication regression tests. Само наличие тестов полезно, но фактическую защиту при каждом изменении определяют их расположение и включение в CI.
+
+| Проверка | Текущее расположение | Что проверяет | Видимость в изученном CI workflow |
+|---|---|---|---|
+| Зависимость PatientService от port | `tests/unit/test_architecture_boundaries.py` | Аннотация параметра конструктора указывает на `PatientRepositoryPort` | Входит в `pytest tests/unit/ -m unit` |
+| Владение ERP adapter | Тот же файл | `ERPAdapter` объявлен в application ports | Входит в unit job |
+| Поведение tenant context | Тот же файл | Отсутствующий tenant отклоняется; вложенный context восстанавливает родительский | Входит в unit job |
+| OpenAPI-контракт активной authentication | `tests/unit/test_active_auth_routes.py` | Маршруты password recovery/reset существуют; случайный двойной API prefix отсутствует | Входит в unit job |
+| Повторное использование reset token и обработка ошибок | Тот же файл | Отклонение повторного токена, claim до обновления и освобождение claim после DB failures | Входит в unit job |
+| Границы AI/RAG | `tests/architecture/test_ai_rag_boundaries.py` | Orchestrator не импортирует выбранные concrete infrastructure и CRM modules | **Не выбирается** изученными CI-командами |
+
+### 12.1 Пробел в enforcement
+
+Изученный `.github/workflows/ci.yml` запускает `pytest tests/unit/ -m unit` и `pytest tests/integration/ -m integration`, а также отдельные RAG evaluation tests. Команды, явно запускающей `tests/architecture/`, в workflow нет. Следовательно, AI/RAG boundary tests присутствуют в репозитории, но их обязательное выполнение этим workflow не подтверждено. Это вывод о выборе тестов в CI, а не свидетельство того, что тесты завершаются ошибкой.
+
+### 12.2 Рекомендуемое исправление
+
+Добавить отдельный CI step с явным запуском архитектурного набора, например:
+
+```bash
+uv run pytest tests/architecture/ -v
+```
+
+Перед включением в обязательный gate следует проверить, что каталог самодостаточен, детерминирован и совместим с CI environment. Существующие unit- и integration-команды при этом оставить без изменений. Успешный запуск нужно фиксировать с точным commit SHA; в рамках этого аудита изучены конфигурация workflow и исходники тестов, но тестовый набор не запускался.
+
+### 12.3 Ограничения текущего покрытия
+
+Изученные тесты не доказывают:
+
+- полноту runtime import graph и отсутствие import cycles;
+- полный route-to-frontend-caller contract для authentication;
+- какой из трёх settings objects фактически используется каждой deployed subsystem;
+- эквивалентность database/session compatibility facades;
+- владение transaction boundaries в inventory, dispensing и POS workflows;
+- полное покрытие tenant isolation и PHI audit для всех endpoints.
+
+Это остаётся задачами по сбору доказательств. Наличие нескольких architecture tests нельзя считать доказательством архитектурного соответствия всей системы.
