@@ -109,9 +109,22 @@ Search may use:
 - regulatory identifier;
 - ATC classification.
 
-The conceptual hierarchy is:
+The business concepts must be distinguished from the current persistence model.
 
-**DrugReference → MedicinalProduct → PharmacyProduct → Batch → Inventory**
+**Reference identity → Medicinal product → Sellable product → Pharmacy lot/balance → Stock movement history**
+
+Current repository mapping:
+
+| Business concept | Current model | Meaning and boundary |
+|---|---|---|
+| Canonical drug reference | `DrugReference` | Shared reference identity, including INN and ATC metadata; not itself a sellable SKU or proof of local authorization. |
+| Medicinal product / presentation | `MedicinalProduct` | Reference-level product presentation linked to a `DrugReference`, with strength, dosage form, route, package description and ingredient data. |
+| Sellable product / SKU | `Product` | Product record optionally linked to `MedicinalProduct`; carries SKU, barcode/GTIN, local price and legacy aggregate fields. It is not a `PharmacyProduct` entity and is not itself the authoritative pharmacy stock balance. |
+| Pharmacy lot and balance | `Inventory` | Authoritative pharmacy-scoped product/lot balance: `pharmacy_id`, `product_id`, `lot_number`, expiry, on-hand quantity and reserved quantity. This is the lot source used by POS/FEFO. |
+| Stock movement history | `InventoryMovement` | Append-only journal of on-hand/reservation changes, recorded atomically with the `Inventory` balance update. |
+| Legacy batch compatibility | `ProductBatch` | Non-pharmacy-scoped compatibility model used by historical patient-purchase/dashboard paths and seed code. It is not authoritative for POS stock, FEFO or reservations; do not treat it as the current pharmacy lot entity. |
+
+`Product.stock` and `ProductBatch.available_quantity` are legacy aggregate/compatibility values. Do not use them as the source of truth for pharmacy availability. See [the POS/catalog implementation audit](../architecture/PHARMACY_POS_CATALOG_AUDIT.md) and [ADR-0006](../adr/ADR-0006-inventory-movement-ledger.md) for current constraints and migration caveats.
 
 ### Reference and generic products
 
@@ -123,7 +136,7 @@ ATC is a classification system and is not a substitute for a complete trade-prod
 
 ## 6. Patient & Prescription
 
-A sale may be associated with a patient when the workflow requires or permits it.
+A sale may be associated with a patient in the target workflow, but the current `Sale` model has no patient reference and checkout does not accept a patient or prescription association. Patient-linked dispensing is a proposed P0.2 domain extension, not an implemented POS capability. See [the P0.2 prescription/dispensing domain contract](../architecture/P0_2_PRESCRIPTION_DISPENSING_DOMAIN_CONTRACT.md).
 
 Patient-related operations must respect:
 
@@ -144,9 +157,11 @@ The system should distinguish:
 
 ## 7. POS / Sale Workflow
 
-The primary POS workflow is:
+The target-state pharmacist workflow is:
 
-**Search → Product → Batch → Expiry → FEFO → Patient / Prescription → Cart → Payment → Receipt → Inventory → History → Audit**
+**Search → Sellable Product → Eligible Pharmacy Lot → FEFO → Patient / Prescription validation (when required) → Cart → Payment → Receipt → Inventory Movement → History → Audit**
+
+Current implemented POS boundary: the active workspace supports product search, lot lookup, cart review and cash checkout. The checkout transaction allocates `Inventory` lots and writes sale/payment/movement records. Patient/prescription linkage is not implemented; Card/Online choices are disabled in the current UI. Do not read the target-state sequence above as evidence that the full dispensing workflow is already available. See the [workflow implementation traceability matrix](./PHARMACY_WORKFLOW_TRACEABILITY.md).
 
 A sale should have a deterministic lifecycle.
 
