@@ -168,6 +168,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 aria-label='Help'
                 title='Help'
                 className={headerActionClassName}
+                style={headerActionStyle}
               >
                 <CircleHelp className='size-4' />
               </Button>
@@ -201,7 +202,9 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               <button
                 type='button'
                 aria-label='Open profile menu'
-                className={cn('group flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors outline-none hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]')}
+                className={cn(
+                  'group flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors outline-none hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+                )}
                 style={headerActionStyle}
               >
                 <Avatar
@@ -210,7 +213,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 >
                   <AvatarImage src={avatarUrl} alt={fullName} />
                   <AvatarFallback
-                    className='bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] text-xs font-semibold'
+                      className='bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] text-xs font-semibold'
                     style={{ color: headerActionColor, '--header-action-color': headerActionColor } as React.CSSProperties}
                   >
                     {initials}
