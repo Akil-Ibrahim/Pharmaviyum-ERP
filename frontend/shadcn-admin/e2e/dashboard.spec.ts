@@ -74,7 +74,7 @@ testWithEvidence.describe('Dashboard placeholder', () => {
 
     const legacyDashboardRequests: string[] = []
     page.on('request', (request) => {
-      if (/\\/api\\/v1\\/dashboard\\/(context|summary)/.test(request.url())) {
+      if (/\/api\/v1\/dashboard\/(context|summary)/.test(request.url())) {
         legacyDashboardRequests.push(request.url())
       }
     })
