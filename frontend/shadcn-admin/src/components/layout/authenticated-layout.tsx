@@ -45,7 +45,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
                 variant='outline'
                 aria-label='Toggle navigation sidebar'
                 title='Toggle navigation sidebar'
-                className='max-md:scale-125'
+                className='max-md:scale-125 border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:ring-red-500/50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300'
               />
               <Separator orientation='vertical' className='h-6' />
             </Header>
