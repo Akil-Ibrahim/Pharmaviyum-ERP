@@ -229,15 +229,14 @@
 }
 
 
-/* Desktop operations overview: keep the complete dashboard in the available app viewport. */
+/* Keep the app shell fixed while the Dashboard content scrolls naturally. */
 @media (min-width: 1280px) and (min-height: 800px) {
   .pharmaviyum-dashboard {
-    flex: 1 1 0%;
-    height: 100%;
-    min-height: 0;
-    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
-    gap: 0.5rem;
-    overflow: hidden;
+    flex: 0 0 auto;
+    min-height: min-content;
+    grid-template-rows: none;
+    gap: 0.65rem;
+    overflow: visible;
   }
 
   .pharmaviyum-dashboard .dashboard-header {
@@ -259,23 +258,16 @@
   .pharmaviyum-dashboard .dashboard-rings-grid,
   .pharmaviyum-dashboard .dashboard-pipeline-grid,
   .pharmaviyum-dashboard .dashboard-bottom-grid {
-    min-height: 0;
     gap: 0.5rem;
-  }
-
-  .pharmaviyum-dashboard .dashboard-bottom-grid {
-    height: 100%;
   }
 
   .pharmaviyum-dashboard .dashboard-metric-card,
   .pharmaviyum-dashboard .dashboard-panel-card {
-    height: 100%;
     min-height: 0;
   }
 
   .pharmaviyum-dashboard .dashboard-metric-card [data-slot='card-content'] {
     min-height: 0;
-    height: 100%;
     padding: 0.65rem 0.75rem;
   }
 
@@ -366,7 +358,7 @@
     padding: 0.15rem 0.75rem 0.55rem;
   }
 
-  .pharmaviyum-dashboard .dashboard-bottom-grid > .dashboard-panel-card [data-slot='card-content'] > div.h-\[150px\] {
+  .pharmaviyum-dashboard .dashboard-bottom-grid > .dashboard-panel-card [data-slot='card-content'] > div.h-\\[150px\\] {
     height: 100px;
   }
 
@@ -395,5 +387,27 @@
     padding-top: 0.35rem;
     font-size: 0.65rem;
     line-height: 1.2;
+  }
+}
+
+/* Mobile and tablet: use compact, readable cards with natural vertical flow. */
+@media (max-width: 767px) {
+  .pharmaviyum-dashboard {
+    grid-template-rows: none;
+    overflow: visible;
+  }
+
+  .pharmaviyum-dashboard .dashboard-header {
+    align-items: stretch;
+  }
+
+  .pharmaviyum-dashboard .dashboard-header > div:last-child {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .pharmaviyum-dashboard .dashboard-header > div:last-child > [data-slot='select-trigger'] {
+    min-width: 0;
+    flex: 1 1 9rem;
   }
 }
