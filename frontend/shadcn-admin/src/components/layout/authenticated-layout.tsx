@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { getCookie } from '@/lib/cookies'
+import { getNavIconColor, useTheme } from '@/context/theme-provider'
 import { cn } from '@/lib/utils'
 import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
@@ -19,6 +20,13 @@ type AuthenticatedLayoutProps = {
 
 export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
+  const { navigationIconColor } = useTheme()
+  const headerActionColor = getNavIconColor(navigationIconColor)
+  const headerActionStyle = {
+    color: headerActionColor,
+    borderColor: headerActionColor,
+    '--header-action-color': headerActionColor,
+  } as React.CSSProperties
   return (
     <SearchProvider>
       <LayoutProvider>
@@ -45,9 +53,8 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
                 variant='outline'
                 aria-label='Toggle navigation sidebar'
                 title='Toggle navigation sidebar'
-                className={
-                  'max-md:scale-125 border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:ring-red-500/50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300'
-                }
+                className='max-md:scale-125 hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+                style={headerActionStyle}
               />
               <Separator orientation='vertical' className='h-6' />
             </Header>

@@ -31,14 +31,12 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { useProfileAvatar } from '@/features/settings/profile/use-profile-avatar'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { getNavIconColor, useTheme } from '@/context/theme-provider'
 
 type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   fixed?: boolean
   ref?: React.Ref<HTMLElement>
 }
-
-const headerActionClassName =
-  'text-red-600 hover:bg-red-50 hover:text-red-700 focus-visible:ring-red-500/50 dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300'
 
 const documentationUrl =
   'https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/blob/main/docs/README.md'
@@ -52,6 +50,14 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
   const profile = useProfileStore((state) => state.profile)
   const { avatarUrl } = useProfileAvatar()
   const { setOpen: setSearchOpen } = useSearch()
+  const { navigationIconColor } = useTheme()
+  const headerActionColor = getNavIconColor(navigationIconColor)
+  const headerActionStyle = {
+    color: headerActionColor,
+    '--header-action-color': headerActionColor,
+  } as React.CSSProperties
+  const headerActionClassName =
+    'hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
   const fullName = [profile.firstName, profile.lastName]
     .filter(Boolean)
     .join(' ')
@@ -100,6 +106,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
             aria-label='Search'
             title='Search'
             className={headerActionClassName}
+            style={headerActionStyle}
             onClick={() => setSearchOpen(true)}
           >
             <SearchIcon className='size-4' />
@@ -113,6 +120,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 aria-label='Notifications'
                 title='Notifications'
                 className={headerActionClassName}
+                style={headerActionStyle}
               >
                 <Bell className='size-4' />
               </Button>
@@ -141,6 +149,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
             variant='ghost'
             size='icon'
             className={headerActionClassName}
+            style={headerActionStyle}
           >
             <Link
               to='/system-status'
@@ -159,6 +168,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 aria-label='Help'
                 title='Help'
                 className={headerActionClassName}
+                style={headerActionStyle}
               >
                 <CircleHelp className='size-4' />
               </Button>
@@ -192,11 +202,20 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               <button
                 type='button'
                 aria-label='Open profile menu'
-                className='group flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors outline-none hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-500/50 dark:hover:bg-red-950/40'
+                className={cn(
+                  'group flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors outline-none hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+                )}
+                style={headerActionStyle}
               >
-                <Avatar className='size-9 shrink-0 ring-1 ring-red-200 dark:ring-red-800'>
+                <Avatar
+                  className='size-9 shrink-0 ring-1 ring-[var(--header-action-color)]'
+                  style={{ '--header-action-color': headerActionColor } as React.CSSProperties}
+                >
                   <AvatarImage src={avatarUrl} alt={fullName} />
-                  <AvatarFallback className='bg-red-50 text-xs font-semibold text-red-700 dark:bg-red-950/50 dark:text-red-300'>
+                  <AvatarFallback
+                      className='bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] text-xs font-semibold'
+                    style={{ color: headerActionColor, '--header-action-color': headerActionColor } as React.CSSProperties}
+                  >
                     {initials}
                   </AvatarFallback>
                 </Avatar>
