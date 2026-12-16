@@ -358,7 +358,7 @@
     padding: 0.15rem 0.75rem 0.55rem;
   }
 
-  .pharmaviyum-dashboard .dashboard-bottom-grid > .dashboard-panel-card [data-slot='card-content'] > div.h-\\[150px\\] {
+  .pharmaviyum-dashboard .dashboard-bottom-grid > .dashboard-panel-card [data-slot='card-content'] > div[class~='h-[150px]'] {
     height: 100px;
   }
 
