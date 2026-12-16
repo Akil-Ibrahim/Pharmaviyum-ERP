@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('renders the deployed pharmacy Dashboard at desktop size', async ({ page }) => {
+test('renders the deployed pharmacy Dashboard with desktop and mobile scrolling', async ({ page }) => {
   const pageErrors: string[] = []
   page.on('pageerror', (error) => pageErrors.push(error.message))
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -157,12 +157,32 @@ test('renders the deployed pharmacy Dashboard at desktop size', async ({ page })
   await expect(page.getByText('Recent Activity')).toBeVisible()
   await expect(page.getByText('Sale completed')).toBeVisible()
 
-  const layout = await page.evaluate(() => ({
-    viewportHeight: window.innerHeight,
-    documentHeight: document.documentElement.scrollHeight,
+  const dashboardMain = page.locator('main[data-layout="fixed"]')
+  const desktopScroll = await dashboardMain.evaluate((element) => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+    overflowY: getComputedStyle(element).overflowY,
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
   }))
-  expect(
-    layout.documentHeight,
-    `Dashboard should fit within a 1440×900 viewport: ${JSON.stringify(layout)}`
-  ).toBeLessThanOrEqual(layout.viewportHeight)
+  expect(desktopScroll.overflowY).toBe('auto')
+  expect(desktopScroll.scrollHeight).toBeGreaterThan(desktopScroll.clientHeight)
+  expect(desktopScroll.scrollWidth).toBeLessThanOrEqual(desktopScroll.clientWidth)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
+  const mobileScroll = await dashboardMain.evaluate((element) => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+    overflowY: getComputedStyle(element).overflowY,
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }))
+  expect(mobileScroll.overflowY).toBe('auto')
+  expect(mobileScroll.scrollHeight).toBeGreaterThan(mobileScroll.clientHeight)
+  expect(mobileScroll.scrollWidth).toBeLessThanOrEqual(mobileScroll.clientWidth)
+  await dashboardMain.evaluate((element) => {
+    element.scrollTo({ top: element.scrollHeight, behavior: 'instant' })
+  })
+  await expect(page.getByText('Recent Activity')).toBeVisible()
 })
