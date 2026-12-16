@@ -26,7 +26,7 @@ describe('ThemeProvider navigation icon color', () => {
     clearCookies()
   })
 
-  it('keeps preset navigation icon color independent and persists the selected value', async () => {
+  it('defaults sidebar navigation icons to red and persists a selected preset', async () => {
     const screen = await render(
       <ThemeProvider>
         <NavigationColorProbe />
@@ -34,7 +34,7 @@ describe('ThemeProvider navigation icon color', () => {
     )
 
     await expect
-      .element(screen.getByText('blue', { exact: true }))
+      .element(screen.getByText('red', { exact: true }))
       .toBeInTheDocument()
     await userEvent.click(
       screen.getByRole('button', { name: 'Select emerald' })
