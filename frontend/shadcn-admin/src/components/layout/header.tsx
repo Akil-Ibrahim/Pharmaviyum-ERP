@@ -136,7 +136,12 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               </div>
             </PopoverContent>
           </Popover>
-          <Button asChild variant='ghost' size='icon' className={headerActionClassName}>
+          <Button
+            asChild
+            variant='ghost'
+            size='icon'
+            className={headerActionClassName}
+          >
             <Link
               to='/system-status'
               aria-label='System Status'
