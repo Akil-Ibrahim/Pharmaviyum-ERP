@@ -37,6 +37,9 @@ type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   ref?: React.Ref<HTMLElement>
 }
 
+const headerActionClassName =
+  'text-red-600 hover:bg-red-50 hover:text-red-700 focus-visible:ring-red-500/50 dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300'
+
 const documentationUrl =
   'https://github.com/Akil-Ibrahim/Pharmaviyum-ERP/blob/main/docs/README.md'
 const setupGuideUrl =
@@ -96,6 +99,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
             size='icon'
             aria-label='Search'
             title='Search'
+            className={headerActionClassName}
             onClick={() => setSearchOpen(true)}
           >
             <SearchIcon className='size-4' />
@@ -108,6 +112,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 size='icon'
                 aria-label='Notifications'
                 title='Notifications'
+                className={headerActionClassName}
               >
                 <Bell className='size-4' />
               </Button>
@@ -131,7 +136,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               </div>
             </PopoverContent>
           </Popover>
-          <Button asChild variant='ghost' size='icon'>
+          <Button asChild variant='ghost' size='icon' className={headerActionClassName}>
             <Link
               to='/system-status'
               aria-label='System Status'
@@ -148,6 +153,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 size='icon'
                 aria-label='Help'
                 title='Help'
+                className={headerActionClassName}
               >
                 <CircleHelp className='size-4' />
               </Button>
@@ -181,11 +187,11 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               <button
                 type='button'
                 aria-label='Open profile menu'
-                className='flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring'
+                className='group flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors outline-none hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-500/50 dark:hover:bg-red-950/40'
               >
-                <Avatar className='size-9 shrink-0'>
+                <Avatar className='size-9 shrink-0 ring-1 ring-red-200 dark:ring-red-800'>
                   <AvatarImage src={avatarUrl} alt={fullName} />
-                  <AvatarFallback className='bg-primary/10 text-xs font-semibold text-primary'>
+                  <AvatarFallback className='bg-red-50 text-xs font-semibold text-red-700 dark:bg-red-950/50 dark:text-red-300'>
                     {initials}
                   </AvatarFallback>
                 </Avatar>
