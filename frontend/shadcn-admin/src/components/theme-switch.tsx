@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Check, Moon, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useTheme } from '@/context/theme-provider'
+import { getNavIconColor, useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -11,7 +11,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 export function ThemeSwitch() {
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme, navigationIconColor } = useTheme()
+  const headerActionColor = getNavIconColor(navigationIconColor)
+  const headerActionStyle = {
+    color: headerActionColor,
+    '--header-action-color': headerActionColor,
+  } as React.CSSProperties
 
   /* Update theme-color meta tag
    * when theme is updated */
@@ -27,7 +32,8 @@ export function ThemeSwitch() {
         <Button
           variant='ghost'
           size='icon'
-          className='scale-95 rounded-full text-red-600 hover:bg-red-50 hover:text-red-700 focus-visible:ring-red-500/50 dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300'
+          className='scale-95 rounded-full hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+          style={headerActionStyle}
         >
           <Sun className='size-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90' />
           <Moon className='absolute size-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0' />
