@@ -70,7 +70,7 @@ export function getNavIconColor(color: NavigationIconColor): string {
   if (/^#[\da-fA-F]{6}$/.test(color)) return color
   return (
     NAVIGATION_ICON_COLORS[color as NavigationIconPreset] ??
-    NAVIGATION_ICON_COLORS.blue
+    NAVIGATION_ICON_COLORS.red
   )
 }
 
@@ -106,7 +106,7 @@ const initialState: ThemeProviderState = {
   theme: DEFAULT_THEME,
   setTheme: () => null,
   resetTheme: () => null,
-  navigationIconColor: 'blue',
+  navigationIconColor: 'red',
   setNavigationIconColor: () => null,
 }
 
@@ -126,7 +126,7 @@ export function ThemeProvider({
       const storedColor = getCookie(NAVIGATION_ICON_COLOR_COOKIE_NAME)
       return storedColor && isNavigationIconColor(storedColor)
         ? storedColor
-        : 'blue'
+        : 'red'
     })
 
   const resolvedTheme = useMemo((): ResolvedTheme => {
