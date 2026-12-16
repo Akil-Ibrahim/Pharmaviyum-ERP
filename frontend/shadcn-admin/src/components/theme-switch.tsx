@@ -24,7 +24,7 @@ export function ThemeSwitch() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant='ghost' size='icon' className='scale-95 rounded-full'>
+        <Button variant='ghost' size='icon' className='scale-95 rounded-full text-red-600 hover:bg-red-50 hover:text-red-700 focus-visible:ring-red-500/50 dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300'>
           <Sun className='size-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90' />
           <Moon className='absolute size-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0' />
           <span className='sr-only'>Toggle theme</span>
