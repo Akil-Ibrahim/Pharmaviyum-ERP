@@ -205,7 +205,7 @@ jobs:
               'Branches without a merged PR, closed-unmerged PR branches, backup branches, and open PR branches are not deleted by this workflow.'
             ];
 
-            await core.summary.addRaw(lines.join('\\n')).write();
+            await core.summary.addRaw(lines.join('\n')).write();
             core.notice(`${mode}. Verified candidates: ${eligible.length}; kept: ${kept.length}; errors: ${errors.length}`);
 
             if (errors.length) {
