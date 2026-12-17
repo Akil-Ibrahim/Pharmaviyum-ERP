@@ -1,0 +1,140 @@
+name: Branch cleanup audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      delete_merged_branches:
+        description: "Actually delete verified merged branches (otherwise dry-run)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branch-cleanup-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Audit merged branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Audit and optionally delete merged branches
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        env:
+          DELETE_MERGED_BRANCHES: ${{ inputs.delete_merged_branches }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const defaultBranch = 'main';
+            const deleteEnabled = process.env.DELETE_MERGED_BRANCHES === 'true';
+
+            const protectedNames = new Set(['main', 'master', 'dev', 'develop']);
+            const protectedPrefixes = [
+              'backup/', 'release/', 'production/', 'staging/', 'hotfix/'
+            ];
+            const isProtected = name =>
+              protectedNames.has(name) ||
+              protectedPrefixes.some(prefix => name.startsWith(prefix));
+
+            const [branches, pulls] = await Promise.all([
+              github.paginate(github.rest.repos.listBranches, {
+                owner, repo, per_page: 100
+              }),
+              github.paginate(github.rest.pulls.list, {
+                owner, repo, state: 'all', per_page: 100
+              })
+            ]);
+
+            const branchByName = new Map(branches.map(branch => [branch.name, branch]));
+            const openHeads = new Set(
+              pulls.filter(pr => pr.state === 'open' && pr.head.repo?.full_name === `${owner}/${repo}`)
+                .map(pr => pr.head.ref)
+            );
+            const mergedHeads = new Set(
+              pulls.filter(pr => pr.merged_at && pr.head.repo?.full_name === `${owner}/${repo}`)
+                .map(pr => pr.head.ref)
+            );
+
+            const candidates = [...mergedHeads]
+              .filter(name => branchByName.has(name))
+              .sort();
+
+            const kept = [];
+            const eligible = [];
+            const errors = [];
+
+            for (const name of candidates) {
+              const branch = branchByName.get(name);
+
+              if (isProtected(name) || branch.protected || openHeads.has(name)) {
+                kept.push({ name, reason: 'protected branch or open PR' });
+                continue;
+              }
+
+              try {
+                // Compare branch tip to main. "ahead" means main contains the branch tip.
+                const comparison = await github.rest.repos.compareCommits({
+                  owner, repo, base: name, head: defaultBranch
+                });
+
+                if (!['ahead', 'identical'].includes(comparison.data.status)) {
+                  kept.push({
+                    name,
+                    reason: `branch is not fully contained in ${defaultBranch} (status: ${comparison.data.status})`
+                  });
+                  continue;
+                }
+
+                eligible.push({
+                  name,
+                  sha: branch.commit.sha,
+                  reason: 'merged PR exists; branch tip is contained in main'
+                });
+
+                if (deleteEnabled) {
+                  await github.rest.git.deleteRef({
+                    owner, repo, ref: `heads/${name}`
+                  });
+                }
+              } catch (error) {
+                errors.push({ name, reason: error.message });
+              }
+            }
+
+            const mode = deleteEnabled ? 'DELETE ENABLED' : 'DRY RUN — no branches deleted';
+            const lines = [
+              '# Branch cleanup audit',
+              '',
+              `**Mode:** ${mode}`,
+              `**Default branch:** ${defaultBranch}`,
+              `**Branches scanned:** ${branches.length}`,
+              `**Merged PR head branches found:** ${candidates.length}`,
+              `**Verified eligible:** ${eligible.length}`,
+              `**Kept:** ${kept.length}`,
+              `**Errors:** ${errors.length}`,
+              '',
+              '## Verified candidates',
+              ...(eligible.length ? eligible.map(item => `- \`${item.name}\` — ${item.reason}`) : ['- None']),
+              '',
+              '## Kept for review',
+              ...(kept.length ? kept.map(item => `- \`${item.name}\` — ${item.reason}`) : ['- None']),
+              '',
+              '## Errors',
+              ...(errors.length ? errors.map(item => `- \`${item.name}\` — ${item.reason}`) : ['- None']),
+              '',
+              'Branches without a merged PR, closed-unmerged PR branches, backup branches, and open PR branches are not deleted by this workflow.'
+            ];
+
+            await core.summary.addRaw(lines.join('\n')).write();
+            core.notice(`${mode}. Verified candidates: ${eligible.length}; kept: ${kept.length}; errors: ${errors.length}`);
+
+            if (errors.length) {
+              core.setFailed(`Audit completed with ${errors.length} error(s); inspect the workflow summary.`);
+            }
