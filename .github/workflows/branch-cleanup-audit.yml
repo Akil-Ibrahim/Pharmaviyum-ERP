@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_delete:
+        description: "Required: DELETE followed by the SHA-256 manifest from the reviewed dry-run"
+        required: true
+        type: string
+        default: "NO"
 
 permissions:
   contents: write
@@ -27,6 +32,7 @@ jobs:
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
         env:
           DELETE_MERGED_BRANCHES: ${{ inputs.delete_merged_branches }}
+          CONFIRM_DELETE: ${{ inputs.confirm_delete }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -34,6 +40,7 @@ jobs:
             const repo = context.repo.repo;
             const defaultBranch = 'main';
             const deleteEnabled = process.env.DELETE_MERGED_BRANCHES === 'true';
+            const confirmDelete = process.env.CONFIRM_DELETE || 'NO';
 
             const protectedNames = new Set(['main', 'master', 'dev', 'develop']);
             const protectedPrefixes = [
@@ -141,22 +148,6 @@ jobs:
                   reason = `merged PR exists; branch tip is contained in ${defaultBranch}`;
                 }
 
-                if (deleteEnabled) {
-                  const latest = await withRetry(
-                    () => github.rest.repos.getBranch({ owner, repo, branch: name }),
-                    `Recheck ${name}`
-                  );
-                  if (latest.data.commit.sha !== branch.commit.sha) {
-                    kept.push({ name, reason: 'branch tip changed during audit; manual review required' });
-                    return;
-                  }
-
-                  await withRetry(
-                    () => github.rest.git.deleteRef({ owner, repo, ref: `heads/${name}` }),
-                    `Delete ${name}`
-                  );
-                }
-
                 eligible.push({
                   name,
                   sha: branch.commit.sha,
@@ -181,7 +172,52 @@ jobs:
             kept.sort((a, b) => a.name.localeCompare(b.name));
             errors.sort((a, b) => a.name.localeCompare(b.name));
 
-            const mode = deleteEnabled ? 'DELETE ENABLED' : 'DRY RUN — no branches deleted';
+            // Bind approval to the exact reviewed branch names and commit SHAs.
+            const crypto = require('crypto');
+            const manifest = eligible.map(item => ({ name: item.name, sha: item.sha }));
+            const manifestSha = crypto.createHash('sha256')
+              .update(JSON.stringify(manifest))
+              .digest('hex');
+            const requiredConfirmation = `DELETE ${manifestSha}`;
+            const approvalMatches = deleteEnabled && confirmDelete === requiredConfirmation;
+            const deleted = [];
+            if (deleteEnabled && !approvalMatches) {
+              core.warning('Deletion was requested but the confirmation does not match this exact candidate manifest. No branches were deleted.');
+            }
+
+            if (approvalMatches) {
+              for (const item of eligible) {
+                try {
+                  const latest = await withRetry(
+                    () => github.rest.repos.getBranch({ owner, repo, branch: item.name }),
+                    `Recheck ${item.name}`
+                  );
+                  const currentOpenPRs = await withRetry(
+                    () => github.rest.pulls.list({
+                      owner, repo, state: 'open', head: owner + ':' + item.name, per_page: 100
+                    }),
+                    'Recheck open PRs for ' + item.name
+                  );
+                  if (latest.data.commit.sha !== item.sha || isProtected(item.name) ||
+                      latest.data.protected || branchByName.get(item.name).protected ||
+                      openHeads.has(item.name) || currentOpenPRs.data.length > 0) {
+                    kept.push({ name: item.name, reason: 'branch changed, protected, or has an open PR after audit; not deleted' });
+                    continue;
+                  }
+                  await withRetry(
+                    () => github.rest.git.deleteRef({ owner, repo, ref: `heads/${item.name}` }),
+                    `Delete ${item.name}`
+                  );
+                  deleted.push(item);
+                } catch (error) {
+                  errors.push({ name: item.name, reason: error.message });
+                }
+              }
+            }
+
+            const mode = approvalMatches
+              ? 'DELETE APPROVED — manifest matched'
+              : 'DRY RUN / DELETION NOT APPROVED — no branches deleted';
             const lines = [
               '# Branch cleanup audit',
               '',
@@ -190,11 +226,19 @@ jobs:
               `**Branches scanned:** ${branches.length}`,
               `**Merged PR head branches found:** ${candidates.length}`,
               `**Verified eligible:** ${eligible.length}`,
+              `**Deleted:** ${deleted.length}`,
               `**Kept:** ${kept.length}`,
               `**Errors:** ${errors.length}`,
+              `**Manifest SHA-256:** ${manifestSha}`,
+              `**Confirmation for this exact manifest:** \`DELETE ${manifestSha}\``,
+              '',
+              'Use the exact manifest SHA from a reviewed dry-run. Any change to candidate names or commit SHAs invalidates the confirmation.',
               '',
               '## Verified candidates',
               ...(eligible.length ? eligible.map(item => `- \`${item.name}\` — ${item.reason}`) : ['- None']),
+              '',
+              '## Deleted branches',
+              ...(deleted.length ? deleted.map(item => `- \`${item.name}\` — ${item.sha}`) : ['- None']),
               '',
               '## Kept for review',
               ...(kept.length ? kept.map(item => `- \`${item.name}\` — ${item.reason}`) : ['- None']),
@@ -205,9 +249,23 @@ jobs:
               'Branches without a merged PR, closed-unmerged PR branches, backup branches, and open PR branches are not deleted by this workflow.'
             ];
 
+            const report = {
+              mode, defaultBranch, scanned: branches.length, candidates: eligible,
+              deleted, kept, errors, manifestSha256: manifestSha,
+              requiredConfirmation
+            };
+            require('fs').writeFileSync('branch-cleanup-report.json', JSON.stringify(report, null, 2));
             await core.summary.addRaw(lines.join('\n')).write();
-            core.notice(`${mode}. Verified candidates: ${eligible.length}; kept: ${kept.length}; errors: ${errors.length}`);
+            core.notice(`${mode}. Verified candidates: ${eligible.length}; deleted: ${deleted.length}; kept: ${kept.length}; errors: ${errors.length}`);
 
             if (errors.length) {
-              core.setFailed(`Audit completed with ${errors.length} error(s); inspect the workflow summary.`);
+              core.setFailed(`Audit completed with ${errors.length} error(s); inspect the workflow summary and report artifact.`);
             }
+      - name: Upload full cleanup report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: branch-cleanup-report
+          path: branch-cleanup-report.json
+          if-no-files-found: warn
+          retention-days: 30
