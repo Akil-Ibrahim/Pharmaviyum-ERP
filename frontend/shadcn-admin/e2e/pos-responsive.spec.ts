@@ -23,6 +23,45 @@ async function openPos(page: import('@playwright/test').Page) {
     })
   })
 
+  await page.route('**/api/v1/pos/products/search**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          id: 101,
+          name: 'Amoxicillin 500 mg',
+          sku: 'AMOX-500-CAP',
+          dosage_strength: '500 mg',
+          dosage_form: 'Capsule',
+          units_per_pack: 20,
+          manufacturer: 'Pharma Labs',
+          inn_name: 'Amoxicillin',
+          gtin: '0484000000101',
+          barcode: '0484000000101',
+          price: 8.25,
+          stock: 12,
+        },
+      ]),
+    })
+  })
+
+  await page.route('**/api/v1/pos/products/101/lots**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          inventory_id: 501,
+          lot_number: 'AMX-2026-01',
+          expiry_date: '2027-06-30',
+          available_quantity: 12,
+          expiry_date_missing: false,
+        },
+      ]),
+    })
+  })
+
   await page.goto('/pos')
 
   await expect(
@@ -68,5 +107,41 @@ for (const viewport of viewports) {
       dimensions.mainScrollWidth,
       `POS workspace overflows horizontally: ${JSON.stringify(dimensions)}`
     ).toBeLessThanOrEqual(dimensions.mainClientWidth)
+  })
+}
+
+
+for (const viewport of viewports) {
+  test(`POS active cart and cash checkout remain usable at ${viewport.name} (${viewport.width}×${viewport.height})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    })
+
+    await openPos(page)
+    await page.getByRole('textbox', { name: 'Search pharmacy medicines' }).fill('Amoxicillin')
+    await page.getByRole('option', { name: /Amoxicillin 500 mg/ }).click()
+
+    await expect(page.getByText('Lot AMX-2026-01')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Decrease Amoxicillin 500 mg quantity' })).toBeVisible()
+
+    await page.getByLabel('Cash received').fill('10.00')
+    const checkoutButton = page.getByRole('button', { name: 'Confirm cash payment' })
+    await expect(checkoutButton).toBeEnabled()
+
+    const dimensions = await page.evaluate(() => ({
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      cartWidth: document.querySelector('aside')?.getBoundingClientRect().width ?? 0,
+      viewportHeight: window.innerHeight,
+    }))
+
+    expect(
+      dimensions.documentWidth,
+      `Active POS cart overflows horizontally: ${JSON.stringify(dimensions)}`
+    ).toBeLessThanOrEqual(dimensions.viewportWidth)
+    expect(dimensions.cartWidth).toBeGreaterThan(0)
   })
 }
