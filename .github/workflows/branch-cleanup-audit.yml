@@ -192,9 +192,16 @@ jobs:
                     () => github.rest.repos.getBranch({ owner, repo, branch: item.name }),
                     `Recheck ${item.name}`
                   );
+                  const currentOpenPRs = await withRetry(
+                    () => github.rest.pulls.list({
+                      owner, repo, state: 'open', head: owner + ':' + item.name, per_page: 100
+                    }),
+                    'Recheck open PRs for ' + item.name
+                  );
                   if (latest.data.commit.sha !== item.sha || isProtected(item.name) ||
-                      branchByName.get(item.name).protected || openHeads.has(item.name)) {
-                    kept.push({ name: item.name, reason: 'branch changed or became protected/open after audit; not deleted' });
+                      latest.data.protected || branchByName.get(item.name).protected ||
+                      openHeads.has(item.name) || currentOpenPRs.data.length > 0) {
+                    kept.push({ name: item.name, reason: 'branch changed, protected, or has an open PR after audit; not deleted' });
                     continue;
                   }
                   await withRetry(
@@ -256,7 +263,7 @@ jobs:
             }
       - name: Upload full cleanup report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: branch-cleanup-report
           path: branch-cleanup-report.json
