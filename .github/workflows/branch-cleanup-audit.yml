@@ -248,7 +248,7 @@ jobs:
               requiredConfirmation
             };
             require('fs').writeFileSync('branch-cleanup-report.json', JSON.stringify(report, null, 2));
-            await core.summary.addRaw(lines.join('\\n')).write();
+            await core.summary.addRaw(lines.join('\n')).write();
             core.notice(`${mode}. Verified candidates: ${eligible.length}; deleted: ${deleted.length}; kept: ${kept.length}; errors: ${errors.length}`);
 
             if (errors.length) {
