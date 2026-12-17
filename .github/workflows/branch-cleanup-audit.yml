@@ -57,12 +57,19 @@ jobs:
               pulls.filter(pr => pr.state === 'open' && pr.head.repo?.full_name === `${owner}/${repo}`)
                 .map(pr => pr.head.ref)
             );
-            const mergedHeads = new Set(
-              pulls.filter(pr => pr.merged_at && pr.head.repo?.full_name === `${owner}/${repo}`)
-                .map(pr => pr.head.ref)
-            );
+            const mergedPRsByHead = new Map();
+            for (const pr of pulls) {
+              if (!pr.merged_at || pr.head.repo?.full_name !== `${owner}/${repo}`) continue;
+              const entries = mergedPRsByHead.get(pr.head.ref) || [];
+              entries.push({
+                headSha: pr.head.sha,
+                mergedAt: pr.merged_at,
+                number: pr.number
+              });
+              mergedPRsByHead.set(pr.head.ref, entries);
+            }
 
-            const candidates = [...mergedHeads]
+            const candidates = [...mergedPRsByHead.keys()]
               .filter(name => branchByName.has(name))
               .sort();
 
@@ -71,7 +78,6 @@ jobs:
             const errors = [];
             let nextIndex = 0;
 
-            // Bound concurrency to avoid serial API latency and secondary rate limits.
             const workerCount = Math.min(6, candidates.length);
 
             async function withRetry(operation, label) {
@@ -105,23 +111,37 @@ jobs:
               }
 
               try {
-                const comparison = await withRetry(
-                  () => github.rest.repos.compareCommits({
-                    owner, repo, base: name, head: defaultBranch
-                  }),
-                  `Compare ${name}`
-                );
+                const mergedHeads = mergedPRsByHead.get(name) || [];
+                const exactMergedHead = mergedHeads.find(pr => pr.headSha === branch.commit.sha);
+                let verified = Boolean(exactMergedHead);
+                let reason = verified
+                  ? `current branch tip exactly matches merged PR #${exactMergedHead.number} head`
+                  : null;
 
-                if (!['ahead', 'identical'].includes(comparison.data.status)) {
-                  kept.push({
-                    name,
-                    reason: `branch is not fully contained in ${defaultBranch} (status: ${comparison.data.status})`
-                  });
-                  return;
+                // Squash-merged PRs are not ancestors of main. Exact head-SHA matching
+                // safely recognizes an unchanged branch whose precise tip was merged.
+                // If the branch moved after merge, this match fails and ancestry comparison
+                // remains the conservative fallback.
+                if (!verified) {
+                  const comparison = await withRetry(
+                    () => github.rest.repos.compareCommits({
+                      owner, repo, base: name, head: defaultBranch
+                    }),
+                    `Compare ${name}`
+                  );
+
+                  if (!['ahead', 'identical'].includes(comparison.data.status)) {
+                    kept.push({
+                      name,
+                      reason: `branch is not fully contained in ${defaultBranch} (status: ${comparison.data.status})`
+                    });
+                    return;
+                  }
+                  verified = true;
+                  reason = `merged PR exists; branch tip is contained in ${defaultBranch}`;
                 }
 
                 if (deleteEnabled) {
-                  // Refuse deletion if the branch moved after the initial branch listing.
                   const latest = await withRetry(
                     () => github.rest.repos.getBranch({ owner, repo, branch: name }),
                     `Recheck ${name}`
@@ -140,7 +160,7 @@ jobs:
                 eligible.push({
                   name,
                   sha: branch.commit.sha,
-                  reason: 'merged PR exists; branch tip is contained in main'
+                  reason
                 });
               } catch (error) {
                 errors.push({ name, reason: error.message });
@@ -185,7 +205,7 @@ jobs:
               'Branches without a merged PR, closed-unmerged PR branches, backup branches, and open PR branches are not deleted by this workflow.'
             ];
 
-            await core.summary.addRaw(lines.join('\n')).write();
+            await core.summary.addRaw(lines.join('\\n')).write();
             core.notice(`${mode}. Verified candidates: ${eligible.length}; kept: ${kept.length}; errors: ${errors.length}`);
 
             if (errors.length) {
