@@ -2,7 +2,18 @@
 
 ## Status
 
-Project-specific integration policy for the nine selected upstream skills. This document defines how agents must apply those skills to the existing frontend; it does not claim that third-party skill packages have been installed or that their tooling has been executed.
+Project-specific integration policy for the selected upstream skills. The official shadcn skill is now tracked in this repository at `.agents/skills/shadcn/`; this document defines how it and other specialist skills must be applied to the existing frontend. Repository presence does not by itself prove that a local agent session has discovered or loaded a skill, and no CLI execution is claimed.
+
+## Verified shadcn skill state
+
+- **Repository path:** `.agents/skills/shadcn/` (tracked on `main`).
+- **Repository installation commit:** `02bcdbee8fd42b71512685ab87f0d8037ac7c0dc` (`chore: install shadcn ui skills`, 2026-12-18).
+- **Upstream source revision checked:** `shadcn-ui/ui` commit `05e734641b76aec67a1bed32b0ef9fee28a02047`.
+- **Integrity check:** the committed `SKILL.md` content exactly matches the upstream `skills/shadcn/SKILL.md` at that revision. Companion CLI, customization, design-system, registry, MCP, rules, assets, scripts, agents, and eval resources are present in the repository tree.
+- **Not verified:** whether the active Codespaces/Codex session has discovered and loaded the skill. Verify in that environment with the Skills CLI; do not infer runtime availability from GitHub presence.
+- **Provenance caveat:** the skill directory does not include its own license file. Verify and preserve the applicable upstream license/attribution before redistributing or repackaging this content.
+
+The skill is committed and does not need to be installed again for ordinary repository work. Do not run `skills add shadcn-ui/ui` over the existing directory or replace it with a moving upstream revision. Treat updates as reviewed source updates pinned to an immutable upstream commit.
 
 ## Authoritative project stack
 
@@ -17,6 +28,43 @@ The following stack is authoritative and must not be replaced by an upstream ski
 - Frontend is served by the FastAPI application on the same domain. FastAPI Cloud is the Demo hosting target; it is not a Vercel application.
 
 Read the installed package versions, `components.json`, local component source, route conventions, styles, and adjacent tests before applying version-sensitive advice.
+
+## shadcn skill compatibility overlay
+
+The upstream skill is generic and describes components that are not all present in the current Pharmaviyum UI layer. The current `components.json` and local source were inspected on 2026-12-18:
+
+- Style: `new-york`; client-rendered Vite app (`rsc: false`).
+- Tailwind CSS v4; configured CSS entry: `src/styles/index.css`; theme tokens live in `src/styles/theme.css`.
+- Existing primitive base: Radix UI; icon library: Lucide (`lucide-react`).
+- Existing local primitives include Button, Card, Form, Input, Label, Select, Checkbox, RadioGroup, Switch, Tabs, Dialog, AlertDialog, Sheet, Table, Badge, Separator, Skeleton, Tooltip, DropdownMenu, Avatar, and Sonner.
+
+### Do not assume every upstream example is installed
+
+The inspected `src/components/ui/` directory does **not** currently contain the upstream skill's `Field`, `FieldGroup`, `FieldLabel`, `FieldDescription`, `FieldSet`, `FieldLegend`, `InputGroup`, `InputGroupInput`, `InputGroupAddon`, `ToggleGroup`, `Empty`, or `Spinner` primitives.
+
+Therefore:
+
+1. Do not import these names or refactor existing forms to them until their availability and API are confirmed locally.
+2. Continue using the existing React Hook Form + Zod integration and local `Form*`, `Label`, and form-control components. Improve accessible labels, descriptions, validation associations, and announcements using the primitives that are actually present.
+3. For search controls, compose existing `Input`, buttons, and icons according to nearby project patterns; do not assume `InputGroup` exists.
+4. For 2–7 option controls, use the existing Tabs/RadioGroup or a justified feature-level pattern unless a ToggleGroup is explicitly added and reviewed.
+5. For empty states, use an existing project-owned route/feature empty state (for example, the route-placeholder pattern) or a focused feature component; do not import the absent `Empty` primitive.
+6. For pending buttons, use the application's existing loading pattern; do not assume the upstream `Spinner` component is installed.
+
+### Apply upstream rules selectively
+
+- Prefer semantic theme tokens and existing built-in variants. Preserve intentional feature-level visual treatment and the established Pharmaviyum density; the upstream rule that `className` is only for layout must not block a reviewed feature wrapper or token-based composition.
+- Prefer `gap-*` over new `space-x-*` / `space-y-*` usage, and `size-*` for equal dimensions, but do not run a repository-wide cleanup as part of unrelated work.
+- Keep existing Radix `asChild` contracts. Do not use Base UI or UI SDK `render` APIs.
+- Keep Sonner for toast notifications; this matches the current Radix-based project.
+- Use `lucide-react`; check local component styles before mechanically adding upstream `data-icon` conventions.
+- Use complete Card composition where it improves structure, not as a forced rewrite of every existing card.
+- Dialog and Sheet content must retain accessible titles and descriptions where appropriate; verify the local wrappers and actual rendered accessibility tree.
+- Do not apply upstream chat primitives unless a chat/messaging surface is explicitly in scope.
+
+Adding missing primitives is a component adoption change: inspect the official docs and registry output, preview CLI changes, review all diffs and dependencies, then obtain explicit approval before modifying the local UI layer. Never run `init`, `apply`, `add --all`, overwrite, or a Base UI migration as a side effect of using this skill.
+
+
 
 ## Skill-to-project routing
 
@@ -71,7 +119,7 @@ High-risk changes require negative and boundary tests, relevant integration/E2E 
 
 ## Installation and provenance
 
-The nine skills are selected for project use, but this document is an integration contract, not proof of installation. The repository's Library Skills manager manages package-discovered skills and symlinks; it is not a general-purpose installer for arbitrary GitHub skill repositories. Do not use it to install these upstream repositories unless its supported discovery mechanism actually exposes them.
+The selected upstream skills are a curated set, not a blanket installation request. The official shadcn `shadcn` skill is already tracked and source-checked as documented above. The other upstream skills are not claimed installed by this document. The repository's Library Skills manager manages package-discovered skills and symlinks; it is not a general-purpose installer for arbitrary GitHub skill repositories. Do not use it to install these upstream repositories unless its supported discovery mechanism actually exposes them.
 
 Before vendoring or installing upstream skill content, verify the current source revision, complete companion files, license/attribution, target path, and managed-symlink behavior. Preserve complete resource directories (including references, rules, metadata and licenses). Do not overwrite the hand-authored `pharmaviyum-frontend-engineering` skill or Library Skills-managed links. If the available environment cannot run the official Skills CLI safely, document that limitation instead of claiming installation.
 
@@ -93,7 +141,8 @@ From the repository root:
    ```bash
    npx skills add anthropics/skills@<ANTHROPIC_COMMIT_SHA> --skill frontend-design --agent codex --copy --yes
    npx skills add vercel-labs/agent-skills@<VERCEL_COMMIT_SHA> --skill react-best-practices --skill composition-patterns --skill web-design-guidelines --agent codex --copy --yes
-   npx skills add shadcn-ui/ui@<SHADCN_COMMIT_SHA> --skill shadcn --agent codex --copy --yes
+   # Skip shadcn: the official skill is already tracked under .agents/skills/shadcn.
+   # Only update it after an explicit review of a pinned upstream revision.
    npx skills add addyosmani/agent-skills@<ADDY_COMMIT_SHA> --skill frontend-ui-engineering --skill accessibility-engineering --skill performance-optimization --skill code-review-and-quality --agent codex --copy --yes
    ```
    Confirm the skill slugs from each `--list` result before running these commands. If the CLI reports a different name or target, stop and inspect its help rather than guessing.
