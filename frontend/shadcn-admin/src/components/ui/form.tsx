@@ -50,10 +50,12 @@ const useFormField = () => {
     throw new Error('useFormField should be used within <FormField>')
   }
 
-  const { id } = itemContext
+  const { id, hasDescription, registerDescription } = itemContext
 
   return {
     id,
+    hasDescription,
+    registerDescription,
     name: fieldContext.name,
     formItemId: `${id}-form-item`,
     formDescriptionId: `${id}-form-item-description`,
@@ -64,6 +66,8 @@ const useFormField = () => {
 
 type FormItemContextValue = {
   id: string
+  hasDescription: boolean
+  registerDescription: (mounted: boolean) => void
 }
 
 const FormItemContext = React.createContext<FormItemContextValue>(
@@ -72,9 +76,21 @@ const FormItemContext = React.createContext<FormItemContextValue>(
 
 function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
   const id = React.useId()
+  const [descriptionCount, setDescriptionCount] = React.useState(0)
+  const registerDescription = React.useCallback((mounted: boolean) => {
+    setDescriptionCount((count) => Math.max(0, count + (mounted ? 1 : -1)))
+  }, [])
+  const contextValue = React.useMemo(
+    () => ({
+      id,
+      hasDescription: descriptionCount > 0,
+      registerDescription,
+    }),
+    [descriptionCount, id, registerDescription]
+  )
 
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={contextValue}>
       <div
         data-slot='form-item'
         className={cn('grid gap-2', className)}
@@ -101,26 +117,44 @@ function FormLabel({
   )
 }
 
-function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
+function FormControl({
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  ...props
+}: React.ComponentProps<typeof Slot>) {
+  const {
+    error,
+    formItemId,
+    formDescriptionId,
+    formMessageId,
+    hasDescription,
+  } = useFormField()
+  const describedBy = [
+    ariaDescribedBy,
+    hasDescription ? formDescriptionId : undefined,
+    error ? formMessageId : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <Slot
       data-slot='form-control'
       id={formItemId}
-      aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
-      }
-      aria-invalid={!!error}
+      aria-describedby={describedBy || undefined}
+      aria-invalid={error ? true : ariaInvalid}
       {...props}
     />
   )
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
-  const { formDescriptionId } = useFormField()
+  const { formDescriptionId, registerDescription } = useFormField()
+
+  React.useEffect(() => {
+    registerDescription(true)
+    return () => registerDescription(false)
+  }, [registerDescription])
 
   return (
     <p
