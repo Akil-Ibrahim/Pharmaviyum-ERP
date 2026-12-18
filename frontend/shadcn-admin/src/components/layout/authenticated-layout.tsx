@@ -53,7 +53,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
                 variant='ghost'
                 aria-label='Toggle navigation sidebar'
                 title='Toggle navigation sidebar'
-                className='relative size-7 rounded-md text-[var(--header-action-color)] transition-colors duration-200 ease-out after:absolute after:-inset-1 hover:bg-[var(--header-action-color)] hover:text-white active:bg-[var(--header-action-color)] active:text-white focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[var(--header-action-color)]'
+                className='relative size-7 rounded-md text-[var(--header-action-color)] transition-colors duration-200 ease-out after:absolute after:-inset-1 hover:bg-[var(--header-action-color)] hover:text-white hover:[&_svg]:text-white active:bg-[var(--header-action-color)] active:text-white active:[&_svg]:text-white focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[var(--header-action-color)] dark:hover:[&_svg]:text-white'
                 style={headerActionStyle}
               />
               <Separator orientation='vertical' className='h-6' />
