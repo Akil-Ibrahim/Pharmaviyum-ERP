@@ -15,13 +15,13 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
   const { pathname } = useLocation()
   const { navigationIconColor } = useTheme()
   const iconColor = getNavIconColor(navigationIconColor)
-  const currentPath = pathname.replace(/\\/+$/, '') || '/'
+  const currentPath = pathname.replace(/\/+$/, '') || '/'
 
   return (
     <nav
       aria-label='Settings navigation'
       className={cn(
-        'flex w-full min-w-0 flex-col gap-1 overflow-x-auto py-1 md:flex-row lg:flex-col',
+        'flex w-full min-w-0 flex-col gap-1 py-1',
         className
       )}
       {...props}
@@ -36,7 +36,7 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
             aria-current={isActive ? 'page' : undefined}
             className={cn(
               'flex h-auto min-h-10 w-full shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-start transition-colors duration-150',
-              'hover:bg-sidebar-accent md:w-auto lg:w-full',
+              'hover:bg-sidebar-accent',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
             )}
           >
