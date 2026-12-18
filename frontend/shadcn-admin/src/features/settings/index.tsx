@@ -36,11 +36,15 @@ export function Settings() {
         description='Manage your profile and application preferences.'
       />
       <Separator className='my-4 lg:my-6' />
-      <div className='flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto lg:flex-row lg:gap-8 lg:overflow-hidden'>
+      <div
+        className='flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto lg:flex-row lg:gap-8 lg:overflow-hidden'
+      >
         <aside className='w-full shrink-0 lg:sticky lg:top-0 lg:w-52 xl:w-56'>
           <SidebarNav items={sidebarNavItems} />
         </aside>
-        <div className='min-h-0 w-full min-w-0 flex-1 px-0.5 pb-4 lg:overflow-y-auto lg:px-1 lg:pb-6'>
+        <div
+          className='min-h-0 w-full min-w-0 flex-1 px-0.5 pb-4 lg:overflow-y-auto lg:px-1 lg:pb-6'
+        >
           <Outlet />
         </div>
       </div>
