@@ -101,26 +101,44 @@ function FormLabel({
   )
 }
 
-function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
+function FormControl({
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  ...props
+}: React.ComponentProps<typeof Slot>) {
+  const {
+    error,
+    formItemId,
+    formDescriptionId,
+    formMessageId,
+    hasDescription,
+  } = useFormField()
+  const describedBy = [
+    ariaDescribedBy,
+    hasDescription ? formDescriptionId : undefined,
+    error ? formMessageId : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <Slot
       data-slot='form-control'
       id={formItemId}
-      aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
-      }
-      aria-invalid={!!error}
+      aria-describedby={describedBy || undefined}
+      aria-invalid={error ? true : ariaInvalid}
       {...props}
     />
   )
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
-  const { formDescriptionId } = useFormField()
+  const { formDescriptionId, registerDescription } = useFormField()
+
+  React.useEffect(() => {
+    registerDescription(true)
+    return () => registerDescription(false)
+  }, [registerDescription])
 
   return (
     <p
