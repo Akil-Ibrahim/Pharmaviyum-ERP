@@ -32,7 +32,7 @@ export function ThemeSwitch() {
         <Button
           variant='ghost'
           size='icon'
-          className='size-7 rounded-md text-[var(--header-action-color)] transition-colors duration-200 ease-out hover:bg-[var(--header-action-color)] hover:text-white active:bg-[var(--header-action-color)] active:text-white focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[var(--header-action-color)] data-[state=open]:text-white dark:hover:bg-[var(--header-action-color)]'
+          className='size-7 rounded-md text-[var(--header-action-color)] transition-colors duration-200 ease-out hover:bg-[var(--header-action-color)] hover:text-white hover:[&_svg]:text-white active:bg-[var(--header-action-color)] active:text-white active:[&_svg]:text-white focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[var(--header-action-color)] data-[state=open]:text-white data-[state=open]:[&_svg]:text-white dark:hover:bg-[var(--header-action-color)] dark:hover:[&_svg]:text-white'
           style={headerActionStyle}
         >
           <Sun className='size-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90' />
