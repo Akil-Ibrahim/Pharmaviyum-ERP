@@ -66,12 +66,13 @@ describe('Form accessibility relationships', () => {
       await expect
         .element(getByText('Enter your work email address.'))
         .toBeInTheDocument()
-      await expect
-        .element(input)
-        .toHaveAttribute(
-          'aria-describedby',
-          /external-help .+-form-item-description/
-        )
+      const inputElement = input.element()
+      const describedBy = inputElement.getAttribute('aria-describedby') ?? ''
+
+      expect(describedBy.split(/\\s+/)).toContain('external-help')
+      expect(describedBy.split(/\\s+/)).toContain(
+        `${inputElement.id}-form-item-description`
+      )
     }
   )
 
@@ -94,15 +95,16 @@ describe('Form accessibility relationships', () => {
       await expect
         .element(getByText('Enter a valid email address.'))
         .toBeInTheDocument()
-      await expect
-        .element(input)
-        .toHaveAttribute(
-          'aria-describedby',
-          /external-help .+-form-item-message/
-        )
-      await expect
-        .element(input)
-        .not.toHaveAttribute('aria-describedby', /form-item-description/)
+      const inputElement = input.element()
+      const describedBy = inputElement.getAttribute('aria-describedby') ?? ''
+
+      expect(describedBy.split(/\\s+/)).toContain('external-help')
+      expect(describedBy.split(/\\s+/)).toContain(
+        `${inputElement.id}-form-item-message`
+      )
+      expect(describedBy.split(/\\s+/)).not.toContain(
+        `${inputElement.id}-form-item-description`
+      )
     }
   )
 })
