@@ -57,7 +57,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
     '--header-action-color': headerActionColor,
   } as React.CSSProperties
   const headerActionClassName =
-    'transition-colors duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--header-action-color)_8%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] data-[state=open]:text-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_16%,transparent)]'
+    'size-7 rounded-md text-[var(--header-action-color)] transition-colors duration-200 ease-out hover:bg-[var(--header-action-color)] hover:text-white active:bg-[var(--header-action-color)] active:text-white focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[var(--header-action-color)] data-[state=open]:text-white dark:hover:bg-[var(--header-action-color)]'
   const fullName = [profile.firstName, profile.lastName]
     .filter(Boolean)
     .join(' ')
@@ -188,7 +188,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 type='button'
                 aria-label='Open profile menu'
                 className={cn(
-                  'group flex max-w-full items-center gap-2 rounded-md p-1 text-start outline-none transition-colors duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--header-action-color)_8%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_16%,transparent)]'
+                  'group flex max-w-full items-center gap-2 rounded-md p-1 text-start outline-none transition-colors duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--header-action-color)_8%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[var(--header-action-color)] data-[state=open]:text-white dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_16%,transparent)]'
                 )}
                 style={headerActionStyle}
               >
