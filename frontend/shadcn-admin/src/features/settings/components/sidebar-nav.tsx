@@ -1,15 +1,7 @@
 import type { JSX } from 'react'
-import { Link, useLocation, useNavigate } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
-import { buttonVariants } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { getNavIconColor, useTheme } from '@/context/theme-provider'
 
 type SidebarNavProps = React.HTMLAttributes<HTMLElement> & {
   items: {
@@ -21,78 +13,53 @@ type SidebarNavProps = React.HTMLAttributes<HTMLElement> & {
 
 export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
-  const currentPath = pathname.replace(/\/+$/, '') || '/'
-
-  const handleSelect = (path: string) => {
-    navigate({ to: path })
-  }
+  const { navigationIconColor } = useTheme()
+  const iconColor = getNavIconColor(navigationIconColor)
+  const currentPath = pathname.replace(/\\/+$/, '') || '/'
 
   return (
-    <>
-      <div className='px-0 py-1 md:hidden'>
-        <Select value={currentPath} onValueChange={handleSelect}>
-          <SelectTrigger className='h-10 w-full'>
-            <SelectValue placeholder='Settings section' />
-          </SelectTrigger>
-          <SelectContent>
-            {items.map((item) => (
-              <SelectItem key={item.href} value={item.href}>
-                <div className='flex items-center gap-3 py-1'>
-                  <span
-                    aria-hidden='true'
-                    className='flex size-5 items-center justify-center'
-                  >
-                    {item.icon}
-                  </span>
-                  <span>{item.title}</span>
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <nav
+      aria-label='Settings navigation'
+      className={cn(
+        'flex w-full min-w-0 flex-col gap-1 overflow-x-auto py-1 md:flex-row lg:flex-col',
+        className
+      )}
+      {...props}
+    >
+      {items.map((item) => {
+        const isActive = currentPath === item.href
 
-      <ScrollArea
-        orientation='horizontal'
-        type='auto'
-        className='hidden w-full min-w-0 bg-transparent py-1 md:block lg:overflow-visible'
-      >
-        <nav
-          aria-label='Settings navigation'
-          className={cn(
-            'flex w-max min-w-full gap-1 py-1 lg:w-full lg:min-w-0 lg:flex-col',
-            className
-          )}
-          {...props}
-        >
-          {items.map((item) => {
-            const isActive = currentPath === item.href
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  buttonVariants({ variant: 'ghost' }),
-                  'h-9 shrink-0 justify-start whitespace-nowrap transition-colors',
-                  isActive
-                    ? 'bg-muted text-foreground hover:bg-accent'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                )}
-              >
-                <span
-                  aria-hidden='true'
-                  className='me-2 flex size-5 items-center justify-center'
-                >
-                  {item.icon}
-                </span>
-                {item.title}
-              </Link>
-            )
-          })}
-        </nav>
-      </ScrollArea>
-    </>
+        return (
+          <Link
+            key={item.href}
+            to={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            className={cn(
+              'flex h-auto min-h-10 w-full shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-start transition-colors duration-150',
+              'hover:bg-sidebar-accent md:w-auto lg:w-full',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+            )}
+          >
+            <span
+              aria-hidden='true'
+              className={cn(
+                'flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 [&>svg]:size-5',
+                isActive ? 'text-white' : 'bg-transparent'
+              )}
+              style={
+                isActive
+                  ? { backgroundColor: iconColor }
+                  : { color: iconColor }
+              }
+            >
+              {item.icon}
+            </span>
+            <span className='min-w-0 flex-1 whitespace-normal break-words text-sm leading-normal font-medium text-sidebar-foreground'>
+              {item.title}
+            </span>
+          </Link>
+        )
+      })}
+    </nav>
   )
 }
