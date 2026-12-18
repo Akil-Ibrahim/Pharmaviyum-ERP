@@ -55,7 +55,9 @@ function FormHarness({ includeDescription }: { includeDescription: boolean }) {
 }
 
 describe('Form accessibility relationships', () => {
-  it('links the control to a rendered description and preserves caller descriptions', async () => {
+  it(
+    'links the control to a rendered description and preserves caller descriptions',
+    async () => {
     const { getByRole, getByText } = await render(
       <FormHarness includeDescription />
     )
@@ -68,21 +70,24 @@ describe('Form accessibility relationships', () => {
     const inputId = await input.getAttribute('id')
     const describedBy = (await input.getAttribute('aria-describedby')) ?? ''
 
-    expect(describedBy.split(/\\s+/)).toContain('external-help')
-    expect(describedBy.split(/\\s+/)).toContain(
+    expect(describedBy.split(/\s+/)).toContain('external-help')
+    expect(describedBy.split(/\s+/)).toContain(
       `${inputId}-form-item-description`
     )
   })
 
-  it('does not reference an absent description and links the validation message', async () => {
+  it(
+    'does not reference an absent description and links the validation message',
+    async () => {
     const { getByRole, getByText } = await render(
       <FormHarness includeDescription={false} />
     )
     const input = getByRole('textbox', { name: 'Email' })
     const inputId = await input.getAttribute('id')
 
-    const initialDescription = (await input.getAttribute('aria-describedby')) ?? ''
-    expect(initialDescription.split(/\\s+/)).toEqual(['external-help'])
+    const initialDescription =
+      (await input.getAttribute('aria-describedby')) ?? ''
+    expect(initialDescription.split(/\s+/)).toEqual(['external-help'])
     await expect.element(input).not.toHaveAttribute('aria-invalid', 'true')
 
     await userEvent.click(getByRole('button', { name: 'Set field error' }))
@@ -93,11 +98,11 @@ describe('Form accessibility relationships', () => {
       .toBeInTheDocument()
 
     const describedBy = (await input.getAttribute('aria-describedby')) ?? ''
-    expect(describedBy.split(/\\s+/)).toContain('external-help')
-    expect(describedBy.split(/\\s+/)).toContain(
+    expect(describedBy.split(/\s+/)).toContain('external-help')
+    expect(describedBy.split(/\s+/)).toContain(
       `${inputId}-form-item-message`
     )
-    expect(describedBy.split(/\\s+/)).not.toContain(
+    expect(describedBy.split(/\s+/)).not.toContain(
       `${inputId}-form-item-description`
     )
   })
