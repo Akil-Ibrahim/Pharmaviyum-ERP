@@ -113,6 +113,7 @@ Use specialized upstream skills when available; this skill defines Pharmaviyum-s
 
 - Anthropic Frontend Design: `npx skills add anthropics/skills --skill frontend-design` — visual craft, typography, layout, and art direction. Preserve Pharmaviyum's approved design system; do not reinterpret the brand for every screen.
 - Official shadcn skill: `npx skills add shadcn/ui` — primary source for component discovery, composition, CLI, registries, and theming.
+- Official Radix-to-Base migration skill: `npx skills add shadcn/ui --skill migrate-radix-to-base` — use only for an explicit migration request. Before changing primitives, inspect `components.json`, local component source, package versions, tests, and a baseline build. Pharmaviyum's default remains `new-york` with Radix primitives; never migrate implicitly.
 - Vercel React Best Practices: `npx skills add vercel-labs/agent-skills --skill react-best-practices` — React rendering, async, and bundle performance. Apply React guidance only; this does not make Vercel a hosting target.
 - Vercel Composition Patterns: `npx skills add vercel-labs/agent-skills --skill composition-patterns` — scalable component APIs and composition.
 - Vercel Web Design Guidelines: `npx skills add vercel-labs/agent-skills --skill web-design-guidelines` — interface quality and accessibility review.
