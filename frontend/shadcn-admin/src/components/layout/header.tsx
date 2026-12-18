@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import {
   Activity,
   Bell,
@@ -51,9 +51,6 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
   const { avatarUrl } = useProfileAvatar()
   const { setOpen: setSearchOpen } = useSearch()
   const { navigationIconColor } = useTheme()
-  const isSystemStatusActive = useLocation({
-    select: (location) => location.pathname === '/system-status',
-  })
   const headerActionColor = getNavIconColor(navigationIconColor)
   const headerActionStyle = {
     color: headerActionColor,
@@ -151,18 +148,13 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
             asChild
             variant='ghost'
             size='icon'
-            className={cn(
-              headerActionClassName,
-              isSystemStatusActive &&
-                'bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] text-[var(--header-action-color)]'
-            )}
+            className={headerActionClassName}
             style={headerActionStyle}
           >
             <Link
               to='/system-status'
               aria-label='System Status'
               title='System Status'
-              aria-current={isSystemStatusActive ? 'page' : undefined}
             >
               <Activity className='size-4' />
             </Link>
