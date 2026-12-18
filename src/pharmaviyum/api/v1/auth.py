@@ -165,6 +165,11 @@ async def token(
                     detail="Invalid credentials",
                     headers={"WWW-Authenticate": "Bearer"},
                 )
+            if not user.is_active:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Inactive user",
+                )
             subject = str(user.id)
         else:
             raise HTTPException(
