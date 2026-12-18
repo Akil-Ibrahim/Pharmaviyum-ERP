@@ -58,52 +58,51 @@ describe('Form accessibility relationships', () => {
   it(
     'links the control to a rendered description and preserves caller descriptions',
     async () => {
-    const { getByRole, getByText } = await render(
-      <FormHarness includeDescription />
-    )
-    const input = getByRole('textbox', { name: 'Email' })
+      const { getByRole, getByText } = await render(
+        <FormHarness includeDescription />
+      )
+      const input = getByRole('textbox', { name: 'Email' })
 
-    await expect
-      .element(getByText('Enter your work email address.'))
-      .toBeInTheDocument()
-
-    const inputId = await input.getAttribute('id')
-    const describedBy = (await input.getAttribute('aria-describedby')) ?? ''
-
-    expect(describedBy.split(/\s+/)).toContain('external-help')
-    expect(describedBy.split(/\s+/)).toContain(
-      `${inputId}-form-item-description`
-    )
-  })
+      await expect
+        .element(getByText('Enter your work email address.'))
+        .toBeInTheDocument()
+      await expect
+        .element(input)
+        .toHaveAttribute(
+          'aria-describedby',
+          /external-help .+-form-item-description/
+        )
+    }
+  )
 
   it(
     'does not reference an absent description and links the validation message',
     async () => {
-    const { getByRole, getByText } = await render(
-      <FormHarness includeDescription={false} />
-    )
-    const input = getByRole('textbox', { name: 'Email' })
-    const inputId = await input.getAttribute('id')
+      const { getByRole, getByText } = await render(
+        <FormHarness includeDescription={false} />
+      )
+      const input = getByRole('textbox', { name: 'Email' })
 
-    const initialDescription =
-      (await input.getAttribute('aria-describedby')) ?? ''
-    expect(initialDescription.split(/\s+/)).toEqual(['external-help'])
-    await expect.element(input).not.toHaveAttribute('aria-invalid', 'true')
+      await expect
+        .element(input)
+        .toHaveAttribute('aria-describedby', 'external-help')
+      await expect.element(input).not.toHaveAttribute('aria-invalid', 'true')
 
-    await userEvent.click(getByRole('button', { name: 'Set field error' }))
+      await userEvent.click(getByRole('button', { name: 'Set field error' }))
 
-    await expect.element(input).toHaveAttribute('aria-invalid', 'true')
-    await expect
-      .element(getByText('Enter a valid email address.'))
-      .toBeInTheDocument()
-
-    const describedBy = (await input.getAttribute('aria-describedby')) ?? ''
-    expect(describedBy.split(/\s+/)).toContain('external-help')
-    expect(describedBy.split(/\s+/)).toContain(
-      `${inputId}-form-item-message`
-    )
-    expect(describedBy.split(/\s+/)).not.toContain(
-      `${inputId}-form-item-description`
-    )
-  })
+      await expect.element(input).toHaveAttribute('aria-invalid', 'true')
+      await expect
+        .element(getByText('Enter a valid email address.'))
+        .toBeInTheDocument()
+      await expect
+        .element(input)
+        .toHaveAttribute(
+          'aria-describedby',
+          /external-help .+-form-item-message/
+        )
+      await expect
+        .element(input)
+        .not.toHaveAttribute('aria-describedby', /form-item-description/)
+    }
+  )
 })
