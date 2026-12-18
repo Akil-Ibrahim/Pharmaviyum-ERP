@@ -151,7 +151,11 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
             asChild
             variant='ghost'
             size='icon'
-            className={cn(headerActionClassName, isSystemStatusActive && 'bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] text-[var(--header-action-color)]')}
+            className={cn(
+              headerActionClassName,
+              isSystemStatusActive &&
+                'bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] text-[var(--header-action-color)]'
+            )}
             style={headerActionStyle}
           >
             <Link
