@@ -118,3 +118,81 @@ async def test_inactive_user_cannot_obtain_access_token(monkeypatch):
     assert exc_info.value.status_code == 403
     assert exc_info.value.detail == "Inactive user"
     create_access_token.assert_not_called()
+
+
+
+@pytest.mark.asyncio
+async def test_active_user_login_returns_token_and_me_resolves_identity(monkeypatch):
+    """The frontend's token-then-me contract works for a regular active user."""
+    user = SimpleNamespace(
+        id=42,
+        username="pharmacist",
+        email="pharmacist@example.test",
+        hashed_password="existing-hash",
+        is_active=True,
+        is_superuser=False,
+        role="pharmacist",
+    )
+    monkeypatch.setattr(auth.settings, "ADMIN_PASSWORD", None)
+    monkeypatch.setattr(
+        auth,
+        "_get_user_by_username_or_email",
+        AsyncMock(return_value=user),
+    )
+    monkeypatch.setattr(auth, "_verify_password", lambda plain, hashed: True)
+    monkeypatch.setattr(auth, "create_access_token", lambda subject: "test-access-token")
+    monkeypatch.setattr(
+        auth,
+        "decode_access_token",
+        lambda token: {"sub": "42", "exp": 1_900_000_000}
+        if token == "test-access-token"
+        else None,
+    )
+
+    token_response = await auth.token(
+        SimpleNamespace(username="pharmacist", password="correct-password"),
+        AsyncMock(),
+    )
+    me_response = await auth.me(user, "test-access-token")
+
+    assert token_response == {
+        "access_token": "test-access-token",
+        "token_type": "bearer",
+    }
+    assert me_response == {
+        "accountNo": "pharmacist",
+        "email": "pharmacist@example.test",
+        "role": ["pharmacist"],
+        "exp": 1_900_000_000_000,
+    }
+
+
+@pytest.mark.asyncio
+async def test_invalid_password_is_rejected_without_issuing_token(monkeypatch):
+    """Invalid credentials must remain a 401 and never mint an access token."""
+    user = SimpleNamespace(
+        id=42,
+        username="pharmacist",
+        hashed_password="existing-hash",
+        is_active=True,
+        is_superuser=False,
+    )
+    monkeypatch.setattr(auth.settings, "ADMIN_PASSWORD", None)
+    monkeypatch.setattr(
+        auth,
+        "_get_user_by_username_or_email",
+        AsyncMock(return_value=user),
+    )
+    monkeypatch.setattr(auth, "_verify_password", lambda plain, hashed: False)
+    create_access_token = MagicMock()
+    monkeypatch.setattr(auth, "create_access_token", create_access_token)
+
+    with pytest.raises(auth.HTTPException) as exc_info:
+        await auth.token(
+            SimpleNamespace(username="pharmacist", password="wrong-password"),
+            AsyncMock(),
+        )
+
+    assert exc_info.value.status_code == 401
+    assert exc_info.value.detail == "Invalid credentials"
+    create_access_token.assert_not_called()
