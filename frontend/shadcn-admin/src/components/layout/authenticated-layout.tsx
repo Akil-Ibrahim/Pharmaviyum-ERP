@@ -50,10 +50,10 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
           >
             <Header fixed className='border-b bg-background'>
               <SidebarTrigger
-                variant='outline'
+                variant='ghost'
                 aria-label='Toggle navigation sidebar'
                 title='Toggle navigation sidebar'
-                className='max-md:scale-125 transition-colors duration-200 ease-linear hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+                className='relative size-7 rounded-md transition-colors duration-200 ease-out after:absolute after:-inset-1 hover:bg-[color-mix(in_srgb,var(--header-action-color)_8%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_16%,transparent)]'
                 style={headerActionStyle}
               />
               <Separator orientation='vertical' className='h-6' />
