@@ -32,7 +32,7 @@ export function Settings() {
   return (
     <Main fixed>
       <PageHeader
-        title='Settings'
+        title='General Settings'
         description='Manage your profile and application preferences.'
       />
       <Separator className='my-4 lg:my-6' />
