@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import {
   Activity,
   Bell,
@@ -50,6 +50,8 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
   const profile = useProfileStore((state) => state.profile)
   const { avatarUrl } = useProfileAvatar()
   const { setOpen: setSearchOpen } = useSearch()
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const isSystemStatusActive = pathname === '/system-status'
   const { navigationIconColor } = useTheme()
   const headerActionColor = getNavIconColor(navigationIconColor)
   const headerActionStyle = {
@@ -144,6 +146,20 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               </div>
             </PopoverContent>
           </Popover>
+          <Link
+            to='/system-status'
+            aria-label='System Status'
+            title='System Status'
+            aria-current={isSystemStatusActive ? 'page' : undefined}
+            className={cn(
+              'flex size-7 shrink-0 items-center justify-center rounded-md text-[var(--header-action-color)] outline-none transition-colors duration-200 ease-out hover:bg-[var(--header-action-color)] hover:text-white focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)]',
+              isSystemStatusActive &&
+                'bg-[var(--header-action-color)] text-white'
+            )}
+            style={headerActionStyle}
+          >
+            <Activity className='size-4' />
+          </Link>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
