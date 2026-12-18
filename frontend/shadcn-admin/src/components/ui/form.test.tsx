@@ -71,7 +71,7 @@ describe('Form accessibility relationships', () => {
 
       expect(describedBy.split(' ')).toContain('external-help')
       expect(describedBy.split(' ')).toContain(
-        `${inputElement.id}-form-item-description`
+        `${inputElement.id}-description`
       )
     }
   )
@@ -100,10 +100,10 @@ describe('Form accessibility relationships', () => {
 
       expect(describedBy.split(' ')).toContain('external-help')
       expect(describedBy.split(' ')).toContain(
-        `${inputElement.id}-form-item-message`
+        `${inputElement.id}-message`
       )
       expect(describedBy.split(' ')).not.toContain(
-        `${inputElement.id}-form-item-description`
+        `${inputElement.id}-description`
       )
     }
   )
