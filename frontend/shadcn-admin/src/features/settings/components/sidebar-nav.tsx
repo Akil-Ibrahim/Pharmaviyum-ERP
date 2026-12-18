@@ -1,5 +1,5 @@
-import { useState, type JSX } from 'react'
-import { useLocation, useNavigate, Link } from '@tanstack/react-router'
+import type { JSX } from 'react'
+import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -22,26 +22,30 @@ type SidebarNavProps = React.HTMLAttributes<HTMLElement> & {
 export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const [val, setVal] = useState(pathname ?? '/settings')
+  const currentPath = pathname.replace(/\/+$/, '') || '/'
 
-  const handleSelect = (e: string) => {
-    setVal(e)
-    navigate({ to: e })
+  const handleSelect = (path: string) => {
+    navigate({ to: path })
   }
 
   return (
     <>
-      <div className='p-1 md:hidden'>
-        <Select value={val} onValueChange={handleSelect}>
-          <SelectTrigger className='h-12 w-full sm:w-48'>
-            <SelectValue placeholder='Theme' />
+      <div className='px-0 py-1 md:hidden'>
+        <Select value={currentPath} onValueChange={handleSelect}>
+          <SelectTrigger className='h-10 w-full'>
+            <SelectValue placeholder='Settings section' />
           </SelectTrigger>
           <SelectContent>
             {items.map((item) => (
               <SelectItem key={item.href} value={item.href}>
-                <div className='flex gap-x-4 px-2 py-1'>
-                  <span className='scale-125'>{item.icon}</span>
-                  <span className='text-md'>{item.title}</span>
+                <div className='flex items-center gap-3 py-1'>
+                  <span
+                    aria-hidden='true'
+                    className='flex size-5 items-center justify-center'
+                  >
+                    {item.icon}
+                  </span>
+                  <span>{item.title}</span>
                 </div>
               </SelectItem>
             ))}
@@ -51,32 +55,42 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
 
       <ScrollArea
         orientation='horizontal'
-        type='always'
-        className='hidden w-full min-w-40 bg-background px-1 py-2 md:block'
+        type='auto'
+        className='hidden w-full min-w-0 bg-transparent py-1 md:block lg:overflow-visible'
       >
         <nav
+          aria-label='Settings navigation'
           className={cn(
-            'flex space-x-2 py-1 lg:flex-col lg:space-y-1 lg:space-x-0',
+            'flex w-max min-w-full gap-1 py-1 lg:w-full lg:min-w-0 lg:flex-col',
             className
           )}
           {...props}
         >
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              className={cn(
-                buttonVariants({ variant: 'ghost' }),
-                pathname === item.href
-                  ? 'bg-muted hover:bg-accent'
-                  : 'hover:bg-accent hover:underline',
-                'justify-start'
-              )}
-            >
-              <span className='me-2'>{item.icon}</span>
-              {item.title}
-            </Link>
-          ))}
+          {items.map((item) => {
+            const isActive = currentPath === item.href
+            return (
+              <Link
+                key={item.href}
+                to={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  buttonVariants({ variant: 'ghost' }),
+                  'h-9 shrink-0 justify-start whitespace-nowrap transition-colors',
+                  isActive
+                    ? 'bg-muted text-foreground hover:bg-accent'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                )}
+              >
+                <span
+                  aria-hidden='true'
+                  className='me-2 flex size-5 items-center justify-center'
+                >
+                  {item.icon}
+                </span>
+                {item.title}
+              </Link>
+            )
+          })}
         </nav>
       </ScrollArea>
     </>

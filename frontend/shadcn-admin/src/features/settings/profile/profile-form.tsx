@@ -63,6 +63,13 @@ export function ProfileForm() {
   const avatarPreview = avatarRemoved
     ? undefined
     : (localAvatarUrl ?? avatarUrl)
+  const initials =
+    [profile.firstName, profile.lastName]
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase() || 'U'
+  const hasAvatarChanges = Boolean(avatarFile) || avatarRemoved
 
   useEffect(
     () => () => {
@@ -74,8 +81,8 @@ export function ProfileForm() {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
-      firstName: profile.firstName || 'Ibrahim',
-      lastName: profile.lastName || 'Akil',
+      firstName: profile.firstName,
+      lastName: profile.lastName,
       email: profile.email,
       dateOfBirth: profile.dateOfBirth
         ? new Date(`${profile.dateOfBirth}T00:00:00`)
@@ -117,18 +124,18 @@ export function ProfileForm() {
     setAvatarError(undefined)
 
     try {
+      if (avatarFile) {
+        await uploadProfileAvatar(avatarFile)
+      } else if (avatarRemoved) {
+        await deleteProfileAvatar()
+      }
+
       setProfile({
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
         dateOfBirth: data.dateOfBirth?.toISOString().slice(0, 10) || '',
       })
-
-      if (avatarFile) {
-        await uploadProfileAvatar(avatarFile)
-      } else if (avatarRemoved) {
-        await deleteProfileAvatar()
-      }
 
       await queryClient.invalidateQueries({ queryKey: ['profile-avatar'] })
       setAvatarFile(null)
@@ -154,20 +161,22 @@ export function ProfileForm() {
               Add a photo so your colleagues can recognize you.
             </p>
           </div>
-          <div className='flex flex-wrap items-center gap-4'>
-            <Avatar className='size-20 ring-2 ring-border ring-offset-2 ring-offset-background'>
+          <div className='flex flex-col gap-4 sm:flex-row sm:items-center'>
+            <Avatar
+              className='size-20 shrink-0 border border-border ring-1 ring-border/60 ring-offset-2 ring-offset-background'
+            >
               {avatarPreview ? (
                 <AvatarImage
                   src={avatarPreview}
-                  alt='Profile photo preview'
+                  alt={`${profile.firstName} ${profile.lastName} profile photo`}
                   className='object-cover object-center'
                 />
               ) : null}
-              <AvatarFallback className='text-xl'>
-                <Camera className='size-7 text-muted-foreground' />
+              <AvatarFallback className='bg-muted text-lg font-semibold text-muted-foreground'>
+                {initials}
               </AvatarFallback>
             </Avatar>
-            <div className='flex flex-wrap gap-2'>
+            <div className='flex min-w-0 flex-wrap gap-2'>
               <input
                 ref={fileInputRef}
                 type='file'
@@ -291,7 +300,14 @@ export function ProfileForm() {
           />
         </div>
 
-        <Button type='submit' disabled={!form.formState.isValid || isSaving}>
+        <Button
+          type='submit'
+          disabled={
+            !form.formState.isValid ||
+            isSaving ||
+            (!form.formState.isDirty && !hasAvatarChanges)
+          }
+        >
           {isSaving ? <Loader2 className='size-4 animate-spin' /> : null}
           Save changes
         </Button>
