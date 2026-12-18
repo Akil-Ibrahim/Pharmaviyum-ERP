@@ -39,7 +39,10 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
             {items.map((item) => (
               <SelectItem key={item.href} value={item.href}>
                 <div className='flex items-center gap-3 py-1'>
-                  <span aria-hidden='true' className='flex size-5 items-center justify-center'>
+                  <span
+                    aria-hidden='true'
+                    className='flex size-5 items-center justify-center'
+                  >
                     {item.icon}
                   </span>
                   <span>{item.title}</span>
@@ -78,7 +81,10 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                 )}
               >
-                <span aria-hidden='true' className='me-2 flex size-5 items-center justify-center'>
+                <span
+                  aria-hidden='true'
+                  className='me-2 flex size-5 items-center justify-center'
+                >
                   {item.icon}
                 </span>
                 {item.title}
