@@ -57,7 +57,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
     '--header-action-color': headerActionColor,
   } as React.CSSProperties
   const headerActionClassName =
-    'transition-colors duration-200 ease-linear hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+    'transition-colors duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--header-action-color)_8%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] data-[state=open]:text-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_16%,transparent)]'
   const fullName = [profile.firstName, profile.lastName]
     .filter(Boolean)
     .join(' ')
@@ -79,7 +79,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
   return (
     <header
       className={cn(
-        'z-50 h-16',
+        'z-50 h-14',
         fixed && 'header-fixed peer/header sticky top-0 w-[inherit]',
         offset > 10 && fixed ? 'shadow' : 'shadow-none',
         className
@@ -88,14 +88,14 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
     >
       <div
         className={cn(
-          'relative flex h-full items-center gap-3 p-4 sm:gap-4',
+          'relative flex h-full items-center gap-2 px-3 sm:gap-3 sm:px-4',
           offset > 10 &&
             fixed &&
             'after:absolute after:inset-0 after:-z-10 after:bg-background/20 after:backdrop-blur-lg'
         )}
       >
         {children}
-        <div className='ms-auto flex min-w-0 items-center gap-1 sm:gap-2'>
+        <div className='ms-auto flex min-w-0 items-center gap-0.5 sm:gap-1'>
           <div className='hidden sm:block'>
             <ThemeSwitch />
           </div>
@@ -196,19 +196,19 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Separator orientation='vertical' className='mx-1 h-6' />
+          <Separator orientation='vertical' className='mx-1 h-5' />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type='button'
                 aria-label='Open profile menu'
                 className={cn(
-                  'group flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors duration-200 ease-linear outline-none hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+                  'group flex max-w-full items-center gap-2 rounded-md p-1 text-start outline-none transition-colors duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--header-action-color)_8%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_16%,transparent)]'
                 )}
                 style={headerActionStyle}
               >
                 <Avatar
-                  className='size-9 shrink-0 ring-1 ring-[var(--header-action-color)]'
+                  className='size-8 shrink-0'
                   style={{ '--header-action-color': headerActionColor } as React.CSSProperties}
                 >
                   <AvatarImage src={avatarUrl} alt={fullName} />
