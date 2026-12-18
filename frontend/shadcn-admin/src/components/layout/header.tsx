@@ -57,7 +57,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
     '--header-action-color': headerActionColor,
   } as React.CSSProperties
   const headerActionClassName =
-    'hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+    'transition-colors duration-200 ease-linear hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] hover:text-[var(--header-action-color)] focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
   const fullName = [profile.firstName, profile.lastName]
     .filter(Boolean)
     .join(' ')
@@ -203,7 +203,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 type='button'
                 aria-label='Open profile menu'
                 className={cn(
-                  'group flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors outline-none hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
+                  'group flex max-w-full items-center gap-2 rounded-md p-1.5 text-start transition-colors duration-200 ease-linear outline-none hover:bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_18%,transparent)]'
                 )}
                 style={headerActionStyle}
               >
