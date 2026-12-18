@@ -119,10 +119,8 @@ async def test_inactive_user_cannot_obtain_access_token(monkeypatch):
     assert exc_info.value.detail == "Inactive user"
     create_access_token.assert_not_called()
 
-
-
 @pytest.mark.asyncio
-async def test_active_user_login_returns_token_and_me_resolves_identity(monkeypatch):
+async def test_active_user_token_and_me_payload_contract(monkeypatch):
     """The frontend's token-then-me contract works for a regular active user."""
     user = SimpleNamespace(
         id=42,
@@ -140,13 +138,17 @@ async def test_active_user_login_returns_token_and_me_resolves_identity(monkeypa
         AsyncMock(return_value=user),
     )
     monkeypatch.setattr(auth, "_verify_password", lambda plain, hashed: True)
-    monkeypatch.setattr(auth, "create_access_token", lambda subject: "test-access-token")
+    monkeypatch.setattr(
+        auth, "create_access_token", lambda subject: "test-access-token"
+    )
     monkeypatch.setattr(
         auth,
         "decode_access_token",
-        lambda token: {"sub": "42", "exp": 1_900_000_000}
-        if token == "test-access-token"
-        else None,
+        lambda token: (
+            {"sub": "42", "exp": 1_900_000_000}
+            if token == "test-access-token"
+            else None
+        ),
     )
 
     token_response = await auth.token(
