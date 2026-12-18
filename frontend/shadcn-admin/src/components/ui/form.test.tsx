@@ -75,7 +75,7 @@ describe('Form accessibility relationships', () => {
   })
 
   it('does not reference an absent description and links the validation message', async () => {
-    const { getByRole } = await render(
+    const { getByRole, getByText } = await render(
       <FormHarness includeDescription={false} />
     )
     const input = getByRole('textbox', { name: 'Email' })
@@ -89,7 +89,7 @@ describe('Form accessibility relationships', () => {
 
     await expect.element(input).toHaveAttribute('aria-invalid', 'true')
     await expect
-      .element(getByRole('paragraph', { name: 'Enter a valid email address.' }))
+      .element(getByText('Enter a valid email address.'))
       .toBeInTheDocument()
 
     const describedBy = (await input.getAttribute('aria-describedby')) ?? ''
