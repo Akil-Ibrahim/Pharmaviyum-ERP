@@ -162,7 +162,9 @@ export function ProfileForm() {
             </p>
           </div>
           <div className='flex flex-col gap-4 sm:flex-row sm:items-center'>
-            <Avatar className='size-20 shrink-0 border border-border ring-1 ring-border/60 ring-offset-2 ring-offset-background'>
+            <Avatar
+              className='size-20 shrink-0 border border-border ring-1 ring-border/60 ring-offset-2 ring-offset-background'
+            >
               {avatarPreview ? (
                 <AvatarImage
                   src={avatarPreview}
