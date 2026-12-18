@@ -69,8 +69,8 @@ describe('Form accessibility relationships', () => {
       const inputElement = input.element()
       const describedBy = inputElement.getAttribute('aria-describedby') ?? ''
 
-      expect(describedBy.split(/\\s+/)).toContain('external-help')
-      expect(describedBy.split(/\\s+/)).toContain(
+      expect(describedBy.split(' ')).toContain('external-help')
+      expect(describedBy.split(' ')).toContain(
         `${inputElement.id}-form-item-description`
       )
     }
@@ -98,11 +98,11 @@ describe('Form accessibility relationships', () => {
       const inputElement = input.element()
       const describedBy = inputElement.getAttribute('aria-describedby') ?? ''
 
-      expect(describedBy.split(/\\s+/)).toContain('external-help')
-      expect(describedBy.split(/\\s+/)).toContain(
+      expect(describedBy.split(' ')).toContain('external-help')
+      expect(describedBy.split(' ')).toContain(
         `${inputElement.id}-form-item-message`
       )
-      expect(describedBy.split(/\\s+/)).not.toContain(
+      expect(describedBy.split(' ')).not.toContain(
         `${inputElement.id}-form-item-description`
       )
     }
