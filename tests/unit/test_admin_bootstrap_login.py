@@ -88,6 +88,7 @@ async def test_existing_bootstrap_admin_is_reconciled_when_hash_is_stale(monkeyp
     db.commit.assert_awaited_once()
     db.refresh.assert_awaited_once_with(admin)
 
+
 @pytest.mark.asyncio
 async def test_inactive_user_cannot_obtain_access_token(monkeypatch):
     """A valid password must not produce a token for an inactive account."""
