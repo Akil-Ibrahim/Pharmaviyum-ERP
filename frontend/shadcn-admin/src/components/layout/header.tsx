@@ -187,14 +187,15 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               <button
                 type='button'
                 aria-label='Open profile menu'
-                className={cn(
-                  'group flex max-w-full items-center gap-2 rounded-md p-1 text-start outline-none transition-colors duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--header-action-color)_8%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[var(--header-action-color)] data-[state=open]:text-white dark:hover:bg-[color-mix(in_srgb,var(--header-action-color)_16%,transparent)]'
-                )}
-                style={headerActionStyle}
+                className='group flex max-w-full items-center gap-2 rounded-md p-1 text-start text-foreground outline-none'
+                style={
+                  {
+                    '--header-action-color': headerActionColor,
+                  } as React.CSSProperties
+                }
               >
                 <Avatar
-                  className='size-8 shrink-0'
-                  style={{ '--header-action-color': headerActionColor } as React.CSSProperties}
+                  className='size-8 shrink-0 ring-0 transition-shadow duration-200 ease-out group-hover:ring-2 group-hover:ring-[var(--header-action-color)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--header-action-color)] group-data-[state=open]:ring-[3px] group-data-[state=open]:ring-[var(--header-action-color)]'
                 >
                   <AvatarImage src={avatarUrl} alt={fullName} />
                   <AvatarFallback
