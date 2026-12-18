@@ -86,7 +86,7 @@ describe('Form accessibility relationships', () => {
 
       await expect
         .element(input)
-        .toHaveAttribute('aria-describedby', 'external-help')
+        .toHaveAccessibleDescription('Additional account guidance.')
       await expect.element(input).not.toHaveAttribute('aria-invalid', 'true')
 
       await userEvent.click(getByRole('button', { name: 'Set field error' }))
