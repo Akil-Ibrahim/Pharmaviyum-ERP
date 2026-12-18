@@ -57,7 +57,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
     '--header-action-color': headerActionColor,
   } as React.CSSProperties
   const headerActionClassName =
-    'size-7 rounded-md text-[var(--header-action-color)] transition-colors duration-200 ease-out hover:bg-[var(--header-action-color)] hover:text-white active:bg-[var(--header-action-color)] active:text-white focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[var(--header-action-color)] data-[state=open]:text-white dark:hover:bg-[var(--header-action-color)]'
+    'size-7 rounded-md text-[var(--header-action-color)] transition-colors duration-200 ease-out hover:bg-[var(--header-action-color)] hover:text-white hover:[&_svg]:text-white active:bg-[var(--header-action-color)] active:text-white active:[&_svg]:text-white focus-visible:ring-[var(--header-action-color)] data-[state=open]:bg-[var(--header-action-color)] data-[state=open]:text-white data-[state=open]:[&_svg]:text-white dark:hover:bg-[var(--header-action-color)] dark:hover:[&_svg]:text-white'
   const fullName = [profile.firstName, profile.lastName]
     .filter(Boolean)
     .join(' ')
