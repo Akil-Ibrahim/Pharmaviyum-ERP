@@ -88,17 +88,15 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
     >
       <div
         className={cn(
-          'relative flex h-full items-center gap-2 px-3 sm:gap-3 sm:px-4',
+          'relative flex h-full min-w-0 items-center gap-1 px-2 sm:gap-3 sm:px-4',
           offset > 10 &&
             fixed &&
             'after:absolute after:inset-0 after:-z-10 after:bg-background/20 after:backdrop-blur-lg'
         )}
       >
         {children}
-        <div className='ms-auto flex min-w-0 items-center gap-0.5 sm:gap-1'>
-          <div className='hidden sm:block'>
-            <ThemeSwitch />
-          </div>
+        <div className='ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1'>
+          <ThemeSwitch />
           <Button
             type='button'
             variant='ghost'
@@ -181,13 +179,13 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Separator orientation='vertical' className='mx-1 h-5' />
+          <Separator orientation='vertical' className='mx-0.5 h-5 sm:mx-1' />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type='button'
                 aria-label='Open profile menu'
-                className='group flex max-w-full items-center gap-2 rounded-md p-1 text-start text-foreground outline-none'
+                className='group flex shrink-0 items-center gap-2 rounded-md p-1 text-start text-foreground outline-none'
                 style={
                   {
                     '--header-action-color': headerActionColor,
