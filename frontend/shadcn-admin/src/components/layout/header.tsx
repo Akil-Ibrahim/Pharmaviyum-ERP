@@ -7,8 +7,8 @@ import {
   CircleHelp,
   FileText,
   Search as SearchIcon,
-  UserRound,
   Settings,
+  UserRound,
 } from 'lucide-react'
 import { useProfileStore } from '@/stores/profile-store'
 import { cn } from '@/lib/utils'
@@ -162,6 +162,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
               to='/system-status'
               aria-label='System Status'
               title='System Status'
+              aria-current={isSystemStatusActive ? 'page' : undefined}
             >
               <Activity className='size-4' />
             </Link>
@@ -220,8 +221,11 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 >
                   <AvatarImage src={avatarUrl} alt={fullName} />
                   <AvatarFallback
-                      className='bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] text-xs font-semibold'
-                    style={{ color: headerActionColor, '--header-action-color': headerActionColor } as React.CSSProperties}
+                    className='bg-[color-mix(in_srgb,var(--header-action-color)_10%,transparent)] text-xs font-semibold'
+                    style={{
+                      color: headerActionColor,
+                      '--header-action-color': headerActionColor,
+                    } as React.CSSProperties}
                   >
                     {initials}
                   </AvatarFallback>
