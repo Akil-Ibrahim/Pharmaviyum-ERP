@@ -119,6 +119,7 @@ async def test_inactive_user_cannot_obtain_access_token(monkeypatch):
     assert exc_info.value.detail == "Inactive user"
     create_access_token.assert_not_called()
 
+
 @pytest.mark.asyncio
 async def test_active_user_token_and_me_payload_contract(monkeypatch):
     """The frontend's token-then-me contract works for a regular active user."""
