@@ -70,6 +70,7 @@
 | **QwenCloud** | Настроенный профиль провайдера модели для текущей demo-конфигурации. | Предоставляет inference языковой модели в demo-профиле. Настройка demo-провайдера не является доказательством того, что такой же провайдер/модель используется в production или доступен там. |
 | **LangChain 1.7.1** | Фреймворк и абстракции для объединения моделей, prompt, retriever и интеграций инструментов. | Предоставляет строительные блоки интеграций для AI-слоя. Сам по себе LangChain не является движком workflow агента или базой данных. |
 | **LangGraph 1.3.6** | Фреймворк графовой оркестрации для stateful многошаговых LLM-workflow. | Координирует этапы Mortarium agent и RAG, условную маршрутизацию, решения о вызове инструментов, ограниченные повторы и checkpoint-состояние workflow. |
+| **LangChain provider adapters** | Интеграционные пакеты для подключения моделей-провайдеров к LangChain. | Текущие закреплённые версии: OpenAI `1.8.11`, Google GenAI `4.6.1`, Groq `1.2.1` и Ollama `1.1.0`. Они подключают провайдеров, но не заменяют авторизацию, маршрутизацию и policy enforcement приложения. |
 | **Agent (агент)** | Контролируемый программный workflow, в котором модель может выбирать следующий шаг или инструмент из разрешённого набора. | Позволяет Mortarium определить, нужен ли поиск, ответ на основе переданного контекста или разрешённый read-only инструмент. Что разрешено, определяет серверная политика, а не модель. |
 | **Agent Harness** | Прикладной контрольный слой вокруг выполнения модели/агента: проверка входа, контекст авторизации, ограниченная память, prompt/cache-политика, маршрутизация моделей, проверка результата и telemetry. | Обеспечивает единые меры безопасности и эксплуатации вокруг вызовов LangGraph и LLM. В проекте это архитектурный/прикладной слой, а не утверждение об установленном отдельном продукте под названием «Harness AI». |
 | **RAG (Retrieval-Augmented Generation)** | Подход, при котором перед генерацией ответа LLM получает найденные релевантные источники. | Обосновывает аптечные ответы утверждёнными документами и индексированными знаниями, а не только параметрами модели. Предполагается сохранение source ID/citations и области авторизации. |
@@ -171,9 +172,9 @@ Frontend-зависимости определяются в следующих �
 | Redis-compatible service | Локальный Redis/Valkey по утверждённому профилю аптечного сервера; отдельный cache service для Demo; локальный development/CI service | Ansible/Compose profile и фактическая runtime metadata каждого окружения |
 | pgvector container extension | `0.8.7` | Тег образа `pgvector/pgvector:0.8.7-pg18` |
 | pgvector Python client | `0.4.1` | `pyproject.toml` |
-| LangGraph | `1.2.21` | `pyproject.toml` |
-| LangChain | `1.4.0` | `pyproject.toml` |
-| Redis Python client | `8.1.0` | `pyproject.toml` |
+| LangGraph | `1.3.6` | `pyproject.toml` |
+| LangChain | `1.7.1` | `pyproject.toml` |
+| Redis Python client | `8.2.1` | `pyproject.toml` |
 | Celery | `5.6.3` | `pyproject.toml` |
 | OpenTelemetry API / SDK / OTLP exporter | `1.45.2` | `pyproject.toml` |
 | OpenTelemetry instrumentation packages | `0.66b2` | `pyproject.toml` |
@@ -191,7 +192,7 @@ Frontend-зависимости определяются в следующих �
 | Vitest | `^4.1.11` | `frontend/shadcn-admin/package.json` |
 | Mailpit | `1.33.1` — локальный SMTP sink для разработки; production SMTP настраивается отдельно | `docker-compose.yml` |
 
-Точные разрешённые версии Python-пакетов записаны в `uv.lock`. Runtime приложения зафиксирован на CPython 3.15.0 в `pyproject.toml` и `.python-version`. FastAPI 0.169.0 выпущен 2026-11-15 и содержит upstream-исправление OpenAPI для response model с вложенными computed fields ([release notes FastAPI](https://fastapi.tiangolo.com/release-notes/)). Последний известный результат hosted `/version` от 2026-11-15 показывал CPython 3.15.0; не утверждайте, что новый build работает в production, пока `/version` не подтвердит ожидаемый SHA и CPython 3.15.0. Диапазоны frontend-зависимостей объявлены в `frontend/shadcn-admin/package.json`; диапазон версий не означает, что установлена конкретная patch-версия.
+Точные разрешённые версии Python-пакетов записаны в `uv.lock`. Runtime приложения зафиксирован на CPython 3.15.0 в `pyproject.toml` и `.python-version`. FastAPI 0.169.0 опубликован 2026-12-27 и содержит upstream-исправление OpenAPI для response model с вложенными computed fields ([release notes FastAPI](https://fastapi.tiangolo.com/release-notes/)). Последний известный результат hosted `/version` от 2026-11-15 показывал CPython 3.15.0; не утверждайте, что новый build работает в production, пока `/version` не подтвердит ожидаемый SHA и CPython 3.15.0. Диапазоны frontend-зависимостей объявлены в `frontend/shadcn-admin/package.json`; диапазон версий не означает, что установлена конкретная patch-версия.
 
 ## Инструменты
 
