@@ -28,4 +28,6 @@ expect_rejected "VM_MEMORY must be" VM_MEMORY=1024
 expect_rejected "VM_CPUS must be" VM_CPUS=0
 expect_rejected "BOOT_FROM_DISK must be" BOOT_FROM_DISK=2
 
-echo "PASS: invalid VM configuration is rejected before QEMU starts."
+grep -q -- "-nic user,model=virtio-net-pci" "$START_VM" || fail "QEMU guest NAT networking is not configured"
+
+echo "PASS: invalid VM configuration is rejected and guest NAT networking is configured."
