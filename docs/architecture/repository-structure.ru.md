@@ -25,7 +25,6 @@
 | `docker-compose.yml` | Локальная/основная топология Docker Compose |
 | `docker-compose.codespaces.yml` | Переопределения для GitHub Codespaces |
 | `docker-compose.monitoring.yml` | Стек мониторинга |
-| `docker-compose.prod.yml` | Compose-конфигурация Production/Edge; перед использованием требуется проверка. Не следует считать её способом развёртывания FastAPI Cloud |
 | `Dockerfile` | Сборка образа; команда по умолчанию запускает Uvicorn напрямую. Сервис приложения в корневом Compose переопределяет команду: сначала выполняет Alembic migrations, затем запускает Uvicorn. |
 
 
