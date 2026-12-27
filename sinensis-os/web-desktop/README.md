@@ -5,6 +5,7 @@ This development harness runs a Debian installer as a QEMU guest and displays it
 ## What this does
 
 - Runs QEMU inside the Codespace container using software emulation (TCG).
+- Provides guest internet access through QEMU user-mode NAT networking.
 - Boots a Debian amd64 installer ISO as a guest.
 - Stores the guest disk as a persistent QCOW2 file in a Docker volume.
 - Serves the guest's VNC console through noVNC on port 6080.
