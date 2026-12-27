@@ -44,7 +44,8 @@ if [[ ! -s "${TEMP_FILE}" ]]; then
 fi
 
 mv "${TEMP_FILE}" "${BACKUP_FILE}"
-find "${BACKUP_DIR}" -type f -name 'pharmaviyum_*.sql.gz' \
+find "${BACKUP_DIR}" -type f \\
+  \\( -name 'pharmaviyum_*.sql.gz' -o -name 'backup_*.sql.gz' \\) \\
   -mtime "+${RETENTION_DAYS}" -delete
 
 trap - EXIT
