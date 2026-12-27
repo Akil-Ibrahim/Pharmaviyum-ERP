@@ -3,8 +3,6 @@
 # NO GPU - Uses cloud LLM APIs (Groq/OpenAI/Anthropic)
 # ============================================================================
 
-version: '3.8'
-
 services:
   # PostgreSQL 18 with pgvector 0.8.7
   postgres:
