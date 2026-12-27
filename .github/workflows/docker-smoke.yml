@@ -61,7 +61,9 @@ jobs:
           bash -n .devcontainer/setup.sh
           docker compose -f docker-compose.monitoring.yml config
           grep -F 'DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/pharmaviyum' docker-compose.yml
-          bash -n scripts/deploy.sh scripts/backup.sh scripts/backup_db.sh
+          for script in scripts/deploy.sh scripts/backup.sh scripts/backup_db.sh; do
+            bash -n "${script}"
+          done
           grep -F 'Ansible' scripts/deploy.sh
           grep -F 'No deployment was performed' scripts/deploy.sh
 
