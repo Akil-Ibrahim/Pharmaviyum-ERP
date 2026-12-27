@@ -185,6 +185,7 @@ def test_sensitive_redis_and_console_exporters_are_not_registered():
     assert not hasattr(legacy_telemetry, "ConsoleSpanExporter")
     assert not hasattr(app_telemetry, "RedisInstrumentor")
 
+
 def test_sensitive_client_instrumentation_includes_httpx2(
     monkeypatch: pytest.MonkeyPatch,
 ):
