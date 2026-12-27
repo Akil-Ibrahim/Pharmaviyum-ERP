@@ -29,7 +29,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check shell syntax
-        run: bash -n sinensis-os/web-desktop/start-vm.sh sinensis-os/web-desktop/tests/test-start-vm.sh
+        run: |
+          bash -n sinensis-os/web-desktop/start-vm.sh
+          bash -n sinensis-os/web-desktop/tests/test-start-vm.sh
 
       - name: Test configuration validation
         run: bash sinensis-os/web-desktop/tests/test-start-vm.sh
