@@ -220,4 +220,3 @@ def test_sensitive_client_instrumentation_includes_httpx2(
     telemetry.configure_opentelemetry(app=object())
 
     assert calls == ["SQLAlchemy", "HTTPX", "HTTPX2"]
-
