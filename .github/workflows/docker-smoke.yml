@@ -9,6 +9,8 @@ on:
       - .dockerignore
       - .github/workflows/docker-smoke.yml
       - scripts/deploy.sh
+      - scripts/backup.sh
+      - scripts/backup_db.sh
       - docker-compose.yml
       - docker-compose.codespaces.yml
       - docker-compose.monitoring.yml
