@@ -1,0 +1,79 @@
+# SINENSIS OS Web Desktop (QEMU + noVNC)
+
+This development harness runs a Debian installer as a QEMU guest and displays its VGA console in a browser through noVNC. It is designed for GitHub Codespaces and mobile-browser access.
+
+## What this does
+
+- Runs QEMU inside the Codespace container using software emulation (TCG).
+- Boots a Debian amd64 installer ISO as a guest.
+- Stores the guest disk as a persistent QCOW2 file in a Docker volume.
+- Serves the guest's VNC console through noVNC on port 6080.
+
+**Important:** this is a virtual machine, not a desktop session running directly in the Codespace. The guest kernel is tested inside QEMU; the Codespaces host kernel is unchanged.
+
+## Requirements
+
+- A GitHub Codespace with Docker Compose support.
+- Enough Codespaces memory for the VM. Start with 4 GiB for the guest if the selected Codespaces machine has sufficient memory; reduce `VM_MEMORY` if needed.
+- A Debian amd64 netinst ISO. Download it from the official Debian installation page and place it at `sinensis-os/web-desktop/iso/debian-amd64.iso`.
+
+Do not commit the ISO or VM disk image.
+
+## Start
+
+From the repository root:
+
+```bash
+mkdir -p sinensis-os/web-desktop/iso
+# Download the current Debian amd64 netinst ISO from https://www.debian.org/distrib/
+# Save it as sinensis-os/web-desktop/iso/debian-amd64.iso
+
+docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+```
+
+Wait for the container to report that noVNC is listening on port 6080. In Codespaces, open the **Ports** tab, find port **6080**, and open it in the browser. Keep the port visibility set to **Private**.
+
+The first boot starts the Debian installer. Complete the installation in the VM console. The VM disk persists in the `sinensis-vm-data` Docker volume. On later starts, QEMU boots from that disk.
+
+## Useful settings
+
+Set these in the Codespaces terminal before starting Compose:
+
+```bash
+export VM_MEMORY=4096
+export VM_CPUS=2
+docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+```
+
+If the VM is too slow, reduce display resolution in the guest installer/desktop or use a larger Codespaces machine. QEMU TCG is software emulation and can be substantially slower than hardware-accelerated virtualization.
+
+## Stop and reset
+
+Stop the VM:
+
+```bash
+docker compose -f sinensis-os/web-desktop/compose.yaml down
+```
+
+To delete the VM disk and start the installer again, explicitly remove the named volume:
+
+```bash
+docker volume rm pharmaviyum-erp_sinensis-vm-data
+```
+
+The volume removal is destructive and deletes the guest OS and its data.
+
+## Security
+
+- Keep Codespaces port 6080 **Private**. Do not change it to Public.
+- noVNC in this development scaffold has no independent login layer. Its safety relies on the private Codespaces port-forwarding boundary.
+- Do not use this scaffold to expose a VM console to the public internet or to access production systems.
+- Do not put credentials, pharmacy data, patient data, or production backups in this VM.
+- This is a development prototype, not a hardened remote-desktop service.
+
+## Current limitations
+
+- The guest installation is manual; image creation is not yet automated.
+- The initial guest uses the Debian installer kernel. A custom SINENSIS kernel is a later milestone.
+- The scaffold targets amd64. ARM64 support is not configured.
+- QEMU runs without KVM by default to remain compatible with restricted Codespaces environments.
