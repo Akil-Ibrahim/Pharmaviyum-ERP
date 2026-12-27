@@ -1,0 +1,23 @@
+services:
+  sinensis-web-desktop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sinensis-web-desktop
+    environment:
+      VM_MEMORY: ${VM_MEMORY:-4096}
+      VM_CPUS: ${VM_CPUS:-2}
+      VM_DISK_SIZE: ${VM_DISK_SIZE:-40G}
+      VM_DISK: /data/sinensis.qcow2
+      INSTALL_ISO: /iso/debian-amd64.iso
+    ports:
+      - "6080:6080"
+    volumes:
+      - sinensis-vm-data:/data
+      - ./iso:/iso:ro
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+volumes:
+  sinensis-vm-data:
+    name: pharmaviyum-erp_sinensis-vm-data
