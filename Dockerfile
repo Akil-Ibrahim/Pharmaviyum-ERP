@@ -33,7 +33,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 RUN uv run python scripts/check_python315_compat.py
 
-FROM oven/bun:1.4.4 AS frontend-builder
+FROM oven/bun:1.5.0 AS frontend-builder
 
 WORKDIR /frontend
 
