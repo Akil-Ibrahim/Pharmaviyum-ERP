@@ -70,6 +70,7 @@ This section explains not only which technologies are present, but why Pharmaviy
 | **QwenCloud** | Configured model-provider profile used by the current demo setup. | Supplies language-model inference for the demo profile. The demo provider setting must not be confused with proof of the production provider/model or its availability. |
 | **LangChain 1.7.1** | Framework and abstractions for composing model, prompt, retriever and tool integrations. | Provides integration building blocks used by the AI layer. It is not itself the agent workflow engine or the database. |
 | **LangGraph 1.3.6** | Graph-based orchestration framework for stateful, multi-step LLM workflows. | Coordinates Mortarium agent and RAG stages, conditional routing, tool decisions, bounded retries and checkpointed workflow state. |
+| **LangChain provider adapters** | Integration packages that connect model providers to LangChain. | Current pins are OpenAI `1.8.11`, Google GenAI `4.6.1`, Groq `1.2.1`, and Ollama `1.1.0`. They provide provider connectivity; they do not replace application authorization, routing, or policy enforcement. |
 | **Agent** | A controlled software workflow in which a model can select among permitted next steps or tools. | Lets Mortarium decide whether a question needs retrieval, a response from supplied context or an authorized read-only tool. Server-side policy—not the model—decides what is permitted. |
 | **Agent Harness** | The application control layer around model/agent execution: input validation, authorization context, bounded memory, prompt/cache policy, model routing, output validation and telemetry. | Provides consistent safety and operational controls around LangGraph and LLM calls. In this project it is an architectural/application layer, not a claim that a separate product named “Harness AI” has been installed. |
 | **RAG (Retrieval-Augmented Generation)** | A pattern that retrieves relevant source material and supplies it to an LLM before it generates an answer. | Grounds pharmacy answers in approved documents and indexed knowledge instead of relying only on model parameters. The intended response preserves source IDs/citations and authorization scope. |
@@ -171,9 +172,9 @@ This page records the versions declared by the repository configuration. It is n
 | Cache / queue service | Pharmacy-server Production cache/queue service as pinned by the Ansible Pharmacy Edge profile; separate Demo cache service; disposable development/CI Redis | Ansible/Compose pharmacy-server profile, Demo provider metadata and CI service definitions |
 | pgvector container extension | `0.8.7` | `pgvector/pgvector:0.8.7-pg18` image tag |
 | pgvector Python client | `0.4.1` | `pyproject.toml` |
-| LangGraph | `1.2.21` | `pyproject.toml` |
-| LangChain | `1.4.0` | `pyproject.toml` |
-| Redis Python client | `8.1.0` | `pyproject.toml` |
+| LangGraph | `1.3.6` | `pyproject.toml` |
+| LangChain | `1.7.1` | `pyproject.toml` |
+| Redis Python client | `8.2.1` | `pyproject.toml` |
 | Celery | `5.6.3` | `pyproject.toml` |
 | OpenTelemetry API / SDK / OTLP exporter | `1.45.2` | `pyproject.toml` |
 | OpenTelemetry instrumentation packages | `0.66b2` | `pyproject.toml` |
@@ -191,7 +192,7 @@ This page records the versions declared by the repository configuration. It is n
 | Vitest | `^4.1.11` | `frontend/shadcn-admin/package.json` |
 | Mailpit | `1.33.1` local SMTP sink for development; production SMTP is configured separately | `docker-compose.yml` |
 
-Exact resolved Python package versions are recorded in `uv.lock`. The application interpreter is pinned to CPython 3.15.0 in `pyproject.toml` and `.python-version`. FastAPI 0.169.0 was released on 2026-11-15 and includes an upstream OpenAPI fix for response models with nested computed fields ([FastAPI release notes](https://fastapi.tiangolo.com/release-notes/)). The last known hosted `/version` result was CPython 3.15.0 on 2026-11-15; do not describe production as running the new build until `/version` confirms the expected SHA and CPython 3.15.0. Frontend dependency ranges are declared in `frontend/shadcn-admin/package.json`; do not assume a version range means a particular patch release is installed.
+Exact resolved Python package versions are recorded in `uv.lock`. The application interpreter is pinned to CPython 3.15.0 in `pyproject.toml` and `.python-version`. FastAPI 0.169.0 was published on 2026-12-27 and includes an upstream OpenAPI fix for response models with nested computed fields ([FastAPI release notes](https://fastapi.tiangolo.com/release-notes/)). The last known hosted `/version` result was CPython 3.15.0 on 2026-11-15; do not describe production as running the new build until `/version` confirms the expected SHA and CPython 3.15.0. Frontend dependency ranges are declared in `frontend/shadcn-admin/package.json`; do not assume a version range means a particular patch release is installed.
 
 ## Tooling
 
