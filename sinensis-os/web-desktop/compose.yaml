@@ -12,7 +12,7 @@ services:
       VM_DISK: /data/sinensis.qcow2
       INSTALL_ISO: /iso/debian-amd64.iso
     ports:
-      - "127.0.0.1:6080:6080"
+      - "6080:6080"
     volumes:
       - sinensis-vm-data:/data
       - ./iso:/iso:ro
