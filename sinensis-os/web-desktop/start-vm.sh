@@ -51,6 +51,7 @@ qemu-system-x86_64 \
   -smp "$VM_CPUS" \
   -m "$VM_MEMORY" \
   -drive "file=$VM_DISK,if=virtio,format=qcow2" \
+  -nic user,model=virtio-net-pci \
   -cdrom "$INSTALL_ISO" \
   "${BOOT_ARGS[@]}" \
   -vga std \
