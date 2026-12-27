@@ -183,9 +183,9 @@ This page records the versions declared by the repository configuration. It is n
 | uv | `0.13.8` | Dockerfile and GitHub Actions workflows |
 | React / React DOM | `^19.3.1` | `frontend/shadcn-admin/package.json` |
 | TypeScript | `~6.0.3` | `frontend/shadcn-admin/package.json` |
-| Vite | `^8.3.8` | `frontend/shadcn-admin/package.json` |
+| Vite | `^8.4.6` | `frontend/shadcn-admin/package.json` |
 | Tailwind CSS | `^4.3.5` | `frontend/shadcn-admin/package.json` |
-| Bun | `1.4.4` | Dockerfile and GitHub Actions workflows |
+| Bun | `1.5.0` | Dockerfile and GitHub Actions workflows |
 | TanStack Query | `^5.103.1` | `frontend/shadcn-admin/package.json` |
 | TanStack Router | `^1.170.36` | `frontend/shadcn-admin/package.json` |
 | Vitest | `^4.1.11` | `frontend/shadcn-admin/package.json` |
@@ -202,7 +202,7 @@ Exact resolved Python package versions are recorded in `uv.lock`. The applicatio
 - Container build: Docker multi-stage build
 - CI: GitHub Actions
 
-Monitoring images: Prometheus `3.16.0`, Grafana `13.3.1`, OpenTelemetry Collector Contrib `0.165.1`, Jaeger `1.76.0` in local Compose. Bun is pinned consistently to `1.4.4` across Docker and CI workflows.
+Monitoring images: Prometheus `3.16.0`, Grafana `13.3.1`, OpenTelemetry Collector Contrib `0.165.1`, Jaeger `1.76.0` in local Compose. Bun is pinned consistently to `1.5.0` across Docker and CI workflows.
 
 ## Dependency update procedure
 
