@@ -19,7 +19,7 @@ This development harness runs a Debian installer as a QEMU guest and displays it
 
 Do not commit the ISO or VM disk image.
 
-## Start
+## First boot: install Debian
 
 From the repository root:
 
@@ -33,7 +33,17 @@ docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 
 Wait for the container to report that noVNC is listening on port 6080. In Codespaces, open the **Ports** tab, find port **6080**, and open it in the browser. Keep the port visibility set to **Private**.
 
-The first boot starts the Debian installer. Complete the installation in the VM console. The VM disk persists in the `sinensis-vm-data` Docker volume. On later starts, QEMU boots from that disk.
+The first boot starts the Debian installer. Complete the installation in the VM console and shut down the guest when the installer finishes.
+
+## Boot the installed guest
+
+The VM disk persists in the `sinensis-vm-data` Docker volume. After installation, start the VM with disk boot priority:
+
+```bash
+BOOT_FROM_DISK=1 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+```
+
+The installer ISO remains attached as virtual media, but the VM boots from its QCOW2 disk. To return to installer mode, omit `BOOT_FROM_DISK=1`.
 
 ## Useful settings
 
@@ -42,10 +52,10 @@ Set these in the Codespaces terminal before starting Compose:
 ```bash
 export VM_MEMORY=4096
 export VM_CPUS=2
-docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+BOOT_FROM_DISK=1 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 ```
 
-If the VM is too slow, reduce display resolution in the guest installer/desktop or use a larger Codespaces machine. QEMU TCG is software emulation and can be substantially slower than hardware-accelerated virtualization.
+If the VM is too slow, reduce display resolution in the guest desktop or use a larger Codespaces machine. QEMU TCG is software emulation and can be substantially slower than hardware-accelerated virtualization.
 
 ## Stop and reset
 
