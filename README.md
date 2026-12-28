@@ -19,7 +19,7 @@ Pharmaviyum is a pharmacy-focused ERP platform. It integrates CRM capabilities a
 - **Pharmaviyum ERP** — the primary pharmacy operations platform.
 - **Mortarium AI** — integrated AI assistance for pharmacists and pharmacy operations. It supports decision-making but does not authorize dispensing or replace professional judgment.
 - **VERIDARIUM** — a separate Quality Engineering and Agentic Testing platform used to validate software quality, including Pharmaviyum and its AI workflows.
-- **SINENSIS** — Debian-based platform for standardized pharmacy workstations, using the Debian kernel and shared Ansible automation. See [architecture](sinensis-os/ARCHITECTURE.md).
+- **SINENSIS** — Pharmaviyum's Debian-based reference operating-system platform for standardized pharmacy workstations, using the Debian-supported Linux kernel and shared Ansible automation. Windows compatibility is a required target; Android is the mobile POS/terminal target, with other Linux distributions supported selectively for server and terminal environments. See [architecture](sinensis-os/ARCHITECTURE.md).
 
 See the [product ecosystem overview](docs/PRODUCT_ECOSYSTEM_OVERVIEW.md) for product boundaries and relationships.
 
