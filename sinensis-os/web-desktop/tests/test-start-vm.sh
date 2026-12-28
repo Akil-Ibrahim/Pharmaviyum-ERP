@@ -34,6 +34,7 @@ grep -q -- 'QEMU_ACCEL=tcg' "$START_VM" || fail "TCG software acceleration is no
 if grep -qE '^[[:space:]]*devices:' "$COMPOSE_FILE"; then
   fail "Compose must not require /dev/kvm on hosts without hardware virtualization"
 fi
-grep -q -- 'VM_DISK: /data/sinensis.qcow2' "$COMPOSE_FILE" || fail "Persistent VM disk path is missing"
+grep -q -- 'VM_DISK: .*sinensis.qcow2' "$COMPOSE_FILE" || fail "Configurable persistent VM disk path is missing"
+grep -q -- '${VM_DISK:-/data/sinensis.qcow2}' "$COMPOSE_FILE" || fail "VM_DISK override must preserve the existing disk as its default"
 
 echo "PASS: configuration validation, NAT networking, TCG fallback, and persistent disk settings."
