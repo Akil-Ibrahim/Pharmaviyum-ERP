@@ -6,9 +6,20 @@
 
 SINENSIS is the system-infrastructure subsystem of the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
 
-It is part of the Pharmaviyum engineering ecosystem, but is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. SINENSIS has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
+It is part of the Pharmaviyum engineering ecosystem and the reference OS platform for pharmacy workstations, but is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. SINENSIS has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
 
-Pharmaviyum ERP is an application-layer workload. Its business logic, data ownership and authorization must remain independent of SINENSIS internals.
+Pharmaviyum ERP is an OS-independent application-layer workload. SINENSIS is the reference workstation platform, not a runtime prerequisite for ERP. Windows compatibility is a required target; Android is the mobile POS/terminal target; other Linux distributions are additional, selectively supported server/terminal targets. Business logic, data ownership and authorization must remain independent of SINENSIS internals.
+
+### Reference platform and OS compatibility policy
+
+| Platform | Role | Target scope |
+|---|---|---|
+| SINENSIS (Debian-based) | Reference operating-system platform | Standardized pharmacy workstations |
+| Windows | Required compatibility target | Existing pharmacy desktops and POS workstations |
+| Android | Mobile platform target | Mobile POS and handheld terminals |
+| Other Linux distributions | Additional compatibility | Server and terminal environments, defined by an explicit support matrix |
+
+The ERP application must remain portable across its declared supported environments. Hardware access must be isolated behind documented interfaces or OS-specific adapters; compatibility is validated against named device models and versions. This policy defines intended support, not completed validation.
 
 ## 2. Logical architecture
 
