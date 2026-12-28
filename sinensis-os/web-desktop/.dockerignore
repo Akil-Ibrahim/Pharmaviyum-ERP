@@ -1,0 +1,9 @@
+iso/
+*.iso
+*.qcow2
+*.img
+*.raw
+.git/
+.github/
+__pycache__/
+*.py[cod]
