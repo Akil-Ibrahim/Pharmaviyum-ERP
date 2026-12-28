@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 START_VM="$SCRIPT_DIR/../start-vm.sh"
 COMPOSE_FILE="$SCRIPT_DIR/../compose.yaml"
 TMP_DIR="$(mktemp -d)"
@@ -29,12 +29,12 @@ expect_rejected "VM_MEMORY must be" VM_MEMORY=1024
 expect_rejected "VM_CPUS must be" VM_CPUS=0
 expect_rejected "BOOT_FROM_DISK must be" BOOT_FROM_DISK=2
 expect_rejected "AUTO_INSTALL must be" AUTO_INSTALL=2
-grep -q -- '"\${BOOT_FROM_DISK:=auto}"' "$START_VM" || fail "Automatic disk-first boot must be the default"
+grep -q -- '"${BOOT_FROM_DISK:=auto}"' "$START_VM" || fail "Automatic disk-first boot must be the default"
 grep -q -- 'order=c,d,menu=on' "$START_VM" || fail "Automatic mode must fall back from disk to installer media"
 grep -q -- 'order=d,menu=on' "$START_VM" || fail "Explicit installer mode must remain available"
 grep -q -- 'order=c,menu=on' "$START_VM" || fail "Explicit disk-only mode must remain available"
 
-grep -q -- 'AUTO_INSTALL: \${AUTO_INSTALL:-0}' "$COMPOSE_FILE" || fail "Automatic installation must be opt-in"
+grep -q -- 'AUTO_INSTALL: ${AUTO_INSTALL:-0}' "$COMPOSE_FILE" || fail "Automatic installation must be opt-in"
 grep -q -- 'Refusing AUTO_INSTALL on the existing default disk' "$START_VM" || fail "Auto-install must protect the existing VM disk"
 grep -q -- 'Refusing AUTO_INSTALL because the target disk already exists' "$START_VM" || fail "Auto-install must refuse to overwrite an existing disk"
 grep -q -- 'sinensis-credentials.txt' "$START_VM" || fail "Generated credentials must be persisted in the private data volume"
@@ -49,6 +49,6 @@ if grep -qE '^[[:space:]]*devices:' "$COMPOSE_FILE"; then
   fail "Compose must not require /dev/kvm on hosts without hardware virtualization"
 fi
 grep -q -- 'VM_DISK: .*sinensis.qcow2' "$COMPOSE_FILE" || fail "Configurable persistent VM disk path is missing"
-grep -q -- '\${VM_DISK:-/data/sinensis.qcow2}' "$COMPOSE_FILE" || fail "VM_DISK override must preserve the existing disk as its default"
+grep -q -- '${VM_DISK:-/data/sinensis.qcow2}' "$COMPOSE_FILE" || fail "VM_DISK override must preserve the existing disk as its default"
 
 echo "PASS: configuration validation, guarded auto-install, NAT networking, TCG fallback, and persistent disk settings."
