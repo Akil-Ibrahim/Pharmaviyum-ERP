@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 START_VM="$SCRIPT_DIR/../start-vm.sh"
+COMPOSE_FILE="$SCRIPT_DIR/../compose.yaml"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
@@ -29,5 +30,10 @@ expect_rejected "VM_CPUS must be" VM_CPUS=0
 expect_rejected "BOOT_FROM_DISK must be" BOOT_FROM_DISK=2
 
 grep -q -- "-nic user,model=virtio-net-pci" "$START_VM" || fail "QEMU guest NAT networking is not configured"
+grep -q -- 'QEMU_ACCEL=tcg' "$START_VM" || fail "TCG software acceleration is not the safe default"
+if grep -qE '^[[:space:]]*devices:' "$COMPOSE_FILE"; then
+  fail "Compose must not require /dev/kvm on hosts without hardware virtualization"
+fi
+grep -q -- 'VM_DISK: /data/sinensis.qcow2' "$COMPOSE_FILE" || fail "Persistent VM disk path is missing"
 
-echo "PASS: invalid VM configuration is rejected and guest NAT networking is configured."
+echo "PASS: configuration validation, NAT networking, TCG fallback, and persistent disk settings."
