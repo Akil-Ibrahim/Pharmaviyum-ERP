@@ -10,6 +10,9 @@ Pharmaviyum ERP
   - Quality Engineering
   - Agentic Testing
   - Доказательства, QA Intelligence и проверка человеком
+- SINENSIS OS — операционная система для аптечных рабочих мест на базе Debian
+  - Рабочий стол GNOME и системная конфигурация
+  - Среда разработки и проверки QEMU/noVNC
 
 ## 1. Pharmaviyum ERP — главный продукт
 
