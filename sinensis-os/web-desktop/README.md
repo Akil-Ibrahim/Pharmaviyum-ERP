@@ -34,11 +34,11 @@ docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 
 Wait for the container to report that noVNC is listening on port 6080. In Codespaces, open the **Ports** tab, find port **6080**, and open it in the browser. Keep the port visibility set to **Private**.
 
-The first boot starts the Debian installer. Complete the installation in the VM console and shut down the guest when the installer finishes.
+The default boot mode is automatic: QEMU tries the persistent disk first and falls back to the Debian ISO if the disk has no bootable system. On a new disk, the Debian installer therefore starts automatically. Complete the installation in the VM console and shut down the guest when the installer finishes. On later starts, the installed Debian system boots from the disk without changing an environment variable.
 
-## Boot the installed guest
+## Boot selection
 
-The VM disk persists in the `sinensis-vm-data` Docker volume. After installation, start the VM with disk boot priority:
+The VM disk persists in the `sinensis-vm-data` Docker volume. The default `BOOT_FROM_DISK=auto` tries the installed disk first and falls back to the installer ISO. Two explicit modes remain available for troubleshooting:
 
 To create and use a **separate disk** without touching an existing `sinensis.qcow2`, set `VM_DISK` to another filename. The override is stored in the same persistent volume:
 
@@ -49,10 +49,14 @@ VM_DISK=/data/sinensis-auto.qcow2 docker compose -f sinensis-os/web-desktop/comp
 This creates `sinensis-auto.qcow2` if it does not exist. The default remains `/data/sinensis.qcow2`; do not remove the Docker volume when either disk contains data.
 
 ```bash
-BOOT_FROM_DISK=1 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+# Force the Debian installer (CD first)
+BOOT_FROM_DISK=0 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+
+# Force boot from the installed disk only
+docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 ```
 
-The installer ISO remains attached as virtual media, but the VM boots from its QCOW2 disk. To return to installer mode, omit `BOOT_FROM_DISK=1`.
+The installer ISO remains attached as virtual media in all modes.
 
 ## Useful settings
 
