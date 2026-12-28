@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-: "\${VM_MEMORY:=4096}"
-: "\${VM_CPUS:=2}"
-: "\${VM_DISK_SIZE:=40G}"
-: "\${BOOT_FROM_DISK:=auto}"
-: "\${VM_DISK:=/data/sinensis.qcow2}"
-: "\${INSTALL_ISO:=/iso/debian-amd64.iso}"
-: "\${AUTO_INSTALL:=0}"
+: "${VM_MEMORY:=4096}"
+: "${VM_CPUS:=2}"
+: "${VM_DISK_SIZE:=40G}"
+: "${BOOT_FROM_DISK:=auto}"
+: "${VM_DISK:=/data/sinensis.qcow2}"
+: "${INSTALL_ISO:=/iso/debian-amd64.iso}"
+: "${AUTO_INSTALL:=0}"
 
 if [[ ! "$VM_MEMORY" =~ ^[0-9]+$ ]] || (( VM_MEMORY < 2048 )); then
   echo "VM_MEMORY must be an integer of at least 2048 MiB." >&2
@@ -104,7 +104,7 @@ d-i passwd/root-login boolean false
 d-i passwd/make-user boolean true
 d-i passwd/user-fullname string SINENSIS User
 d-i passwd/username string sinensis
-d-i passwd/user-password-crypted password \${PASSWORD_HASH}
+d-i passwd/user-password-crypted password ${PASSWORD_HASH}
 d-i clock-setup/utc boolean true
 d-i time/zone string Europe/Kyiv
 d-i partman-auto/disk string /dev/vda
@@ -163,15 +163,15 @@ QEMU_ARGS=(
   -drive "file=$VM_DISK,if=virtio,format=qcow2"
   -nic user,model=virtio-net-pci
   -cdrom "$INSTALL_ISO"
-  "\${BOOT_ARGS[@]}"
-  "\${QEMU_KERNEL_ARGS[@]}"
+  "${BOOT_ARGS[@]}"
+  "${QEMU_KERNEL_ARGS[@]}"
   -vga std
   -display none
   -vnc 127.0.0.1:0
   -usb -device usb-tablet
 )
 
-qemu-system-x86_64 "\${QEMU_ARGS[@]}" &
+qemu-system-x86_64 "${QEMU_ARGS[@]}" &
 QEMU_PID=$!
 WS_PID=""
 
