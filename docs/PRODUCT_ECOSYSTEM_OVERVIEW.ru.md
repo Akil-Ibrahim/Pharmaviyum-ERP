@@ -2,15 +2,15 @@
 
 ## Иерархия продуктов
 
-**Pharmaviyum ERP — основная бизнес-платформа.** Mortarium AI — интегрированная возможность ERP, VERIDARIUM — отдельный продукт Quality Engineering, а SINENSIS — системно-инфраструктурная подсистема внутри репозитория Pharmaviyum.
+**Pharmaviyum ERP — основная бизнес-платформа.** Mortarium AI — интегрированная возможность ERP. VERIDARIUM — отдельный продукт Quality Engineering. SINENSIS — отдельная эталонная операционная платформа на базе Debian в инженерной экосистеме и монорепозитории Pharmaviyum.
 
-Pharmaviyum ERP
-- Mortarium AI — интегрированный AI для фармацевтов и аптек
-- VERIDARIUM — Engineering the Flow of Quality
+- **Pharmaviyum ERP** — основное бизнес-приложение для аптек
+  - Mortarium AI — интегрированный AI для фармацевтов и аптек
+- **VERIDARIUM** — Engineering the Flow of Quality
   - Quality Engineering
   - Agentic Testing
   - Доказательства, QA Intelligence и проверка человеком
-- SINENSIS — эталонная системная платформа для аптечных рабочих мест на базе Debian
+- **SINENSIS** — эталонная операционная платформа на базе Debian для стандартизированных аптечных рабочих мест
   - Ядро Linux, поддерживаемое Debian, и специализированный профиль рабочего места
   - Общая автоматизация Ansible, сборка образов и системная валидация
   - Среда разработки и проверки QEMU/noVNC
