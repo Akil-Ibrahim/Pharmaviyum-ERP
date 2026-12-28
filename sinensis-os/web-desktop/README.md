@@ -1,4 +1,4 @@
-# SINENSIS OS Web Desktop (QEMU + noVNC)
+# SINENSIS Web Desktop (QEMU + noVNC)
 
 This development harness runs a Debian installer as a QEMU guest and displays its VGA console in a browser through noVNC. It is designed for GitHub Codespaces and mobile-browser access.
 
