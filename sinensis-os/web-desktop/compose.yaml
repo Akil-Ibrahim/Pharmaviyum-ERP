@@ -8,12 +8,9 @@ services:
       VM_MEMORY: ${VM_MEMORY:-4096}
       VM_CPUS: ${VM_CPUS:-2}
       VM_DISK_SIZE: ${VM_DISK_SIZE:-40G}
-      BOOT_FROM_DISK: ${BOOT_FROM_DISK:-0}
+      BOOT_FROM_DISK: ${BOOT_FROM_DISK:-auto}
       VM_DISK: ${VM_DISK:-/data/sinensis.qcow2}
       INSTALL_ISO: /iso/debian-amd64.iso
-      INSTALLER_KERNEL: ${INSTALLER_KERNEL:-/iso/installer/install.amd/vmlinuz}
-      INSTALLER_INITRD: ${INSTALLER_INITRD:-/iso/installer/install.amd/initrd.gz}
-      PRESEED_URL: ${PRESEED_URL:-}
     ports:
       - "6080:6080"
     volumes:
