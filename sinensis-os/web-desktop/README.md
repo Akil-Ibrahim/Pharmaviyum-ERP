@@ -20,6 +20,35 @@ This development harness runs a Debian installer as a QEMU guest and displays it
 
 Do not commit the ISO or VM disk image.
 
+## Verify the Debian installer input
+
+Use the current Debian 13 (Trixie) **amd64 netinst** image from the official Debian download pages. The exact point-release filename can change; do not assume that an older ISO is still current.
+
+Before starting QEMU, place these files in `sinensis-os/web-desktop/iso/`:
+
+- The Debian amd64 netinst ISO, named locally `debian-amd64.iso`.
+- The matching official `SHA512SUMS` file.
+- Its detached signature, `SHA512SUMS.sign`.
+
+Verify the checksum file's OpenPGP signature first:
+
+```bash
+cd sinensis-os/web-desktop/iso
+gpg --verify SHA512SUMS.sign SHA512SUMS
+```
+
+Continue only when GnuPG reports a good signature **and** the signing key's full fingerprint matches a Debian CD signing key published in the [official Debian image verification guide](https://www.debian.org/CD/verify). Do not trust a key solely because it was downloaded from a keyserver.
+
+Then verify the ISO against the signed checksum list:
+
+```bash
+sha512sum --ignore-missing --check SHA512SUMS
+```
+
+The output must identify the exact downloaded netinst filename and end in `OK`. If the signature, fingerprint or checksum does not validate, do not boot that ISO. Record the verified release filename, architecture, SHA-512 digest and verification date in the build evidence for each SINENSIS image.
+
+The ISO and checksum/signature files are local build inputs; do not commit them to the repository.
+
 ## First boot: install Debian
 
 From the repository root:
