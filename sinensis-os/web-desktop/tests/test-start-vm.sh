@@ -29,12 +29,29 @@ expect_rejected "VM_MEMORY must be" VM_MEMORY=1024
 expect_rejected "VM_CPUS must be" VM_CPUS=0
 expect_rejected "BOOT_FROM_DISK must be" BOOT_FROM_DISK=2
 expect_rejected "AUTO_INSTALL must be" AUTO_INSTALL=2
+
+# Exercise the destructive-operation guard with a real pre-existing target file.
+# The fake ISO is sufficient because the script must reject the disk before
+# invoking xorriso, OpenSSL, Python, or QEMU.
+printf 'test ISO placeholder\n' > "$TMP_DIR/fake.iso"
+printf 'preserve-this-existing-disk\n' > "$TMP_DIR/existing.qcow2"
+if env AUTO_INSTALL=1 VM_DISK="$TMP_DIR/existing.qcow2" INSTALL_ISO="$TMP_DIR/fake.iso" \
+  bash "$START_VM" >"$TMP_DIR/auto-install.log" 2>&1; then
+  fail "AUTO_INSTALL unexpectedly accepted an existing target disk"
+fi
+grep -q "Refusing AUTO_INSTALL because the target disk already exists" "$TMP_DIR/auto-install.log" || {
+  cat "$TMP_DIR/auto-install.log" >&2
+  fail "AUTO_INSTALL did not reject the existing target disk"
+}
+grep -q "preserve-this-existing-disk" "$TMP_DIR/existing.qcow2" || \
+  fail "AUTO_INSTALL modified an existing target disk"
 grep -q -- '"${BOOT_FROM_DISK:=auto}"' "$START_VM" || fail "Automatic disk-first boot must be the default"
 grep -q -- 'order=c,d,menu=on' "$START_VM" || fail "Automatic mode must fall back from disk to installer media"
 grep -q -- 'order=d,menu=on' "$START_VM" || fail "Explicit installer mode must remain available"
 grep -q -- 'order=c,menu=on' "$START_VM" || fail "Explicit disk-only mode must remain available"
 
 grep -q -- 'AUTO_INSTALL: ${AUTO_INSTALL:-0}' "$COMPOSE_FILE" || fail "Automatic installation must be opt-in"
+grep -q -- '127.0.0.1:6080:6080' "$COMPOSE_FILE" || fail "noVNC host port must bind to loopback only"
 grep -q -- 'Refusing AUTO_INSTALL on the existing default disk' "$START_VM" || fail "Auto-install must protect the existing VM disk"
 grep -q -- 'Refusing AUTO_INSTALL because the target disk already exists' "$START_VM" || fail "Auto-install must refuse to overwrite an existing disk"
 grep -q -- 'sinensis-credentials.txt' "$START_VM" || fail "Generated credentials must be persisted in the private data volume"
