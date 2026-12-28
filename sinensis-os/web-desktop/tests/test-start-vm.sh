@@ -51,6 +51,7 @@ grep -q -- 'order=d,menu=on' "$START_VM" || fail "Explicit installer mode must r
 grep -q -- 'order=c,menu=on' "$START_VM" || fail "Explicit disk-only mode must remain available"
 
 grep -q -- 'AUTO_INSTALL: ${AUTO_INSTALL:-0}' "$COMPOSE_FILE" || fail "Automatic installation must be opt-in"
+grep -q -- '127.0.0.1:6080:6080' "$COMPOSE_FILE" || fail "noVNC host port must bind to loopback only"
 grep -q -- 'Refusing AUTO_INSTALL on the existing default disk' "$START_VM" || fail "Auto-install must protect the existing VM disk"
 grep -q -- 'Refusing AUTO_INSTALL because the target disk already exists' "$START_VM" || fail "Auto-install must refuse to overwrite an existing disk"
 grep -q -- 'sinensis-credentials.txt' "$START_VM" || fail "Generated credentials must be persisted in the private data volume"
