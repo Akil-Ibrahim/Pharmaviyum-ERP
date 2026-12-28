@@ -13,10 +13,14 @@ RUN apt-get update \
         libpq-dev \
         postgresql-client \
         redis-tools \
+        sudo \
         tesseract-ocr \
         zlib1g-dev \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip install --no-cache-dir "uv==${UV_VERSION}"
+
+RUN echo "vscode ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vscode \
+    && chmod 0440 /etc/sudoers.d/vscode
 
 RUN useradd --create-home --shell /bin/bash vscode
 
