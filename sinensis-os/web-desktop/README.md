@@ -36,6 +36,35 @@ Wait for the container to report that noVNC is listening on port 6080. In Codesp
 
 The default boot mode is automatic: QEMU tries the persistent disk first and falls back to the Debian ISO if the disk has no bootable system. On a new disk, the Debian installer therefore starts automatically. Complete the installation in the VM console and shut down the guest when the installer finishes. On later starts, the installed Debian system boots from the disk without changing an environment variable.
 
+## Optional unattended Debian 13 + GNOME installation
+
+The installer can run unattended with Debian Installer preseeding. This mode is deliberately opt-in and **requires a new, separate disk**. It refuses the existing default disk and refuses to overwrite any disk file that already exists.
+
+From the repository root, use:
+
+```bash
+AUTO_INSTALL=1 VM_DISK=/data/sinensis-auto.qcow2 VM_MEMORY=4096 \
+  docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+```
+
+The installer uses the kernel and initrd from the supplied Debian amd64 ISO, retrieves a generated preseed file from the QEMU user-network host gateway, installs Debian with GNOME, and powers off when installation finishes. The first-run password is randomly generated and stored with mode 0600 in the private Docker data volume; it is not printed, committed, or sent to GitHub.
+
+Retrieve the generated login from the Codespaces terminal after the installer container exits:
+
+```bash
+docker run --rm -v pharmaviyum-erp_sinensis-vm-data:/data debian:trixie-slim \
+  cat /data/sinensis-credentials.txt
+```
+
+Then start the installed guest from the same separate disk:
+
+```bash
+AUTO_INSTALL=0 VM_DISK=/data/sinensis-auto.qcow2 BOOT_FROM_DISK=1 \
+  docker compose -f sinensis-os/web-desktop/compose.yaml up
+```
+
+The automatic installer partitions its target disk. Do not point `VM_DISK` at an existing disk. If an installation is interrupted, preserve the disk for diagnosis; restarting unattended installation requires deliberately choosing a different, new disk path. The existing `/data/sinensis.qcow2` is not modified.
+
 ## Boot selection
 
 The VM disk persists in the `sinensis-vm-data` Docker volume. The default `BOOT_FROM_DISK=auto` tries the installed disk first and falls back to the installer ISO. Two explicit modes remain available for troubleshooting:
