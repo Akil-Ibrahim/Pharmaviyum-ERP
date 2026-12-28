@@ -11,8 +11,13 @@ services:
       BOOT_FROM_DISK: ${BOOT_FROM_DISK:-0}
       VM_DISK: /data/sinensis.qcow2
       INSTALL_ISO: /iso/debian-amd64.iso
+      INSTALLER_KERNEL: ${INSTALLER_KERNEL:-/iso/installer/install.amd/vmlinuz}
+      INSTALLER_INITRD: ${INSTALLER_INITRD:-/iso/installer/install.amd/initrd.gz}
+      PRESEED_URL: ${PRESEED_URL:-}
     ports:
       - "6080:6080"
+    devices:
+      - /dev/kvm:/dev/kvm
     volumes:
       - sinensis-vm-data:/data
       - ./iso:/iso:ro
