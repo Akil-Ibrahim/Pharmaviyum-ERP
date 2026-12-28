@@ -40,6 +40,7 @@ Use the route that matches your task. The topic sections below remain the full c
 
 - [Architecture documentation index](./architecture/README.md) — system architecture, domain boundaries and decision records.
 - [Architecture vision](./architecture/pharmaviyum-architecture.en.md) — component responsibilities, trust boundaries, data ownership and Central/Edge direction.
+- [SINENSIS architecture](../sinensis-os/ARCHITECTURE.md) — Debian-based workstation platform, shared Ansible model, image lifecycle, security and validation gates.
 - [System context](./architecture/system-context.md) — system actors, external dependencies and context boundaries.
 - [Repository target structure](./architecture/REPOSITORY_TARGET_STRUCTURE.md) — proposed modular-monolith package tree, ownership boundaries and safe migration gates.
 - [Backend Architecture Audit](./architecture/BACKEND_ARCHITECTURE_AUDIT.md) — evidence-based backend findings, dependency boundaries, risks and staged remediation.
