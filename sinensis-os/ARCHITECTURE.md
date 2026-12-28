@@ -4,7 +4,7 @@
 
 ## 1. Purpose and positioning
 
-SINENSIS is the system-infrastructure subsystem of the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
+SINENSIS is a distinct Debian-based reference operating-system platform in the Pharmaviyum engineering ecosystem. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
 
 It is part of the Pharmaviyum engineering ecosystem and the reference OS platform for pharmacy workstations, but is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. SINENSIS has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
 
