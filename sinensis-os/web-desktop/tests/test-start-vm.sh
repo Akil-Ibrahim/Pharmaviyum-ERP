@@ -28,6 +28,10 @@ expect_rejected() {
 expect_rejected "VM_MEMORY must be" VM_MEMORY=1024
 expect_rejected "VM_CPUS must be" VM_CPUS=0
 expect_rejected "BOOT_FROM_DISK must be" BOOT_FROM_DISK=2
+grep -q -- '"${BOOT_FROM_DISK:=auto}"' "$START_VM" || fail "Automatic disk-first boot must be the default"
+grep -q -- '"-boot order=c,d,menu=on"' "$START_VM" || fail "Automatic mode must fall back from disk to installer media"
+grep -q -- '"-boot order=d,menu=on"' "$START_VM" || fail "Explicit installer mode must remain available"
+grep -q -- '"-boot order=c,menu=on"' "$START_VM" || fail "Explicit disk-only mode must remain available"
 
 grep -q -- "-nic user,model=virtio-net-pci" "$START_VM" || fail "QEMU guest NAT networking is not configured"
 grep -q -- 'QEMU_ACCEL=tcg' "$START_VM" || fail "TCG software acceleration is not the safe default"
