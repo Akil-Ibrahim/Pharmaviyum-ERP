@@ -53,7 +53,7 @@ This creates `sinensis-auto.qcow2` if it does not exist. The default remains `/d
 BOOT_FROM_DISK=0 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 
 # Force boot from the installed disk only
-docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+BOOT_FROM_DISK=1 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 ```
 
 The installer ISO remains attached as virtual media in all modes.
@@ -65,7 +65,7 @@ Set these in the Codespaces terminal before starting Compose:
 ```bash
 export VM_MEMORY=4096
 export VM_CPUS=2
-BOOT_FROM_DISK=1 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 ```
 
 If the VM is too slow, reduce display resolution in the guest desktop or use a larger Codespaces machine. QEMU TCG is software emulation and can be substantially slower than hardware-accelerated virtualization.
