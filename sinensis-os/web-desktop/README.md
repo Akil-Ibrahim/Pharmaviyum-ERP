@@ -43,6 +43,12 @@ The VM disk persists in the `sinensis-vm-data` Docker volume. After installation
 To create and use a **separate disk** without touching an existing `sinensis.qcow2`, set `VM_DISK` to another filename. The override is stored in the same persistent volume:
 
 ```bash
+VM_DISK=/data/sinensis-auto.qcow2 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
+```
+
+This creates `sinensis-auto.qcow2` if it does not exist. The default remains `/data/sinensis.qcow2`; do not remove the Docker volume when either disk contains data.
+
+```bash
 BOOT_FROM_DISK=1 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 ```
 
