@@ -36,6 +36,25 @@ Its philosophy is **From Detection to Truth**: VERI evokes *veritas* (truth, aut
 
 VERIDARIUM is a coined brand construction, not a literal classical Latin word. These are brand associations, not a strict etymological decomposition. See [the detailed brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md).
 
+## 4. SINENSIS OS — operating system for pharmacy workstations
+
+SINENSIS OS is an experimental, Debian Stable-based Linux distribution intended to provide a consistent operating-system foundation for pharmacy workstations. It is developed separately from the ERP application and has its own system build, validation and release lifecycle.
+
+### Architecture and responsibilities
+
+- **Operating-system foundation:** Debian Stable, initially targeting Debian 13 (Trixie) on x86_64. The prototype uses the Debian-supported kernel; a separately versioned SINENSIS kernel is a future milestone, not a current feature.
+- **Desktop:** GNOME is the intended default desktop environment. Its visual identity, workstation configuration and package profile are development goals.
+- **Application layer:** Pharmaviyum ERP runs above the operating system. Mortarium AI remains part of the ERP application layer; VERIDARIUM remains a separate quality-engineering product.
+- **Development environment:** QEMU provides an isolated guest VM, Docker Compose orchestrates the harness, and noVNC exposes the graphical console through a private browser port. The host operating system and kernel remain unchanged.
+- **Persistent storage:** the guest disk uses QCOW2 in a Docker volume. The unattended-install prototype requires a separate new disk and refuses to overwrite an existing disk.
+- **Installation:** the default flow supports manual Debian installation. An opt-in preseed-based Debian 13 and GNOME installation path is under development and requires end-to-end verification.
+
+### Intended direction
+
+SINENSIS OS is intended to evolve toward a reproducible pharmacy workstation image, controlled package and configuration management, update and recovery procedures, and hardware validation. These are roadmap objectives, not verified production capabilities. The current prototype must not be used for patient data or production pharmacy infrastructure.
+
+See the [SINENSIS OS architecture and roadmap](../sinensis-os/README.md) and [Web Desktop development guide](../sinensis-os/web-desktop/README.md).
+
 ## Product boundaries
 
 | Product | Primary responsibility | Does not replace |
@@ -43,6 +62,7 @@ VERIDARIUM is a coined brand construction, not a literal classical Latin word. T
 | Pharmaviyum ERP | Pharmacy operations and business workflows | — |
 | Mortarium AI | Integrated pharmacist-facing AI capability inside Pharmaviyum ERP | Pharmacist judgment or ERP authorization controls |
 | VERIDARIUM | Software quality engineering, agentic testing and evidence | ERP workflows, pharmacist assistance, deterministic test assertions or human release authority |
+| SINENSIS OS | Operating system and system configuration for pharmacy workstations | ERP, AI assistance, quality engineering or application authorization controls |
 
 ## Documentation and implementation status
 
