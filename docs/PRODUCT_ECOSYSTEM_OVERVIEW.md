@@ -2,15 +2,15 @@
 
 ## Product hierarchy
 
-**Pharmaviyum ERP is the primary business application.** Mortarium AI is an integrated ERP capability, VERIDARIUM is a separate Quality Engineering product, and SINENSIS is the system-infrastructure subsystem within the Pharmaviyum repository.
+**Pharmaviyum ERP is the primary business application.** Mortarium AI is an integrated ERP capability. VERIDARIUM is a separate Quality Engineering product. SINENSIS is a separate Debian-based reference operating-system platform within the Pharmaviyum engineering ecosystem and monorepository.
 
-Pharmaviyum ERP
-- Mortarium AI — integrated AI for pharmacists and pharmacies
-- VERIDARIUM — Engineering the Flow of Quality
+- **Pharmaviyum ERP** — the primary pharmacy business application
+  - Mortarium AI — integrated AI for pharmacists and pharmacies
+- **VERIDARIUM** — Engineering the Flow of Quality
   - Quality Engineering
   - Agentic Testing
   - Evidence, QA Intelligence and human review
-- SINENSIS — Debian-based reference system platform for standardized pharmacy workstations
+- **SINENSIS** — Debian-based reference operating-system platform for standardized pharmacy workstations
   - Debian-supported Linux kernel and pharmacy-specific workstation profile
   - Shared Ansible automation, image pipeline and system validation
   - QEMU/noVNC development and validation environment
