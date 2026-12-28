@@ -40,6 +40,8 @@ The first boot starts the Debian installer. Complete the installation in the VM 
 
 The VM disk persists in the `sinensis-vm-data` Docker volume. After installation, start the VM with disk boot priority:
 
+To create and use a **separate disk** without touching an existing `sinensis.qcow2`, set `VM_DISK` to another filename. The override is stored in the same persistent volume:
+
 ```bash
 BOOT_FROM_DISK=1 docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 ```
