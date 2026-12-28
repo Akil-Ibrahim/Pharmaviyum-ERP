@@ -96,6 +96,14 @@
 - [OpenTelemetry](./observability/opentelemetry.ru.md) — tracing и границы конфиденциальности.
 - [Протокол WebSocket](./websocket-protocol.ru.md) — контракт протокола и ограничения текущего scaffold.
 
+## Операционная система: SINENSIS OS
+
+SINENSIS OS — экспериментальная системная платформа для аптечных рабочих мест на базе Debian, развиваемая отдельно от ERP.
+
+- [Подробное описание архитектуры и границ ответственности](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md#4-sinensis-os--операционная-система-для-аптечных-рабочих-мест).
+- [Архитектура и дорожная карта SINENSIS OS](../sinensis-os/README.md) (английский).
+- [Руководство по QEMU/noVNC](../sinensis-os/web-desktop/README.md) (английский).
+
 ## Quality Engineering: VERIDARIUM
 
 VERIDARIUM — отдельный продукт Quality Engineering и Agentic Testing в экосистеме Pharmaviyum.
