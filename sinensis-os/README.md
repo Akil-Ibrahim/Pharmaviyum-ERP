@@ -22,6 +22,47 @@ This is a VM console, not a browser-based replacement for the host OS. Codespace
 
 See [web-desktop/README.md](web-desktop/README.md) for setup and safety notes.
 
+## Architecture and trust boundaries
+
+| Layer | Responsibility | Current status |
+|---|---|---|
+| Debian Stable | Packages, userspace and supported kernel | Development baseline |
+| SINENSIS system profile | Workstation configuration, package selection and visual identity | Planned |
+| GNOME | Graphical desktop and user session | Target; end-to-end guest validation pending |
+| Pharmaviyum ERP | Pharmacy business workflows and authorization | Separate application |
+| Mortarium AI | Pharmacist-facing assistance within ERP | Separate application capability |
+| VERIDARIUM | Quality engineering and test evidence | Separate product |
+
+The OS does not own prescriptions, dispensing authorization, patient records or pharmacy business logic. It must not be treated as a substitute for ERP access control, auditability or professional judgment.
+
+## Development runtime
+
+```text
+GitHub Codespaces host
+└── Docker Compose
+    └── SINENSIS development container
+        ├── QEMU (TCG or KVM when available)
+        │   └── Debian guest → intended GNOME desktop
+        ├── Persistent QCOW2 disk volume
+        └── VNC → noVNC → private browser port 6080
+```
+
+The browser console is a development interface, not a replacement operating system or a production remote-desktop service. The guest has NAT networking; the host kernel is not modified. Keep the forwarded port private.
+
+## Installation and recovery boundaries
+
+Manual installation remains the baseline. The opt-in unattended installer extracts the Debian installer kernel and initrd, supplies preseed configuration over the QEMU host gateway, and targets a separate new QCOW2 disk. Existing disks are rejected by that path. The generated login is stored in the private data volume, not in GitHub.
+
+An interrupted installation is not proof of a bootable system. Preserve the disk for diagnosis and validate the installed guest before treating it as a usable workstation. No signed release image, automated rollback, hardened remote access or physical-hardware certification is currently established.
+
+## Engineering acceptance criteria
+
+- Reproducible installer inputs and verified Debian release media.
+- Successful unattended installation on a clean disk and confirmed GNOME login.
+- Repeatable disk boot after installation without reformatting.
+- Tests proving existing disk protection and installer configuration validation.
+- Documented package updates, recovery and release provenance before production use.
+
 ## Planned milestones
 
 1. Establish a reproducible Debian guest boot and browser console.
