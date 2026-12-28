@@ -47,7 +47,7 @@ AUTO_INSTALL=1 VM_DISK=/data/sinensis-auto.qcow2 VM_MEMORY=4096 \
   docker compose -f sinensis-os/web-desktop/compose.yaml up --build
 ```
 
-The installer uses the kernel and initrd from the supplied Debian amd64 ISO, retrieves a generated preseed file from the QEMU user-network host gateway, installs Debian with GNOME, and powers off when installation finishes. The first-run password is randomly generated and stored with mode 0600 in the private Docker data volume; it is not printed, committed, or sent to GitHub.
+The intended unattended flow uses the kernel and initrd from the supplied Debian amd64 ISO, retrieves a generated preseed file from the QEMU user-network host gateway, selects GNOME, and requests power-off after installation. End-to-end installation and GNOME login still require verification. The first-run password is randomly generated and stored with mode 0600 in the private Docker data volume; it is not printed, committed, or sent to GitHub.
 
 Retrieve the generated login from the Codespaces terminal after the installer container exits:
 
@@ -125,7 +125,7 @@ The volume removal is destructive and deletes the guest OS and its data.
 
 ## Current limitations
 
-- The guest installation is manual; image creation is not yet automated.
+- Manual installation is supported. The opt-in unattended installer is implemented as a development path but has not been verified end to end; image creation is not yet established.
 - The initial guest uses the Debian installer kernel. A custom SINENSIS kernel is a later milestone.
 - The scaffold targets amd64. ARM64 support is not configured.
 - QEMU runs without KVM by default to remain compatible with restricted Codespaces environments.
