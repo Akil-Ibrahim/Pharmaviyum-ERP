@@ -2,7 +2,7 @@
 
 ## Product hierarchy
 
-**Pharmaviyum ERP is the primary product.** The AI and quality engineering capabilities are complementary directions built around this central pharmacy platform.
+**Pharmaviyum ERP is the primary application product.** Mortarium AI, VERIDARIUM and SINENSIS OS provide complementary application, quality-engineering and operating-system capabilities around the pharmacy platform.
 
 Pharmaviyum ERP
 - Mortarium AI — integrated AI for pharmacists and pharmacies
