@@ -2,7 +2,7 @@
 
 ## Product hierarchy
 
-**Pharmaviyum ERP is the primary product.** The AI and quality engineering capabilities are complementary directions built around this central pharmacy platform.
+**Pharmaviyum ERP is the primary business application.** Mortarium AI is an integrated ERP capability, VERIDARIUM is a separate Quality Engineering product, and SINENSIS is the system-infrastructure subsystem within the Pharmaviyum repository.
 
 Pharmaviyum ERP
 - Mortarium AI — integrated AI for pharmacists and pharmacies
@@ -10,6 +10,10 @@ Pharmaviyum ERP
   - Quality Engineering
   - Agentic Testing
   - Evidence, QA Intelligence and human review
+- SINENSIS — Debian-based system-infrastructure subsystem for pharmacy workstations
+  - Debian-supported Linux kernel and pharmacy-specific workstation profile
+  - Shared Ansible automation, image pipeline and system validation
+  - QEMU/noVNC development and validation environment
 
 ## 1. Pharmaviyum ERP — the primary product
 
@@ -33,6 +37,22 @@ Its philosophy is **From Detection to Truth**: VERI evokes *veritas* (truth, aut
 
 VERIDARIUM is a coined brand construction, not a literal classical Latin word. These are brand associations, not a strict etymological decomposition. See [the detailed brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md).
 
+## 4. SINENSIS — system-infrastructure subsystem
+
+SINENSIS defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes. It is part of the Pharmaviyum monorepository, not an ERP business module or a separate repository today.
+
+- **Base OS:** Debian 13 (Trixie) is the initial target, subject to verification of the downloaded installer ISO, checksum, architecture and completed installation.
+- **Kernel:** use the Debian-supported Linux kernel. A custom SINENSIS kernel is out of scope unless a demonstrated hardware, security or lifecycle requirement justifies it.
+- **System profile:** SINENSIS owns the pharmacy workstation profile, approved packages, system policies and validated device integrations. GNOME is the intended desktop profile, not a verified current installation.
+- **Automation:** use the repository's shared Ansible structure. Do not create a second independent Ansible control plane.
+- **Validation:** QEMU runs an isolated guest; Docker Compose orchestrates the development harness and noVNC exposes its console through a private browser port. This is not production remote desktop.
+- **Application boundary:** Pharmaviyum ERP runs above the OS. Its business logic, data ownership and authorization remain independent of SINENSIS internals.
+- **Lifecycle:** SINENSIS has separately versioned system-image/configuration artifacts, tests and release criteria while remaining in the monorepository.
+
+The target is a reproducible workstation image, controlled package/configuration management, security updates, recovery procedures and representative hardware validation. These are roadmap objectives, not verified production capabilities. The downloaded Debian installer ISO is an input artifact, not a finished SINENSIS image.
+
+See [SINENSIS architecture](../sinensis-os/ARCHITECTURE.md), [development bootstrap](../sinensis-os/README.md) and [Web Desktop guide](../sinensis-os/web-desktop/README.md).
+
 ## Product boundaries
 
 | Product | Primary responsibility | Does not replace |
@@ -40,6 +60,7 @@ VERIDARIUM is a coined brand construction, not a literal classical Latin word. T
 | Pharmaviyum ERP | Pharmacy operations and business workflows | — |
 | Mortarium AI | Integrated pharmacist-facing AI capability inside Pharmaviyum ERP | Pharmacist judgment or ERP authorization controls |
 | VERIDARIUM | Software quality engineering, agentic testing and evidence | ERP workflows, pharmacist assistance, deterministic test assertions or human release authority |
+| SINENSIS | Debian-based system profile, workstation configuration and system lifecycle artifacts | ERP business logic, AI assistance, quality engineering or application authorization controls |
 
 ## Documentation and implementation status
 
