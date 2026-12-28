@@ -101,6 +101,13 @@ Use the route that matches your task. The topic sections below remain the full c
 - [OpenTelemetry](./observability/opentelemetry.md) — tracing configuration and privacy boundaries.
 - [WebSocket protocol](./websocket-protocol.md) — protocol contract and current scaffold limitations.
 
+## Operating system: SINENSIS OS
+
+SINENSIS OS is an experimental Debian-based operating-system foundation for pharmacy workstations, separate from the ERP application.
+
+- [Architecture, trust boundaries and roadmap](../sinensis-os/README.md).
+- [QEMU/noVNC development and installation guide](../sinensis-os/web-desktop/README.md).
+
 ## Quality engineering: VERIDARIUM
 
 VERIDARIUM is a separate Quality Engineering and Agentic Testing product in the Pharmaviyum ecosystem.
