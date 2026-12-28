@@ -4,12 +4,9 @@ set -Eeuo pipefail
 : "${VM_MEMORY:=4096}"
 : "${VM_CPUS:=2}"
 : "${VM_DISK_SIZE:=40G}"
-: "${BOOT_FROM_DISK:=0}"
+: "${BOOT_FROM_DISK:=auto}"
 : "${VM_DISK:=/data/sinensis.qcow2}"
 : "${INSTALL_ISO:=/iso/debian-amd64.iso}"
-: "${INSTALLER_KERNEL:=/iso/installer/install.amd/vmlinuz}"
-: "${INSTALLER_INITRD:=/iso/installer/install.amd/initrd.gz}"
-: "${PRESEED_URL:=}"
 
 if [[ ! "$VM_MEMORY" =~ ^[0-9]+$ ]] || (( VM_MEMORY < 2048 )); then
   echo "VM_MEMORY must be an integer of at least 2048 MiB." >&2
@@ -21,8 +18,8 @@ if [[ ! "$VM_CPUS" =~ ^[1-9][0-9]*$ ]]; then
   exit 2
 fi
 
-if [[ ! "$BOOT_FROM_DISK" =~ ^[01]$ ]]; then
-  echo "BOOT_FROM_DISK must be 0 (installer) or 1 (installed guest)." >&2
+if [[ ! "$BOOT_FROM_DISK" =~ ^(auto|[01])$ ]]; then
+  echo "BOOT_FROM_DISK must be auto, 0 (installer), or 1 (installed guest)." >&2
   exit 2
 fi
 
@@ -38,13 +35,18 @@ if [[ ! -f "$VM_DISK" ]]; then
   qemu-img create -f qcow2 "$VM_DISK" "$VM_DISK_SIZE"
 fi
 
-BOOT_ARGS=(-boot order=d,menu=on)
-if [[ "$BOOT_FROM_DISK" == "1" ]]; then
+BOOT_ARGS=(-boot order=c,d,menu=on)
+BOOT_MODE="automatic (disk first, installer fallback)"
+if [[ "$BOOT_FROM_DISK" == "0" ]]; then
+  BOOT_ARGS=(-boot order=d,menu=on)
+  BOOT_MODE="Debian-installer (CD first)"
+elif [[ "$BOOT_FROM_DISK" == "1" ]]; then
   BOOT_ARGS=(-boot order=c,menu=on)
+  BOOT_MODE="installed disk only"
 fi
 
 echo "Starting QEMU guest..."
-echo "Boot mode: $([[ "$BOOT_FROM_DISK" == "1" ]] && echo installed-disk || echo Debian-installer)"
+echo "Boot mode: $BOOT_MODE"
 echo "VNC is bound to 127.0.0.1 inside this container."
 
 QEMU_ACCEL=tcg
@@ -70,18 +72,6 @@ QEMU_ARGS=(
   -vnc 127.0.0.1:0
   -usb -device usb-tablet
 )
-
-if [[ "$BOOT_FROM_DISK" == "0" && -n "$PRESEED_URL" ]]; then
-  if [[ ! -f "$INSTALLER_KERNEL" || ! -f "$INSTALLER_INITRD" ]]; then
-    echo "Debian installer kernel/initrd not found." >&2
-    exit 2
-  fi
-  QEMU_ARGS+=(
-    -kernel "$INSTALLER_KERNEL"
-    -initrd "$INSTALLER_INITRD"
-    -append "auto=true priority=critical preseed/url=$PRESEED_URL vga=788 console=tty0"
-  )
-fi
 
 qemu-system-x86_64 "${QEMU_ARGS[@]}" &
 QEMU_PID=$!
