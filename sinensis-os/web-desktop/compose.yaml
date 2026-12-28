@@ -16,8 +16,6 @@ services:
       PRESEED_URL: ${PRESEED_URL:-}
     ports:
       - "6080:6080"
-    devices:
-      - /dev/kvm:/dev/kvm
     volumes:
       - sinensis-vm-data:/data
       - ./iso:/iso:ro
