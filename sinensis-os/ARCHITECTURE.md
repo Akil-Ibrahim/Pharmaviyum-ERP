@@ -2,6 +2,8 @@
 
 SINENSIS encompasses the operating system, security configuration, system services and workstation management capabilities. It is a separate ecosystem product, not an ERP module.
 
+SINENSIS is Pharmaviyum's own Debian-based workstation platform. Debian provides the base operating system; SINENSIS defines the standardized workstation environment, security baseline, system services and configuration lifecycle. Shared Ansible automation provisions and maintains the desired configuration; it is not a separate product or a second management plane. SINENSIS is a separate ecosystem product, not an ERP module.
+
 **Status:** Proposed target architecture backed by an experimental Debian/QEMU bootstrap. This specification distinguishes current evidence from roadmap capabilities.
 
 ## 1. Purpose and positioning
