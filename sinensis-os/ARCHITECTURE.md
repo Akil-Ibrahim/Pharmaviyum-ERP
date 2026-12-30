@@ -18,7 +18,7 @@ Pharmaviyum ERP is an OS-independent application-layer workload. SINENSIS is Pha
 
 | Platform | Role | Target scope |
 |---|---|---|
-| SINENSIS (Debian-based) | Reference workstation platform | Standardized pharmacy workstations |
+| SINENSIS (Debian-based) | Enterprise Workstation Platform | Standardized pharmacy infrastructure |
 | Windows | Required compatibility target | Existing pharmacy desktops and POS workstations |
 | Android | Mobile platform target | Mobile POS and handheld terminals |
 | Other Linux distributions | Additional compatibility | Server and terminal environments, defined by an explicit support matrix |
