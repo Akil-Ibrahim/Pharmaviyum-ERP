@@ -12,7 +12,7 @@ SINENSIS is Pharmaviyum's distinct Enterprise Workstation Platform for pharmacy 
 
 SINENSIS is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. It has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
 
-Pharmaviyum ERP is an OS-independent application-layer workload. SINENSIS is the reference workstation platform, not a runtime prerequisite for ERP. Windows compatibility is a required target; Android is the mobile POS/terminal target; other Linux distributions are additional, selectively supported server/terminal targets. Business logic, data ownership and authorization must remain independent of SINENSIS internals.
+Pharmaviyum ERP is an OS-independent application-layer workload. SINENSIS is Pharmaviyum's Enterprise Workstation Platform, not a runtime prerequisite for ERP. Windows compatibility is a required target; Android is the mobile POS/terminal target; other Linux distributions are additional, selectively supported server/terminal targets. Business logic, data ownership and authorization must remain independent of SINENSIS internals.
 
 ### Reference platform and OS compatibility policy
 
