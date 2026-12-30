@@ -1,14 +1,14 @@
 # SINENSIS Architecture
 
-SINENSIS encompasses the operating system, security configuration, system services and workstation management capabilities. It is a separate ecosystem product, not an ERP module.
+SINENSIS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It is a separate ecosystem product, not an ERP module.
 
-SINENSIS is Pharmaviyum's own Debian-based workstation platform. Debian provides the base operating system; SINENSIS defines the standardized workstation environment, security baseline, system services and configuration lifecycle. Shared Ansible automation provisions and maintains the desired configuration; it is not a separate product or a second management plane. SINENSIS is a separate ecosystem product, not an ERP module.
+SINENSIS standardizes, provisions, configures, secures and manages the workstation lifecycle. Debian provides the base operating system; shared Ansible automation applies and maintains the desired configuration.
 
 **Status:** Proposed target architecture backed by an experimental Debian/QEMU bootstrap. This specification distinguishes current evidence from roadmap capabilities.
 
 ## 1. Purpose and positioning
 
-SINENSIS is a distinct Debian-based reference workstation platform in the Pharmaviyum engineering ecosystem. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
+SINENSIS is Pharmaviyum's distinct Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
 
 SINENSIS is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. It has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
 
