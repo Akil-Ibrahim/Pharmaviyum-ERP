@@ -1,10 +1,12 @@
 # SINENSIS Architecture
 
+SINENSIS encompasses the operating system, security configuration, system services and workstation management capabilities. It is a separate ecosystem product, not an ERP module.
+
 **Status:** Proposed target architecture backed by an experimental Debian/QEMU bootstrap. This specification distinguishes current evidence from roadmap capabilities.
 
 ## 1. Purpose and positioning
 
-SINENSIS is a distinct Debian-based reference operating-system platform in the Pharmaviyum engineering ecosystem. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
+SINENSIS is a distinct Debian-based reference workstation platform in the Pharmaviyum engineering ecosystem. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
 
 SINENSIS is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. It has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
 
@@ -14,7 +16,7 @@ Pharmaviyum ERP is an OS-independent application-layer workload. SINENSIS is the
 
 | Platform | Role | Target scope |
 |---|---|---|
-| SINENSIS (Debian-based) | Reference operating-system platform | Standardized pharmacy workstations |
+| SINENSIS (Debian-based) | Reference workstation platform | Standardized pharmacy workstations |
 | Windows | Required compatibility target | Existing pharmacy desktops and POS workstations |
 | Android | Mobile platform target | Mobile POS and handheld terminals |
 | Other Linux distributions | Additional compatibility | Server and terminal environments, defined by an explicit support matrix |
