@@ -30,6 +30,8 @@ This section is the entry point for system architecture, domain boundaries, repo
 
 ## Architecture decision records
 
+- [ADR-0009: FastAPI as the primary backend](../adr/ADR-0009-fastapi-primary-backend.md) — strategic backend choice, AI integration boundary, and progressive legacy modernization.
+
 Use [the ADR index](../adr/README.md) as the canonical list. ADRs record context, decision, consequences and status; an accepted decision does not by itself prove implementation or Production readiness.
 
 ## Documentation rules
