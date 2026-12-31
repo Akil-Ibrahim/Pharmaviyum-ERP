@@ -2,13 +2,13 @@
 
 - **Status:** Accepted — strategic technology decision
 - **Date:** 2026-12-31
-- **Scope:** Pharmaviyum ERP, Mortarium AI integration, and progressive legacy modernization
+- **Scope:** Pharmaviyum ERP, Mortarium AI integration, and incremental capability expansion with coexistence
 
 ## Context
 
 Pharmaviyum is evolving into a pharmacy-focused Enterprise Platform spanning retail pharmacies, central warehouse operations, procurement, office administration, inventory, dispensing, finance-related workflows, and external integrations.
 
-The project is modernizing an existing pharmacy environment through reverse engineering and incremental rollout. Selected capabilities have been introduced through FastAPI while legacy ERP capabilities remain in use during the transition. Replacing the legacy system in one cutover would create avoidable operational, data-consistency, and adoption risks.
+The project is modernizing an existing pharmacy environment through reverse engineering and incremental rollout. Selected Pharmaviyum capabilities have been introduced through FastAPI alongside the existing pharmacy IT environment, which may include Skarb and 1C. These systems can continue operating together through controlled integrations. Pharmaviyum's scope expands incrementally; this does not require displacing, decommissioning, or fully replacing Skarb or 1C.
 
 Mortarium AI also uses the Python ecosystem for retrieval, document processing, analytics, workflow orchestration, and controlled tools. It must interact with ERP capabilities through explicit authorization and business contracts.
 
@@ -23,14 +23,14 @@ The choice fits the platform's requirements:
 3. **Asynchronous I/O:** ASGI and async support are useful for concurrent network I/O and integrations. They do not replace transaction design or prove capacity; workload-specific testing remains required.
 4. **Explicit contracts:** Pydantic schemas and OpenAPI support typed request/response boundaries and integration discipline.
 5. **Evolutionary architecture:** FastAPI supports Modular Monolith First, with service extraction only when independent scaling, ownership, or deployment needs justify it.
-6. **Incremental modernization:** the API boundary supports progressive replacement of legacy capabilities while systems coexist under explicit data-ownership rules.
+6. **Incremental modernization:** the API boundary supports incremental expansion of Pharmaviyum capabilities while it coexists and integrates with existing systems such as Skarb and 1C under explicit data-ownership rules.
 7. **Deployment flexibility:** the application can be packaged for controlled cloud, on-premise, and pharmacy-edge deployment profiles.
 
 This is a context-specific decision. It does not claim FastAPI is universally superior to Django, Java/Spring, or .NET, nor that framework choice alone makes a system enterprise-ready.
 
 ## Migration strategy
 
-Pharmaviyum follows a gradual modernization approach aligned with the Strangler Fig pattern:
+Pharmaviyum follows an incremental modernization strategy based on coexistence and controlled integration:
 
 1. Reverse-engineer existing workflows, documents, integrations, and data semantics.
 2. Define bounded business capabilities and their authoritative data ownership.
@@ -38,9 +38,9 @@ Pharmaviyum follows a gradual modernization approach aligned with the Strangler 
 4. Validate it through automated tests, reconciliation, and a controlled pilot.
 5. Transfer system-of-record ownership only after an approved cutover and rollback plan.
 6. Expand rollout across pharmacies, central warehouse, and office workflows.
-7. Retire corresponding legacy functionality only after operational and data-integrity gates are satisfied.
+7. Expand Pharmaviyum into additional capabilities when justified by operational readiness; existing Skarb/1C functions may remain in service.
 
-During coexistence, each business capability must have one authoritative writer/system of record. Avoid uncontrolled dual writes. Use explicit synchronization contracts, idempotency, reconciliation, observability, and documented recovery procedures.
+During coexistence, define the authoritative writer for each entity, operation, or bounded data domain at each integration boundary. This prevents conflicting writes without requiring a network-wide transfer of ownership. Use explicit synchronization contracts, idempotency, reconciliation, observability, and documented recovery procedures.
 
 ## ERP and AI boundary
 
@@ -63,7 +63,7 @@ The target does not require immediate microservices. Modular boundaries and data
 
 - **Django as primary backend:** technically viable, especially where built-in admin and an integrated web application are central. It offers no decisive advantage for the current API-first architecture; adding it beside FastAPI without a bounded need would introduce a second primary framework.
 - **Java/Spring or .NET:** mature enterprise options. A move would increase language/platform diversity and weaken direct Python alignment with Mortarium AI. No current requirement justifies that additional transition.
-- **Keep legacy ERP permanently and build only an AI overlay:** lower short-term migration scope, but does not meet the strategic objective of progressively owning the pharmacy platform and its domain capabilities.
+- **Keep existing ERP systems and add an integrated platform:** this is a valid coexistence model. Pharmaviyum can own and evolve selected new capabilities without requiring the existing Skarb/1C environment to be retired.
 
 ## Consequences and constraints
 
@@ -71,7 +71,7 @@ The target does not require immediate microservices. Modular boundaries and data
 
 - One primary backend technology for the ERP API and Python-based AI integration.
 - Consistent API contracts across pharmacy, warehouse, and office clients.
-- A controlled path to replace legacy capabilities incrementally.
+- A controlled path to expand Pharmaviyum capabilities while maintaining coexistence with existing ERP systems.
 - Ability to retain a modular monolith until evidence supports service extraction.
 
 ### Required engineering controls
