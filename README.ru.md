@@ -60,7 +60,7 @@ PostgreSQL    Redis          Mortarium AI
 
 ## Стратегия backend
 
-FastAPI — основа API-first backend Pharmaviyum ERP и контролируемой интеграции Mortarium AI. Модернизация выполняется постепенно: функции legacy ERP заменяются по отдельным доменам с явным владением данными, сверкой и критериями переключения. Подробности: [ADR-0009](docs/adr/ADR-0009-fastapi-primary-backend.ru.md).
+FastAPI — основа API-first backend Pharmaviyum ERP и контролируемой интеграции Mortarium AI. Модернизация выполняется постепенно: Pharmaviyum расширяет собственные возможности и сосуществует с действующей средой Скарб/1С через интеграции, явное владение данными, синхронизацию и сверку. Подробности: [ADR-0009](docs/adr/ADR-0009-fastapi-primary-backend.ru.md).
 
 ## Быстрый запуск
 
