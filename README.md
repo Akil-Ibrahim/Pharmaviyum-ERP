@@ -56,6 +56,11 @@ The backend application entry point is `src.pharmaviyum.main:app`. The architect
 - [Architecture vision](docs/architecture/pharmaviyum-architecture.en.md)
 - [Repository structure guide](docs/architecture/repository-structure.md)
 - [Technology stack and glossary](docs/technology-stack.md)
+- [FastAPI backend strategy (ADR-0009)](docs/adr/ADR-0009-fastapi-primary-backend.md)
+
+## Backend strategy
+
+FastAPI is the primary backend foundation for Pharmaviyum's API-first ERP and controlled Mortarium AI integration. The platform is modernized incrementally: legacy capabilities are replaced by bounded domain, with explicit data ownership, reconciliation, and cutover gates. See [ADR-0009](docs/adr/ADR-0009-fastapi-primary-backend.md).
 
 ## Quick start
 
