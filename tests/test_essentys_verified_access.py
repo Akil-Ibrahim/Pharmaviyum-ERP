@@ -49,9 +49,7 @@ async def test_essentys_verified_user_dependency_accepts_verified_user(monkeypat
 async def test_essentys_verified_user_dependency_rejects_revoked_session(monkeypatch):
     user = SimpleNamespace(email_verified_at=datetime.now(UTC))
     monkeypatch.setattr(deps, "decode_access_token", _valid_token_payload)
-    monkeypatch.setattr(
-        deps, "get_redis", lambda: _fake_redis(revoked=True)
-    )
+    monkeypatch.setattr(deps, "get_redis", lambda: _fake_redis(revoked=True))
 
     with pytest.raises(HTTPException) as exc_info:
         await deps.get_current_verified_user(user, "access-token")
