@@ -10,16 +10,24 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.add_column("users", sa.Column("first_name", sa.String(length=100), nullable=True))
-    op.add_column("users", sa.Column("last_name", sa.String(length=100), nullable=True))
-    op.add_column("users", sa.Column("job_title", sa.String(length=150), nullable=True))
+    op.add_column(
+        "users", sa.Column("first_name", sa.String(length=100), nullable=True)
+    )
+    op.add_column(
+        "users", sa.Column("last_name", sa.String(length=100), nullable=True)
+    )
+    op.add_column(
+        "users", sa.Column("job_title", sa.String(length=150), nullable=True)
+    )
     op.add_column(
         "users",
         sa.Column("email_verified_at", sa.DateTime(timezone=True), nullable=True),
     )
     op.add_column(
         "users",
-        sa.Column("email_verification_token_hash", sa.String(length=64), nullable=True),
+        sa.Column(
+            "email_verification_token_hash", sa.String(length=64), nullable=True
+        ),
     )
     op.add_column(
         "users",
