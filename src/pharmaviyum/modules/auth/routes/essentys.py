@@ -6,7 +6,14 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    status,
+)
 from pydantic import (
     BaseModel,
     EmailStr,
@@ -17,6 +24,7 @@ from pydantic import (
 from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from redis.asyncio import Redis
 
 from src.pharmaviyum.core.config import settings
 from src.pharmaviyum.core.oauth2 import decode_access_token
@@ -82,7 +90,7 @@ class EssentysAccountResponse(BaseModel):
     email_verified_at: datetime
 
 
-async def _increment_registration_limit(redis, key: str, limit: int) -> None:
+async def _increment_registration_limit(redis: Redis, key: str, limit: int) -> None:
     """Increment a fixed-window registration counter and reject excess attempts."""
     attempts = await redis.incr(key)
     if attempts == 1:
@@ -93,6 +101,7 @@ async def _increment_registration_limit(redis, key: str, limit: int) -> None:
             detail="Too many registration attempts. Please try again later.",
             headers={"Retry-After": "3600"},
         )
+
 
 def _token_digest(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
@@ -156,7 +165,8 @@ async def register_essentys_account(
             detail="Registration is temporarily unavailable. Please try again later.",
         ) from exc
 
-    existing = await session.scalar(        select(User).where(or_(User.email == email, User.username == email))
+    existing = await session.scalar(
+        select(User).where(or_(User.email == email, User.username == email))
     )
     if existing is not None:
         # Keep the response identical for existing and newly registered addresses.
