@@ -16,11 +16,11 @@ export function SignUp() {
       <Card className='max-w-sm gap-4'>
         <CardHeader>
           <CardTitle className='text-lg tracking-tight'>
-            Create an account
+            Create your ESSENTYS account
           </CardTitle>
           <CardDescription>
-            Enter your email and password to create an account. <br />
-            Already have an account?{' '}
+            Enter your details to request access. We will send a verification link to your email. <br />
+            Already registered?{' '}
             <Link
               to='/sign-in'
               className='underline underline-offset-4 hover:text-primary'
