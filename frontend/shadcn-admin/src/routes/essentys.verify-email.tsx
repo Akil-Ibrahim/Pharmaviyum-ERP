@@ -36,8 +36,10 @@ function VerifyEmailPage() {
     )
 
     if (!token) {
-      setStatus('error')
-      setMessage('The verification link is missing or invalid.')
+      queueMicrotask(() => {
+        setStatus('error')
+        setMessage('The verification link is missing or invalid.')
+      })
       return
     }
 
@@ -45,14 +47,11 @@ function VerifyEmailPage() {
       /\/$/,
       ''
     )
-    void fetch(
-      `${apiBaseUrl}/api/v1/essentys/auth/verify-email`,
-      {
+    void fetch(`${apiBaseUrl}/api/v1/essentys/auth/verify-email`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
-      }
-    )
+      body: JSON.stringify({ token }),
+    })
       .then(async (response) => {
         const result = await response.json().catch(() => ({}))
         if (!response.ok) {
