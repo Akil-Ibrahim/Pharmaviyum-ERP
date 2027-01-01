@@ -23,6 +23,13 @@ Pharmaviyum is a pharmacy-focused ERP platform. It integrates CRM capabilities a
 
 See the [product ecosystem overview](docs/PRODUCT_ECOSYSTEM_OVERVIEW.md) for product boundaries and relationships.
 
+## Where to go next
+
+- **Want to run Pharmaviyum locally?** Start with [Quick start](#quick-start).
+- **Want to understand the system?** Read [Architecture at a glance](#architecture-at-a-glance) and the [architecture vision](docs/architecture/pharmaviyum-architecture.en.md).
+- **Want to contribute or change code?** Follow the [Development and Testing Handbook](docs/guides/DEVELOPMENT_AND_TESTING.md) and [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md).
+- **Want to deploy or operate it?** Use the [Demo deployment runbook](docs/deployment/FASTAPI_CLOUD.md) or the [Production operations runbook](docs/operations/PRODUCTION_OPERATIONS_RUNBOOK.md). These are separate environments and procedures.
+
 ## Core capabilities
 
 - Pharmacy workflows: patients, prescriptions, dispensing, POS, and audit trails.
