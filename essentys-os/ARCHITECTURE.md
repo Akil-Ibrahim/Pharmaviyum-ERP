@@ -1,24 +1,24 @@
-# SINENSIS Architecture
+# ESSENTYS Architecture
 
-SINENSIS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It is a separate ecosystem product, not an ERP module.
+ESSENTYS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It is a separate ecosystem product, not an ERP module.
 
-SINENSIS standardizes, provisions, configures, secures and manages the workstation lifecycle. Debian provides the base operating system; shared Ansible automation applies and maintains the desired configuration.
+ESSENTYS standardizes, provisions, configures, secures and manages the workstation lifecycle. Debian provides the base operating system; shared Ansible automation applies and maintains the desired configuration.
 
 **Status:** Proposed target architecture backed by an experimental Debian/QEMU bootstrap. This specification distinguishes current evidence from roadmap capabilities.
 
 ## 1. Purpose and positioning
 
-SINENSIS is Pharmaviyum's distinct Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
+ESSENTYS is Pharmaviyum's distinct Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
 
-SINENSIS is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. It has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
+ESSENTYS is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. It has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
 
-Pharmaviyum ERP is an OS-independent application-layer workload. SINENSIS is Pharmaviyum's Enterprise Workstation Platform, not a runtime prerequisite for ERP. Windows compatibility is a required target; Android is the mobile POS/terminal target; other Linux distributions are additional, selectively supported server/terminal targets. Business logic, data ownership and authorization must remain independent of SINENSIS internals.
+Pharmaviyum ERP is an OS-independent application-layer workload. ESSENTYS is Pharmaviyum's Enterprise Workstation Platform, not a runtime prerequisite for ERP. Windows compatibility is a required target; Android is the mobile POS/terminal target; other Linux distributions are additional, selectively supported server/terminal targets. Business logic, data ownership and authorization must remain independent of ESSENTYS internals.
 
 ### Reference platform and OS compatibility policy
 
 | Platform | Role | Target scope |
 |---|---|---|
-| SINENSIS (Debian-based) | Enterprise Workstation Platform | Standardized pharmacy infrastructure |
+| ESSENTYS (Debian-based) | Enterprise Workstation Platform | Standardized pharmacy infrastructure |
 | Windows | Required compatibility target | Existing pharmacy desktops and POS workstations |
 | Android | Mobile platform target | Mobile POS and handheld terminals |
 | Other Linux distributions | Additional compatibility | Server and terminal environments, defined by an explicit support matrix |
@@ -35,7 +35,7 @@ Pharmacy hardware / supported virtualization
         Debian-supported Linux kernel
                  |
                  v
-             SINENSIS
+             ESSENTYS
   pharmacy workstation profile, approved
   packages, system policy, device integration
                  |
@@ -53,8 +53,8 @@ This is a responsibility model, not a requirement that all components run on one
 | Component | Responsibility | Boundary |
 |---|---|---|
 | Debian | Base distribution, kernel, package manager, system libraries and drivers | Upstream OS foundation; do not fork without demonstrated need |
-| SINENSIS | Pharmacy workstation profile, approved system configuration, package selection and validated device policy | Owns the pharmacy system contract, not ERP business rules |
-| Ansible | Provisioning, configuration management and controlled operations | Shared automation for Pharmaviyum infrastructure and SINENSIS targets |
+| ESSENTYS | Pharmacy workstation profile, approved system configuration, package selection and validated device policy | Owns the pharmacy system contract, not ERP business rules |
+| Ansible | Provisioning, configuration management and controlled operations | Shared automation for Pharmaviyum infrastructure and ESSENTYS targets |
 | Image pipeline | Reproducible construction and publication of installable/test images | Artifacts are versioned and traceable to inputs |
 | QEMU | Isolated guest boot, installation and integration testing | Development/CI validation, not proof of physical hardware compatibility |
 | noVNC | Browser console for the QEMU development VM | Private development access only; not a production remote desktop |
@@ -63,14 +63,14 @@ This is a responsibility model, not a requirement that all components run on one
 ## 4. Debian and kernel policy
 
 - Initial target: Debian 13 (Trixie), amd64/x86_64, subject to verification of the actual downloaded installer ISO, checksum, architecture and completed installation.
-- Kernel: use the Debian-supported kernel. A custom SINENSIS kernel is out of scope unless a documented hardware, security or lifecycle requirement justifies the additional maintenance burden.
+- Kernel: use the Debian-supported kernel. A custom ESSENTYS kernel is out of scope unless a documented hardware, security or lifecycle requirement justifies the additional maintenance burden.
 - Desktop: GNOME is the intended workstation profile; this does not assert that the current guest already has a validated GNOME installation.
 - Packages: prefer Debian packages and supported repositories. Third-party repositories require provenance, signature, update and rollback review.
-- The downloaded Debian installer ISO is an installation input, not a finished SINENSIS image.
+- The downloaded Debian installer ISO is an installation input, not a finished ESSENTYS image.
 
 ## 5. Ansible operating model
 
-Use the repository's shared Ansible approach for Pharmaviyum infrastructure. Do not create a second independent Ansible control plane inside SINENSIS.
+Use the repository's shared Ansible approach for Pharmaviyum infrastructure. Do not create a second independent Ansible control plane inside ESSENTYS.
 
 Ansible may apply:
 - baseline packages and system settings;
@@ -84,18 +84,20 @@ Ansible does not replace secure image construction, package signature verificati
 
 ## 6. Repository boundaries and lifecycle
 
-Keep SINENSIS in `sinensis-os/` in the Pharmaviyum monorepository. Recommended target ownership:
+Keep ESSENTYS in `essentys-os/` in the Pharmaviyum monorepository. Recommended target ownership:
 
-- `sinensis-os/debian/`: installer inputs, package profile and image-build definitions;
-- `sinensis-os/workstation/`: workstation defaults and desktop profile;
-- `sinensis-os/security/`: system hardening baseline and policies;
-- `sinensis-os/tests/`: boot, configuration and integration tests;
-- `sinensis-os/web-desktop/`: QEMU/noVNC development harness;
-- `ansible/`: shared inventories, roles and playbooks, including scoped SINENSIS roles in the canonical Ansible structure.
+- `essentys-os/debian/`: installer inputs, package profile and image-build definitions;
+- `essentys-os/workstation/`: workstation defaults and desktop profile;
+- `essentys-os/security/`: system hardening baseline and policies;
+- `essentys-os/tests/`: boot, configuration and integration tests;
+- `essentys-os/web-desktop/`: QEMU/noVNC development harness;
+- `ansible/`: shared inventories, roles and playbooks, including scoped ESSENTYS roles in the canonical Ansible structure.
+
+The canonical source directory is `essentys-os/`. A temporary repository-root symlink `sinensis-os -> essentys-os` is retained for one transition cycle so the base-branch GitHub Actions workflow and existing local scripts can still resolve their former path while this PR is reviewed. Remove that alias only after the renamed workflow is active on `main` and downstream references have been verified. Persistent VM volume names, disk filenames, guest account identifiers and credential-file names retain their historical `sinensis` identifiers as compatibility contracts; these are data/runtime identifiers, not product branding. Do not rename or delete them without a separately planned data migration.
 
 These are target boundaries; do not move existing files until a reviewed migration is justified.
 
-The OS image and ERP application have separate release artifacts and compatibility declarations. A SINENSIS release must not silently force an ERP release, and an ERP release must not silently change the base OS.
+The OS image and ERP application have separate release artifacts and compatibility declarations. A ESSENTYS release must not silently force an ERP release, and an ERP release must not silently change the base OS.
 
 ## 7. Security and trust boundaries
 
@@ -139,8 +141,8 @@ Do not promise atomic rollback until the selected filesystem, image layout and u
 |---|---|---|
 | 0. Source verification | Verified Debian installer input | Architecture, checksum and provenance recorded |
 | 1. VM baseline | Repeatable Debian guest boot/install | QEMU smoke tests and persistent-disk safety verified |
-| 2. SINENSIS profile | Versioned workstation configuration | Ansible convergence, package inventory and desktop checks |
-| 3. Image pipeline | Reproducible SINENSIS test image | Repeated builds and artifact metadata verified |
+| 2. ESSENTYS profile | Versioned workstation configuration | Ansible convergence, package inventory and desktop checks |
+| 3. Image pipeline | Reproducible ESSENTYS test image | Repeated builds and artifact metadata verified |
 | 4. Security/operations | Hardening, updates, monitoring and recovery | Security tests, recovery exercise and runbooks |
 | 5. Hardware pilot | Supported workstation profile | Representative device/peripheral matrix passed |
 | 6. Controlled rollout | Managed pilot deployment | Operational approval, monitoring and rollback readiness |
@@ -149,18 +151,18 @@ Do not promise atomic rollback until the selected filesystem, image layout and u
 
 - No custom Linux kernel without a documented requirement.
 - No Debian fork solely for branding.
-- No coupling of ERP business logic to SINENSIS internals.
+- No coupling of ERP business logic to ESSENTYS internals.
 - No use of QEMU/noVNC as production infrastructure.
 - No claim of offline dispensing or transaction continuity without a separately validated Pharmacy Edge design.
 - No production-readiness claim based only on documentation or a successful boot.
 
 ## 12. Current status
 
-The repository contains an experimental QEMU + noVNC harness that boots a Debian installer as a guest OS. The Debian 13 baseline, checksum and GNOME installation path must be verified against the actual downloaded artifact and a completed guest installation. The harness is a development environment, not a finished SINENSIS release image, and must not be used for production pharmacy workloads.
+The repository contains an experimental QEMU + noVNC harness that boots a Debian installer as a guest OS. The Debian 13 baseline, checksum and GNOME installation path must be verified against the actual downloaded artifact and a completed guest installation. The harness is a development environment, not a finished ESSENTYS release image, and must not be used for production pharmacy workloads.
 
 ## Related documentation
 
-- [SINENSIS development bootstrap](./README.md)
+- [ESSENTYS development bootstrap](./README.md)
 - [QEMU/noVNC Web Desktop guide](./web-desktop/README.md)
 - [Pharmaviyum Product Ecosystem](../docs/PRODUCT_ECOSYSTEM_OVERVIEW.md)
 - [Pharmacy Edge Ansible rollout](../docs/devops/PHARMACY_EDGE_ANSIBLE_ROLLOUT.md)

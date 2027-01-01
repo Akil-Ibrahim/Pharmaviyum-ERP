@@ -40,7 +40,7 @@ Use the route that matches your task. The topic sections below remain the full c
 
 - [Architecture documentation index](./architecture/README.md) — system architecture, domain boundaries and decision records.
 - [Architecture vision](./architecture/pharmaviyum-architecture.en.md) — component responsibilities, trust boundaries, data ownership and Central/Edge direction.
-- [SINENSIS architecture](../sinensis-os/ARCHITECTURE.md) — Debian-based pharmacy workstation platform and its system lifecycle.
+- [ESSENTYS architecture](../essentys-os/ARCHITECTURE.md) — Debian-based pharmacy workstation platform and its system lifecycle.
 - [System context](./architecture/system-context.md) — system actors, external dependencies and context boundaries.
 - [Repository target structure](./architecture/REPOSITORY_TARGET_STRUCTURE.md) — proposed modular-monolith package tree, ownership boundaries and safe migration gates.
 - [Backend Architecture Audit](./architecture/BACKEND_ARCHITECTURE_AUDIT.md) — evidence-based backend findings, dependency boundaries, risks and staged remediation.
@@ -114,12 +114,12 @@ VERIDARIUM is a separate Quality Engineering and Agentic Testing product in the 
 - [Agentic testing implementation guide](./ai/agentic-testing-demo.md).
 - [Brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md).
 
-## System platform: SINENSIS
+## System platform: ESSENTYS
 
-SINENSIS is the Debian-based system platform for standardized pharmacy workstations.
+ESSENTYS is the Debian-based system platform for standardized pharmacy workstations.
 
-- [Architecture and system lifecycle](../sinensis-os/ARCHITECTURE.md).
-- [Development VM and Web Desktop](../sinensis-os/web-desktop/README.md).
+- [Architecture and system lifecycle](../essentys-os/ARCHITECTURE.md).
+- [Development VM and Web Desktop](../essentys-os/web-desktop/README.md).
 
 ## Security, reference data and learning
 

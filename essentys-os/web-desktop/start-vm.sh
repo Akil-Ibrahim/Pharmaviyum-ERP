@@ -27,7 +27,7 @@ if [[ ! "$AUTO_INSTALL" =~ ^[01]$ ]]; then
 fi
 if [[ ! -f "$INSTALL_ISO" ]]; then
   echo "Debian installer ISO not found: $INSTALL_ISO" >&2
-  echo "Place an amd64 Debian netinst ISO in sinensis-os/web-desktop/iso/." >&2
+  echo "Place an amd64 Debian netinst ISO in essentys-os/web-desktop/iso/." >&2
   exit 2
 fi
 
@@ -69,8 +69,8 @@ QEMU_KERNEL_ARGS=()
 PRESEED_PID=""
 if [[ "$AUTO_INSTALL" == "1" ]]; then
   BOOT_MODE="guarded unattended Debian 13 + GNOME installation"
-  INSTALL_DIR=/run/sinensis-installer
-  PRESEED_DIR=/run/sinensis-preseed
+  INSTALL_DIR=/run/essentys-installer
+  PRESEED_DIR=/run/essentys-preseed
   mkdir -p "$INSTALL_DIR" "$PRESEED_DIR"
   KERNEL="$INSTALL_DIR/vmlinuz"
   INITRD="$INSTALL_DIR/initrd.gz"
@@ -94,7 +94,7 @@ if [[ "$AUTO_INSTALL" == "1" ]]; then
 d-i debian-installer/locale string en_US.UTF-8
 d-i keyboard-configuration/xkb-keymap select us
 d-i netcfg/choose_interface select auto
-d-i netcfg/get_hostname string sinensis-os
+d-i netcfg/get_hostname string essentys-os
 d-i netcfg/get_domain string local
 d-i mirror/country string manual
 d-i mirror/http/hostname string deb.debian.org
@@ -102,7 +102,7 @@ d-i mirror/http/directory string /debian
 d-i mirror/http/proxy string
 d-i passwd/root-login boolean false
 d-i passwd/make-user boolean true
-d-i passwd/user-fullname string SINENSIS User
+d-i passwd/user-fullname string ESSENTYS User
 d-i passwd/username string sinensis
 d-i passwd/user-password-crypted password ${PASSWORD_HASH}
 d-i clock-setup/utc boolean true
@@ -126,7 +126,7 @@ d-i debian-installer/exit/poweroff boolean true
 PRESEED
 
   python3 -m http.server 8080 --bind 0.0.0.0 --directory "$PRESEED_DIR" \
-    >/run/sinensis-preseed-http.log 2>&1 &
+    >/run/essentys-preseed-http.log 2>&1 &
   PRESEED_PID=$!
   for _ in {1..30}; do
     if (echo >/dev/tcp/127.0.0.1/8080) >/dev/null 2>&1; then
@@ -155,7 +155,7 @@ else
 fi
 
 QEMU_ARGS=(
-  -name sinensis-os-dev
+  -name essentys-os-dev
   -machine "q35,accel=$QEMU_ACCEL"
   -cpu max
   -smp "$VM_CPUS"

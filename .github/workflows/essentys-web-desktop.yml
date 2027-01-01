@@ -1,0 +1,43 @@
+name: ESSENTYS Web Desktop
+
+on:
+  pull_request:
+    paths:
+      - "essentys-os/**"
+      - ".github/workflows/essentys-web-desktop.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "essentys-os/**"
+      - ".github/workflows/essentys-web-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: essentys-web-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate VM harness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check shell syntax
+        run: |
+          bash -n essentys-os/web-desktop/start-vm.sh
+          bash -n essentys-os/web-desktop/tests/test-start-vm.sh
+
+      - name: Test configuration validation
+        run: bash essentys-os/web-desktop/tests/test-start-vm.sh
+
+      - name: Validate Compose configuration
+        run: docker compose -f essentys-os/web-desktop/compose.yaml config --quiet
+
+      - name: Build web desktop image
+        run: docker build -t essentys-web-desktop:ci essentys-os/web-desktop

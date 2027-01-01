@@ -30,7 +30,7 @@
 ## Продукт и аптечные процессы
 
 - [Индекс аптечных процессов](./workflows/README.ru.md) — точка входа в спецификации процессов и подтверждения реализации.
-- [Обзор экосистемы продуктов](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) — роли Pharmaviyum ERP, Mortarium AI, VERIDARIUM и SINENSIS.
+- [Обзор экосистемы продуктов](./PRODUCT_ECOSYSTEM_OVERVIEW.ru.md) — роли Pharmaviyum ERP, Mortarium AI, VERIDARIUM и ESSENTYS.
 - [Спецификация аптечного процесса](./workflows/pharmacy-workflow.ru.md) — POS, отпуск, склад, закупки, аудит и границы offline-режима.
 - [Трассировка реализации аптечных процессов](./workflows/PHARMACY_WORKFLOW_TRACEABILITY.ru.md) — связь бизнес-процессов с моделями, API, UI, тестами и статусом реализации.
 - [Аудит POS и лекарственного каталога](./architecture/PHARMACY_POS_CATALOG_AUDIT.ru.md) — текущая архитектура POS, списание запасов и известные ограничения.
@@ -41,7 +41,7 @@
 
 - [Индекс архитектурной документации](./architecture/README.ru.md) — системная архитектура, доменные границы и записи решений.
 - [Архитектурное видение](./architecture/pharmaviyum-architecture.ru.md) — обязанности компонентов, границы доверия, владение данными и направление Central/Edge.
-- [Архитектура SINENSIS](../sinensis-os/ARCHITECTURE.ru.md) — системная платформа аптечных рабочих мест на базе Debian.
+- [Архитектура ESSENTYS](../essentys-os/ARCHITECTURE.ru.md) — системная платформа аптечных рабочих мест на базе Debian.
 - [Системный контекст](./architecture/system-context.ru.md) — участники системы, внешние зависимости и границы контекста.
 - [Целевая структура репозитория](./architecture/REPOSITORY_TARGET_STRUCTURE.ru.md) — целевое дерево модульного монолита, границы владения и безопасные этапы миграции.
 - [Аудит архитектуры Backend](./architecture/BACKEND_ARCHITECTURE_AUDIT.ru.md) — подтверждённые выводы, границы зависимостей, риски и поэтапный план улучшений.
@@ -107,12 +107,12 @@ VERIDARIUM — отдельный продукт Quality Engineering и Agentic 
 - [Матрица приёмки выполнения](./quality/VERIDARIUM_EXECUTION_ACCEPTANCE_MATRIX.ru.md).
 - [Философия бренда](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md) (только английский).
 
-## Системная платформа: SINENSIS
+## Системная платформа: ESSENTYS
 
-SINENSIS — системная платформа на базе Debian для стандартизированных аптечных рабочих мест.
+ESSENTYS — системная платформа на базе Debian для стандартизированных аптечных рабочих мест.
 
-- [Архитектура и жизненный цикл системы](../sinensis-os/ARCHITECTURE.ru.md).
-- [Среда разработки VM и Web Desktop](../sinensis-os/web-desktop/README.md).
+- [Архитектура и жизненный цикл системы](../essentys-os/ARCHITECTURE.ru.md).
+- [Среда разработки VM и Web Desktop](../essentys-os/web-desktop/README.md).
 
 ## Безопасность, справочники и обучение
 
