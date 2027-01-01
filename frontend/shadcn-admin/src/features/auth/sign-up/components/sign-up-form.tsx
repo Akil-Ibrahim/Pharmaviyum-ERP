@@ -61,7 +61,7 @@ export function SignUpForm({
     setIsLoading(true)
 
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_URL ?? ''
+      const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
       const response = await fetch(`${apiBaseUrl}/api/v1/essentys/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
