@@ -40,4 +40,4 @@ jobs:
         run: docker compose -f essentys-os/web-desktop/compose.yaml config --quiet
 
       - name: Build web desktop image
-        run: docker build -t essentys-web-desktop:ci sinensis-os/web-desktop
+        run: docker build -t essentys-web-desktop:ci essentys-os/web-desktop
