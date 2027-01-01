@@ -62,18 +62,21 @@ export function EssentysSignUpForm({
 
     try {
       const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
-      const response = await fetch(`${apiBaseUrl}/api/v1/essentys/auth/register`, {
+      const response = await fetch(
+        `${apiBaseUrl}/api/v1/essentys/auth/register`,
+        {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          first_name: data.firstName.trim(),
-          last_name: data.lastName.trim(),
-          job_title: data.jobTitle.trim(),
-          email: data.email.trim(),
-          password: data.password,
-          password_confirmation: data.confirmPassword,
-        }),
-      })
+          body: JSON.stringify({
+            first_name: data.firstName.trim(),
+            last_name: data.lastName.trim(),
+            job_title: data.jobTitle.trim(),
+            email: data.email.trim(),
+            password: data.password,
+            password_confirmation: data.confirmPassword,
+          }),
+        }
+      )
 
       const result = await response.json().catch(() => ({}))
 
@@ -115,7 +118,11 @@ export function EssentysSignUpForm({
               <FormItem>
                 <FormLabel>First name</FormLabel>
                 <FormControl>
-                  <Input autoComplete='given-name' placeholder='First name' {...field} />
+                  <Input
+                    autoComplete='given-name'
+                    placeholder='First name'
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -128,7 +135,11 @@ export function EssentysSignUpForm({
               <FormItem>
                 <FormLabel>Last name</FormLabel>
                 <FormControl>
-                  <Input autoComplete='family-name' placeholder='Last name' {...field} />
+                  <Input
+                    autoComplete='family-name'
+                    placeholder='Last name'
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -142,7 +153,11 @@ export function EssentysSignUpForm({
             <FormItem>
               <FormLabel>Job title</FormLabel>
               <FormControl>
-                <Input autoComplete='organization-title' placeholder='Your position' {...field} />
+                <Input
+                  autoComplete='organization-title'
+                  placeholder='Your position'
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -155,7 +170,12 @@ export function EssentysSignUpForm({
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input type='email' autoComplete='email' placeholder='name@example.com' {...field} />
+                <Input
+                  type='email'
+                  autoComplete='email'
+                  placeholder='name@example.com'
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -168,7 +188,11 @@ export function EssentysSignUpForm({
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <PasswordInput autoComplete='new-password' placeholder='At least 12 characters' {...field} />
+                <PasswordInput
+                  autoComplete='new-password'
+                  placeholder='At least 12 characters'
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -181,7 +205,11 @@ export function EssentysSignUpForm({
             <FormItem>
               <FormLabel>Confirm password</FormLabel>
               <FormControl>
-                <PasswordInput autoComplete='new-password' placeholder='Repeat your password' {...field} />
+                <PasswordInput
+                  autoComplete='new-password'
+                  placeholder='Repeat your password'
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
