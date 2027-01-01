@@ -119,7 +119,7 @@ describe('UserAuthForm', () => {
       await userEvent.click(signInButton)
 
       await expect
-        .element(screen.getByText('Please enter a valid email address.'))
+        .element(screen.getByText('Please enter your email.'))
         .toBeInTheDocument()
       await expect
         .element(screen.getByText(FORM_MESSAGES.passwordEmpty))
