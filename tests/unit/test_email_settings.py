@@ -33,7 +33,6 @@ def test_production_email_requires_https_app_url() -> None:
         )
 
 
-
 def test_production_email_requires_https_essentys_app_url() -> None:
     with pytest.raises(ValueError, match="ESSENTYS_APP_URL must use HTTPS"):
         Settings(
@@ -46,6 +45,7 @@ def test_production_email_requires_https_essentys_app_url() -> None:
             SMTP_STARTTLS=True,
             SMTP_SSL=False,
         )
+
 
 def test_production_email_accepts_tls_configuration() -> None:
     settings = Settings(
