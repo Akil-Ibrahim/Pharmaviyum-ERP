@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_authenticated')({
       })
     }
 
-    const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\\/$/, '')
+    const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
     let response: Response
     try {
       response = await fetch(
