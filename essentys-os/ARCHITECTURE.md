@@ -177,7 +177,7 @@ For a pharmacy site that adopts ESSENTYS, the intended flow is:
 
 ESSENTYS is the management and operating-environment layer; Ansible is the execution mechanism. ESSENTYS must not implement a second deployment engine or duplicate Ansible inventories, roles or playbooks. The management surface should invoke reviewed automation and display its status rather than reimplementing deployment logic.
 
-This is a target architecture. It does not claim that an ESSENTYS installer, management UI, server profile or end-to-end ERP deployment workflow is already implemented or production-ready. Existing Pharmacy Edge Ansible playbooks remain the operational source of truth until a reviewed ESSENTYS integration is delivered and tested.
+This is a target architecture. It does not claim that an ESSENTYS installer, management UI, server profile or end-to-end ERP deployment workflow is already implemented or production-ready. The current `ansible/playbooks/deploy.yml` runs the Docker, PostgreSQL and backend roles and verifies backend `/ready`; it does not currently include the existing Nginx role or demonstrate a complete operator-driven ESSENTYS workflow. Treat it as the current backend deployment automation, not proof that every ERP-facing component is deployed. Existing Pharmacy Edge Ansible playbooks remain the operational source of truth until a reviewed ESSENTYS integration is delivered and tested.
 
 ### VERIDARIUM relationship
 
