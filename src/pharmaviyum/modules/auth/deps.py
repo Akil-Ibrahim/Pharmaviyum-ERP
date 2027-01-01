@@ -7,6 +7,7 @@ Provides reusable dependency functions for:
 - Database session
 """
 
+import hashlib
 from datetime import UTC, datetime
 from typing import Annotated
 
@@ -18,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.oauth2 import decode_access_token
 from ...models.user import User
 from ...shared.core.database import get_session
+from ...redis_client import get_redis
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -94,6 +96,7 @@ async def get_current_active_superuser(
 
 async def get_current_verified_user(
     current_user: Annotated[User, Depends(get_current_active_user)],
+    token: Annotated[str, Depends(oauth2_scheme)],
 ) -> User:
     """Require a verified email for ESSENTYS-only protected operations."""
     if current_user.email_verified_at is None:
@@ -105,6 +108,23 @@ async def get_current_verified_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Email verification state is invalid",
+        )
+
+    payload = decode_access_token(token)
+    expires_at = payload.get("exp") if payload else None
+    if not isinstance(expires_at, int):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    token_digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    redis = await get_redis()
+    if await redis.get(f"essentys:access-revoked:{token_digest}"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="ESSENTYS session has been revoked",
+            headers={"WWW-Authenticate": "Bearer"},
         )
     return current_user
 
