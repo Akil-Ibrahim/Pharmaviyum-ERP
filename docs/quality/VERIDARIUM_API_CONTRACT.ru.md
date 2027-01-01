@@ -261,7 +261,13 @@ Endpoint сохраняет результаты проверок, уже вып
     "from": "2027-01-01T00:00:00Z",
     "to": "2027-01-02T00:00:00Z"
   },
-  "development": {\n    "total": 18,\n    "pass": 15,\n    "fail": 2,\n    "blocked": 1\n  },\n  "qa": {
+  "development": {
+    "total": 18,
+    "pass": 15,
+    "fail": 2,
+    "blocked": 1
+  },
+  "qa": {
     "total": 24,
     "pass": 20,
     "fail": 2,
@@ -279,7 +285,19 @@ Endpoint сохраняет результаты проверок, уже вып
 
 Числа приведены для примера. API рассчитывает их по сохранённым записям с учётом разрешённой пользователю области доступа.
 
-### 4.2 Список Development Feedback\n\n`GET /development-feedback?status=FAIL&repository=Akil-Ibrahim/Pharmaviyum-ERP&limit=50&cursor=<opaque>`\n\nВозвращает записи в пределах прав пользователя: repository, PR/commit/build context, результаты проверок, рассчитанный вердикт, исходное выполнение и ссылки на доказательства.\n\n### 4.4 Детали Development Feedback\n\n`GET /development-feedback/{feedback_id}`\n\nВозвращает неизменяемый исходный контекст, нормализованные результаты проверок, применимую версию политики, рассчитанный вердикт и ссылки на доказательства с проверкой доступа.\n\n### 4.3 Список QA runs
+### 4.2 Список Development Feedback
+
+`GET /development-feedback?status=FAIL&repository=Akil-Ibrahim/Pharmaviyum-ERP&limit=50&cursor=<opaque>`
+
+Возвращает записи в пределах прав пользователя: repository, PR/commit/build context, результаты проверок, рассчитанный вердикт, исходное выполнение и ссылки на доказательства.
+
+### 4.4 Детали Development Feedback
+
+`GET /development-feedback/{feedback_id}`
+
+Возвращает неизменяемый исходный контекст, нормализованные результаты проверок, применимую версию политики, рассчитанный вердикт и ссылки на доказательства с проверкой доступа.
+
+### 4.3 Список QA runs
 
 `GET /test-runs?status=FAIL&release_ref=2.4.0-rc.3&limit=50&cursor=<opaque>`
 
