@@ -146,6 +146,33 @@ bun run build
 
 Use the [Development and Testing Handbook](docs/guides/DEVELOPMENT_AND_TESTING.md) and [Testing Guide](docs/guides/TESTING.md) for test scope, CI gates, and evaluation procedures. RAG evaluation dependencies are isolated in the Python `eval` dependency group and are not part of the production runtime.
 
+## Engineering lifecycle and release evidence
+
+For non-trivial changes, follow the [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md): define scope and invariants, implement the smallest safe change, update the relevant documentation, and review evidence for the exact commit.
+
+```text
+Change / Pull Request
+        |
+        v
+Required CI gates
+(static analysis, architecture contracts, tests,
+security and applicable AI / frontend checks)
+        |
+        v
+Review and merge to main
+        |
+        v
+Gated FastAPI Cloud Demo workflow
+        |
+        v
+Post-release verification
+(version, health, critical workflows, telemetry)
+```
+
+Production is a separate release path: it requires the approved Pharmacy Edge / Ansible procedure and operator-controlled inventory. A successful CI run proves only that the configured checks passed for that exact revision; skipped checks, live deployment, site acceptance and Production readiness must be assessed separately.
+
+See the [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md), [Demo deployment runbook](docs/deployment/FASTAPI_CLOUD.md), [Production operations runbook](docs/operations/PRODUCTION_OPERATIONS_RUNBOOK.md), and [Release runbook](docs/operations/RELEASE_RUNBOOK.md).
+
 ## Demo and deployment
 
 - **Public Demo:** https://pharmaviyum-erp.fastapicloud.dev
