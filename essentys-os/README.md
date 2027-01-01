@@ -29,6 +29,8 @@ The repository contains an experimental QEMU/noVNC Debian development harness; i
 
 - [ESSENTYS architecture (English)](ARCHITECTURE.md)
 - [Management Layer Architecture (English)](MANAGEMENT_LAYER_ARCHITECTURE.md)
+- [UI and Management API Architecture (English)](ESSENTYS_UI_AND_API_ARCHITECTURE.md)
+- [Архитектура UI и Management API ESSENTYS (русский)](ESSENTYS_UI_AND_API_ARCHITECTURE.ru.md)
 - [Архитектура управляющего слоя ESSENTYS (русский)](MANAGEMENT_LAYER_ARCHITECTURE.ru.md)
 - [Архитектура ESSENTYS (русский)](ARCHITECTURE.ru.md)
 - [QEMU/noVNC Web Desktop](web-desktop/README.md)
