@@ -261,7 +261,13 @@ Returns separate development, QA, and installation aggregates; do not combine wo
     "from": "2027-01-01T00:00:00Z",
     "to": "2027-01-02T00:00:00Z"
   },
-  "development": {\n    "total": 18,\n    "pass": 15,\n    "fail": 2,\n    "blocked": 1\n  },\n  "qa": {
+  "development": {
+    "total": 18,
+    "pass": 15,
+    "fail": 2,
+    "blocked": 1
+  },
+  "qa": {
     "total": 24,
     "pass": 20,
     "fail": 2,
@@ -279,7 +285,19 @@ Returns separate development, QA, and installation aggregates; do not combine wo
 
 Counts are examples only. The API must derive them from persisted records and apply the caller's authorized scope.
 
-### 4.2 List development feedback\n\n`GET /development-feedback?status=FAIL&repository=Akil-Ibrahim/Pharmaviyum-ERP&limit=50&cursor=<opaque>`\n\nReturns permission-scoped feedback records with repository, PR/commit/build context, check outcomes, derived verdict, source execution, and evidence references.\n\n### 4.4 Get development feedback details\n\n`GET /development-feedback/{feedback_id}`\n\nReturns the immutable source context, normalized check outcomes, applicable policy version, derived verdict, and access-controlled evidence references.\n\n### 4.3 List QA runs
+### 4.2 List development feedback
+
+`GET /development-feedback?status=FAIL&repository=Akil-Ibrahim/Pharmaviyum-ERP&limit=50&cursor=<opaque>`
+
+Returns permission-scoped feedback records with repository, PR/commit/build context, check outcomes, derived verdict, source execution, and evidence references.
+
+### 4.4 Get development feedback details
+
+`GET /development-feedback/{feedback_id}`
+
+Returns the immutable source context, normalized check outcomes, applicable policy version, derived verdict, and access-controlled evidence references.
+
+### 4.3 List QA runs
 
 `GET /test-runs?status=FAIL&release_ref=2.4.0-rc.3&limit=50&cursor=<opaque>`
 
