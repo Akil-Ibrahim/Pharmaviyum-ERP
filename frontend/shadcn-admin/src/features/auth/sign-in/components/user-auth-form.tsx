@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 
 const formSchema = z.object({
-  username: z.string().min(1, 'Please enter your username or email.'),
+  username: z.email('Please enter a valid email address.'),
   password: z.string().min(1, 'Please enter your password.'),
 })
 
@@ -110,11 +110,32 @@ export function UserAuthForm({
         )
       }
 
+      const essentysMeResponse = await fetch(
+        `${apiBaseUrl}/api/v1/essentys/auth/me`,
+        {
+          headers: {
+            Authorization: `Bearer ${result.access_token}`,
+          },
+        }
+      )
+      const essentysMe = await essentysMeResponse.json().catch(() => ({}))
+
+      if (!essentysMeResponse.ok) {
+        auth.reset()
+        const message =
+          essentysMe?.detail === 'Email verification is required for ESSENTYS access'
+            ? 'Please verify your email address using the link we sent you before signing in to ESSENTYS.'
+            : typeof essentysMe?.detail === 'string'
+              ? essentysMe.detail
+              : 'Unable to verify ESSENTYS account access.'
+        throw new Error(message)
+      }
+
       auth.setUser(me)
 
       const targetPath = redirectTo || '/'
       navigate({ to: targetPath, replace: true })
-      toast.success(`Welcome back, ${data.username}!`)
+      toast.success(`Welcome to ESSENTYS, ${essentysMe.first_name}!`)
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -138,9 +159,9 @@ export function UserAuthForm({
           name='username'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Login</FormLabel>
+              <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder='admin' autoComplete='username' {...field} />
+                <Input type='email' placeholder='name@example.com' autoComplete='email' {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
