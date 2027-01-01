@@ -21,9 +21,13 @@ export function EssentysSignIn() {
               Sign in to ESSENTYS
             </CardTitle>
             <CardDescription>
-              Sign in with your verified email address to access the ESSENTYS infrastructure platform.
+              Sign in with your verified email address to access the ESSENTYS
+              infrastructure platform.
               <br /> Need an account?{' '}
-              <Link to='/essentys/sign-up' className='underline underline-offset-4 hover:text-primary'>
+              <Link
+                to='/essentys/sign-up'
+                className='underline underline-offset-4 hover:text-primary'
+              >
                 Register
               </Link>
             </CardDescription>
