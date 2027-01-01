@@ -23,14 +23,14 @@ Unreferenced historical entrypoint scripts were removed after checking the Docke
 |---|---|
 | `migrate.sh` | Apply or inspect schema migrations |
 | `test_migrations.sh` | Migration lifecycle test; destructive because it downgrades to base |
-| `backup.sh` | Legacy backup helper using `docker-compose -f docker-compose.prod.yml`; requires `DB_USER` and `DB_NAME` in the calling shell |
-| `backup_db.sh` | Backup helper that runs implicit `docker compose exec db`; it does not select the Ansible backend Compose file itself |
+| `backup.sh` | Backward-compatible entrypoint delegating to `backup_db.sh` |
+| `backup_db.sh` | Canonical configurable Compose backup helper; defaults to local `postgres` service and accepts `COMPOSE_FILE`, `DB_SERVICE`, `DB_USER`, `DB_NAME`, and `COMPOSE_ENV_FILE` |
 | `db_reset.py` | Database reset utility; treat as destructive |
 | `seed_database.py` | Seed database data |
 | `logs.sh` | Follow application/service logs |
 | `setup_secrets.sh` | Local secret setup helper; never commit generated secret material |
 
-The two backup scripts have different and currently fragile invocation contracts. `backup.sh` uses the legacy `docker-compose` v1 command, relies on caller-exported `DB_USER`/`DB_NAME`, and does not enable `pipefail`, so a failed `pg_dump` can be obscured by a successful `gzip`. `backup_db.sh` assumes the current Compose project exposes a service named `db`; the root `docker-compose.yml` exposes `postgres`, and the script does not pass `-f ansible/roles/app-backend/files/docker-compose-backend.yml`. Do not assume either script is safe or runnable from the repository root. Before operational use, define the intended host/project/env-file contract, add failure-safe pipeline handling, and test both backup and restore against a disposable database. Never run either against production as part of repository cleanup.
+`backup.sh` is a compatibility shim; all behavior is implemented in `backup_db.sh`. The canonical helper uses `set -Eeuo pipefail`, writes to a temporary file before publishing the gzip archive, validates its Compose/env-file inputs and supports both the local `postgres` service and the Ansible Pharmacy Edge `db` service through explicit variables. A successful backup command is not a restore drill; validate backup/restore against an isolated disposable database before operational adoption. Do not run repository-cleanup validation against Production.
 
 ## Identity and tests
 

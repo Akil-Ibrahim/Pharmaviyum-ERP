@@ -25,7 +25,6 @@ This document defines the current repository layout and the ownership rules for 
 | `docker-compose.yml` | Local/default Compose topology |
 | `docker-compose.codespaces.yml` | Codespaces-specific overrides |
 | `docker-compose.monitoring.yml` | Monitoring stack |
-| `docker-compose.prod.yml` | Production/Edge Compose definition; validate before use and do not assume it is the FastAPI Cloud Demo deployment path |
 | `Dockerfile` | Application image build; its default command starts Uvicorn directly. The root Compose application service overrides this command to run Alembic migrations before Uvicorn. |
 
 

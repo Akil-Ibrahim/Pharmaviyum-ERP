@@ -3,8 +3,6 @@
 # Python 3.15.0 + PostgreSQL 18 (pgvector 0.8.7) + Redis 8.8.4 + Ollama + Celery
 # ============================================================================
 
-version: '3.8'
-
 services:
   # PostgreSQL 18 with pgvector 0.8.7
   postgres:
@@ -17,7 +15,7 @@ services:
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --locale=C"
       PGDATA: /var/lib/postgresql/18/docker
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data_pg18:/var/lib/postgresql
     healthcheck:
@@ -35,7 +33,7 @@ services:
     image: redis:8.8.4-alpine
     container_name: pharmaviyum-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
@@ -66,7 +64,7 @@ services:
     image: ollama/ollama:latest
     container_name: pharmaviyum-ollama
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
@@ -86,7 +84,7 @@ services:
     environment:
       COLLECTOR_OTLP_ENABLED: "true"
     ports:
-      - "16686:16686"
+      - "127.0.0.1:16686:16686"
     restart: unless-stopped
     networks:
       - pharmaviyum-network
@@ -99,8 +97,8 @@ services:
     volumes:
       - ./deploy/otel/collector.yaml:/etc/otelcol-contrib/config.yaml:ro
     ports:
-      - "4317:4317"
-      - "4318:4318"
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
     depends_on:
       - jaeger
     restart: unless-stopped
@@ -114,7 +112,7 @@ services:
       dockerfile: Dockerfile
     container_name: pharmaviyum-api
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}

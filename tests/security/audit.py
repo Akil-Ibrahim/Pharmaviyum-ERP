@@ -193,7 +193,6 @@ class SecurityAuditor:
 
         config_files = [
             "docker-compose.yml",
-            "docker-compose.prod.yml",
             "Dockerfile",
             ".env",
             ".env.example",
