@@ -3,14 +3,14 @@ name: ESSENTYS Web Desktop
 on:
   pull_request:
     paths:
-      - "sinensis-os/**"
-      - ".github/workflows/sinensis-os-web-desktop.yml"
+      - "essentys-os/**"
+      - ".github/workflows/essentys-web-desktop.yml"
   push:
     branches:
       - main
     paths:
-      - "sinensis-os/**"
-      - ".github/workflows/sinensis-os-web-desktop.yml"
+      - "essentys-os/**"
+      - ".github/workflows/essentys-web-desktop.yml"
   workflow_dispatch:
 
 permissions:
@@ -40,4 +40,4 @@ jobs:
         run: docker compose -f sinensis-os/web-desktop/compose.yaml config --quiet
 
       - name: Build web desktop image
-        run: docker build -t sinensis-web-desktop:ci sinensis-os/web-desktop
+        run: docker build -t essentys-web-desktop:ci sinensis-os/web-desktop

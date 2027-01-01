@@ -84,16 +84,16 @@ Ansible does not replace secure image construction, package signature verificati
 
 ## 6. Repository boundaries and lifecycle
 
-Keep ESSENTYS in `sinensis-os/` in the Pharmaviyum monorepository. Recommended target ownership:
+Keep ESSENTYS in `essentys-os/` in the Pharmaviyum monorepository. Recommended target ownership:
 
-- `sinensis-os/debian/`: installer inputs, package profile and image-build definitions;
-- `sinensis-os/workstation/`: workstation defaults and desktop profile;
-- `sinensis-os/security/`: system hardening baseline and policies;
-- `sinensis-os/tests/`: boot, configuration and integration tests;
-- `sinensis-os/web-desktop/`: QEMU/noVNC development harness;
+- `essentys-os/debian/`: installer inputs, package profile and image-build definitions;
+- `essentys-os/workstation/`: workstation defaults and desktop profile;
+- `essentys-os/security/`: system hardening baseline and policies;
+- `essentys-os/tests/`: boot, configuration and integration tests;
+- `essentys-os/web-desktop/`: QEMU/noVNC development harness;
 - `ansible/`: shared inventories, roles and playbooks, including scoped ESSENTYS roles in the canonical Ansible structure.
 
-The physical directory name `sinensis-os/` is retained temporarily as a compatibility path for existing scripts, Docker resources, CI path filters and persistent VM data. This does not change the product name: all product-facing references use ESSENTYS. A directory migration must update the complete tracked tree, CI filters and operational references in one reviewed change; persistent volume and disk identifiers must remain backward-compatible unless a separate data migration is planned.
+The canonical source directory is `essentys-os/`. Persistent VM volume names, disk filenames, guest account identifiers and credential-file names retain their historical `sinensis` identifiers as compatibility contracts; these are data/runtime identifiers, not product branding. Do not rename or delete them without a separately planned data migration.
 
 These are target boundaries; do not move existing files until a reviewed migration is justified.
 

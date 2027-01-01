@@ -1,9 +1,9 @@
 services:
-  sinensis-web-desktop:
+  essentys-web-desktop:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: sinensis-web-desktop
+    container_name: essentys-web-desktop
     environment:
       VM_MEMORY: ${VM_MEMORY:-4096}
       VM_CPUS: ${VM_CPUS:-2}

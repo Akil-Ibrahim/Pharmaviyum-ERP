@@ -41,7 +41,7 @@
 
 - [Индекс архитектурной документации](./architecture/README.ru.md) — системная архитектура, доменные границы и записи решений.
 - [Архитектурное видение](./architecture/pharmaviyum-architecture.ru.md) — обязанности компонентов, границы доверия, владение данными и направление Central/Edge.
-- [Архитектура ESSENTYS](../sinensis-os/ARCHITECTURE.ru.md) — системная платформа аптечных рабочих мест на базе Debian.
+- [Архитектура ESSENTYS](../essentys-os/ARCHITECTURE.ru.md) — системная платформа аптечных рабочих мест на базе Debian.
 - [Системный контекст](./architecture/system-context.ru.md) — участники системы, внешние зависимости и границы контекста.
 - [Целевая структура репозитория](./architecture/REPOSITORY_TARGET_STRUCTURE.ru.md) — целевое дерево модульного монолита, границы владения и безопасные этапы миграции.
 - [Аудит архитектуры Backend](./architecture/BACKEND_ARCHITECTURE_AUDIT.ru.md) — подтверждённые выводы, границы зависимостей, риски и поэтапный план улучшений.
@@ -111,8 +111,8 @@ VERIDARIUM — отдельный продукт Quality Engineering и Agentic 
 
 ESSENTYS — системная платформа на базе Debian для стандартизированных аптечных рабочих мест.
 
-- [Архитектура и жизненный цикл системы](../sinensis-os/ARCHITECTURE.ru.md).
-- [Среда разработки VM и Web Desktop](../sinensis-os/web-desktop/README.md).
+- [Архитектура и жизненный цикл системы](../essentys-os/ARCHITECTURE.ru.md).
+- [Среда разработки VM и Web Desktop](../essentys-os/web-desktop/README.md).
 
 ## Безопасность, справочники и обучение
 

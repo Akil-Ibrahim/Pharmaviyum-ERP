@@ -43,7 +43,7 @@ VERIDARIUM is a coined brand construction, not a literal classical Latin word. T
 
 ESSENTYS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It uses the Debian-supported Linux kernel and shared Ansible automation, while Pharmaviyum ERP remains OS-independent. Windows is a required compatibility target; Android supports mobile POS/terminals, and other Linux distributions are additional server/terminal targets. ESSENTYS remains part of the Pharmaviyum monorepository, with its own system-image lifecycle. These are target compatibility commitments, not claims that every platform and peripheral has already passed validation.
 
-See the [ESSENTYS architecture](../sinensis-os/ARCHITECTURE.md).
+See the [ESSENTYS architecture](../essentys-os/ARCHITECTURE.md).
 
 ## Operating-system compatibility strategy
 
