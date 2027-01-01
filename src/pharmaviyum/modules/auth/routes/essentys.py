@@ -21,10 +21,10 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+from redis.asyncio import Redis
 from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from redis.asyncio import Redis
 
 from src.pharmaviyum.core.config import settings
 from src.pharmaviyum.core.oauth2 import decode_access_token
