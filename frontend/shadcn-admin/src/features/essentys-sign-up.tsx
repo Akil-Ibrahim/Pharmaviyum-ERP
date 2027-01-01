@@ -18,9 +18,13 @@ export function EssentysSignUp() {
             Create your ESSENTYS account
           </CardTitle>
           <CardDescription>
-            Enter your details to register. We will send a verification link to your email.
+            Enter your details to register. We will send a verification link to
+            your email.
             <br /> Already registered?{' '}
-            <Link to='/essentys/sign-in' className='underline underline-offset-4 hover:text-primary'>
+            <Link
+              to='/essentys/sign-in'
+              className='underline underline-offset-4 hover:text-primary'
+            >
               Sign in
             </Link>
           </CardDescription>
