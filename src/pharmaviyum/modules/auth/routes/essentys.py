@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.pharmaviyum.core.config import settings
 from src.pharmaviyum.models.user import User
+from src.pharmaviyum.modules.auth.deps import CurrentVerifiedUser
 from src.pharmaviyum.modules.auth.security import get_password_hash
 from src.pharmaviyum.modules.auth.utils import send_email
 from src.pharmaviyum.shared.core.database import get_session
@@ -50,6 +51,15 @@ class RegistrationAccepted(BaseModel):
 
 class EmailVerificationRequest(BaseModel):
     token: str = Field(min_length=32, max_length=256)
+
+
+class EssentysAccountResponse(BaseModel):
+    id: int
+    first_name: str | None
+    last_name: str | None
+    job_title: str | None
+    email: EmailStr
+    email_verified_at: datetime
 
 
 def _token_digest(token: str) -> str:
@@ -168,3 +178,19 @@ async def verify_essentys_email(
         )
     await session.commit()
     return RegistrationAccepted(message="Email address verified successfully.")
+
+
+
+@router.get("/me", response_model=EssentysAccountResponse)
+async def read_essentys_account(
+    current_user: CurrentVerifiedUser,
+) -> EssentysAccountResponse:
+    """Return the ESSENTYS profile only after email verification."""
+    return EssentysAccountResponse(
+        id=current_user.id,
+        first_name=current_user.first_name,
+        last_name=current_user.last_name,
+        job_title=current_user.job_title,
+        email=current_user.email,
+        email_verified_at=current_user.email_verified_at,
+    )
