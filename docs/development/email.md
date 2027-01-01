@@ -29,6 +29,7 @@ The supported environment variables are documented in .env.example:
 - APP_URL — public origin used to build password setup/reset links
 - ESSENTYS_APP_URL — public frontend origin used to build ESSENTYS email-verification links
 - CORS_ORIGINS — JSON array of browser origins permitted to call the API; include the deployed ESSENTYS frontend origin
+- VITE_API_URL — frontend build-time API origin; use `http://localhost:8000` for local Vite development or the deployed API origin
 - SMTP_HOST, SMTP_PORT
 - SMTP_USER, SMTP_PASSWORD — configure both or neither
 - SMTP_STARTTLS or SMTP_SSL — do not enable both
@@ -36,6 +37,10 @@ The supported environment variables are documented in .env.example:
 - EMAILS_FROM
 
 Demo SMTP configuration must be supplied through the isolated FastAPI Cloud Demo environment, not committed to Git. Production SMTP is configured on the pharmacy server through its protected Ansible-managed environment; real SMTP credentials remain outside Git. If email is enabled in either environment, the application requires an SMTP host, TLS, an HTTPS APP_URL and an HTTPS ESSENTYS_APP_URL. Set sender addresses and provider credentials independently per environment; never reuse Demo credentials in Production.
+
+## ESSENTYS email verification
+
+ESSENTYS registration sends a 24-hour, single-use email-verification link through the configured SMTP transport. The token is stored only as a SHA-256 digest. Users can request another link from the ESSENTYS sign-in screen; resend requests have a 60-second cooldown and a maximum of five attempts per hour per email address. Verification is required for ESSENTYS protected endpoints, but does not globally change the existing Pharmaviyum ERP authentication policy.
 
 ## Delivery semantics
 
