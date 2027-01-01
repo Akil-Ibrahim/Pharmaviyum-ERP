@@ -65,8 +65,8 @@ export function EssentysSignUpForm({
       const response = await fetch(
         `${apiBaseUrl}/api/v1/essentys/auth/register`,
         {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             first_name: data.firstName.trim(),
             last_name: data.lastName.trim(),
