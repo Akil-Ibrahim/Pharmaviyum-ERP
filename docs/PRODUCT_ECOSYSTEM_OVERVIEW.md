@@ -1,10 +1,10 @@
 # Pharmaviyum Product Ecosystem
 
-SINENSIS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It standardizes, provisions, configures, secures and manages the workstation lifecycle. Debian provides the base operating system; shared Ansible automation applies and maintains the desired configuration. SINENSIS is a separate ecosystem product, not an ERP module.
+ESSENTYS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It standardizes, provisions, configures, secures and manages the workstation lifecycle. Debian provides the base operating system; shared Ansible automation applies and maintains the desired configuration. ESSENTYS is a separate ecosystem product, not an ERP module.
 
 ## Product hierarchy
 
-**Pharmaviyum ERP is the primary business application.** Mortarium AI is an integrated ERP capability. VERIDARIUM is a separate Quality Engineering product. SINENSIS is Pharmaviyum's separate Enterprise Workstation Platform within the engineering ecosystem and monorepository, based on Debian.
+**Pharmaviyum ERP is the primary business application.** Mortarium AI is an integrated ERP capability. VERIDARIUM is a separate Quality Engineering product. ESSENTYS is Pharmaviyum's separate Enterprise Workstation Platform within the engineering ecosystem and monorepository, based on Debian.
 
 - **Pharmaviyum ERP** — the primary pharmacy business application
   - Mortarium AI — integrated AI for pharmacists and pharmacies
@@ -12,7 +12,7 @@ SINENSIS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastru
   - Quality Engineering
   - Agentic Testing
   - Evidence, QA Intelligence and human review
-- **SINENSIS** — Enterprise Workstation Platform for pharmacy infrastructure, based on Debian
+- **ESSENTYS** — Enterprise Workstation Platform for pharmacy infrastructure, based on Debian
   - Debian-supported Linux kernel and pharmacy-specific workstation profile
   - Shared Ansible automation, image pipeline and system validation
   - QEMU/noVNC development and validation environment
@@ -39,22 +39,22 @@ Its philosophy is **From Detection to Truth**: VERI evokes *veritas* (truth, aut
 
 VERIDARIUM is a coined brand construction, not a literal classical Latin word. These are brand associations, not a strict etymological decomposition. See [the detailed brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md).
 
-## 4. SINENSIS — Enterprise Workstation Platform
+## 4. ESSENTYS — Enterprise Workstation Platform
 
-SINENSIS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It uses the Debian-supported Linux kernel and shared Ansible automation, while Pharmaviyum ERP remains OS-independent. Windows is a required compatibility target; Android supports mobile POS/terminals, and other Linux distributions are additional server/terminal targets. SINENSIS remains part of the Pharmaviyum monorepository, with its own system-image lifecycle. These are target compatibility commitments, not claims that every platform and peripheral has already passed validation.
+ESSENTYS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It uses the Debian-supported Linux kernel and shared Ansible automation, while Pharmaviyum ERP remains OS-independent. Windows is a required compatibility target; Android supports mobile POS/terminals, and other Linux distributions are additional server/terminal targets. ESSENTYS remains part of the Pharmaviyum monorepository, with its own system-image lifecycle. These are target compatibility commitments, not claims that every platform and peripheral has already passed validation.
 
-See the [SINENSIS architecture](../sinensis-os/ARCHITECTURE.md).
+See the [ESSENTYS architecture](../sinensis-os/ARCHITECTURE.md).
 
 ## Operating-system compatibility strategy
 
 | Platform | Strategic role | Scope |
 |---|---|---|
-| SINENSIS (Debian-based) | Reference platform | Standardized pharmacy workstations; independently versioned system images |
+| ESSENTYS (Debian-based) | Reference platform | Standardized pharmacy workstations; independently versioned system images |
 | Windows | Required compatibility | Existing pharmacy desktops and POS workstations |
 | Android | Mobile platform target | Mobile POS and handheld terminals |
 | Other Linux distributions | Additional compatibility | Server and terminal environments, subject to explicit support matrices |
 
-ERP application logic and business authorization must not depend on SINENSIS internals. Device integration must use documented application interfaces or OS-specific adapters, with hardware compatibility validated per device model.
+ERP application logic and business authorization must not depend on ESSENTYS internals. Device integration must use documented application interfaces or OS-specific adapters, with hardware compatibility validated per device model.
 
 ## Product boundaries
 
@@ -63,7 +63,7 @@ ERP application logic and business authorization must not depend on SINENSIS int
 | Pharmaviyum ERP | Pharmacy operations and business workflows | — |
 | Mortarium AI | Integrated pharmacist-facing AI capability inside Pharmaviyum ERP | Pharmacist judgment or ERP authorization controls |
 | VERIDARIUM | Software quality engineering, agentic testing and evidence | ERP workflows, pharmacist assistance, deterministic test assertions or human release authority |
-| SINENSIS | Debian-based system profile, workstation configuration and system lifecycle artifacts | ERP business logic, AI assistance, quality engineering or application authorization controls |
+| ESSENTYS | Debian-based system profile, workstation configuration and system lifecycle artifacts | ERP business logic, AI assistance, quality engineering or application authorization controls |
 
 ## Documentation and implementation status
 
