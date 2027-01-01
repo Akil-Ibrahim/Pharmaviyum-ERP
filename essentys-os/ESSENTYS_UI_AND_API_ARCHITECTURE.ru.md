@@ -34,7 +34,13 @@ Fork Full Stack FastAPI Template использовать как reference imple
 - Модель журнала аудита `src/pharmaviyum/models/audit_log.py`.
 - Frontend React 19 / TypeScript / Vite в `frontend/shadcn-admin/`, с TanStack Router, TanStack Query, UI-компонентами shadcn-типа, таблицами, графиками и browser tests.
 
-Текущий frontend package содержит зависимости Clerk и маршруты Clerk. Это не означает, что Clerk утверждён как провайдер идентификации ESSENTYS. Не включать и не настраивать второй провайдер идентификации путём копирования настроек шаблона. До реализации защищённых экранов ESSENTYS адаптер аутентификации UI должен быть согласован с существующим FastAPI authentication/session contract.
+Текущий frontend package содержит зависимость Clerk. Это не доказывает, что Clerk настроен или утверждён как провайдер идентификации ESSENTYS. Не включать второй провайдер идентификации путём копирования настроек шаблона.
+
+В backend сейчас присутствуют пересекающиеся семейства authentication routes:
+- `/api/v1/auth/token` и `/api/v1/auth/me` используют `src/pharmaviyum/core/oauth2.py` и `API_SECRET_KEY`; общая dependency `CurrentUser` также проверяет access tokens этим decoder.
+- Modular auth router подключается под `/api/v1` и предоставляет `/api/v1/auth/login/access-token`, refresh и logout. Его token helpers в `src/pharmaviyum/core/security.py` используют `SECRET_KEY` и `ALGORITHM`.
+
+Это разные пути выпуска токенов; они могут быть несовместимы, если signing configuration различается. До реализации ESSENTYS login/session adapter необходимо проверить настроенные secrets и algorithms в каждом окружении, добавить compatibility test, доказывающий, какой issuer принимается `CurrentUser`, и определить один канонический login/refresh flow. Для начального read-only ESSENTYS API переиспользовать существующие dependencies `CurrentUser`/`CurrentSuperuser` и не вводить новый формат токенов. Не менять молча существующую ERP-аутентификацию в рамках работ ESSENTYS.
 
 В репозитории также существует отдельный `frontend/package.json`. До добавления новой точки входа ESSENTYS необходимо подтвердить, какой frontend является владельцем текущей сборки и deployment packaging. Не создавать третью frontend toolchain.
 
