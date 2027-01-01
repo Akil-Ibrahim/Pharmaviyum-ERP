@@ -93,6 +93,8 @@ Keep ESSENTYS in `sinensis-os/` in the Pharmaviyum monorepository. Recommended t
 - `sinensis-os/web-desktop/`: QEMU/noVNC development harness;
 - `ansible/`: shared inventories, roles and playbooks, including scoped ESSENTYS roles in the canonical Ansible structure.
 
+The physical directory name `sinensis-os/` is retained temporarily as a compatibility path for existing scripts, Docker resources, CI path filters and persistent VM data. This does not change the product name: all product-facing references use ESSENTYS. A directory migration must update the complete tracked tree, CI filters and operational references in one reviewed change; persistent volume and disk identifiers must remain backward-compatible unless a separate data migration is planned.
+
 These are target boundaries; do not move existing files until a reviewed migration is justified.
 
 The OS image and ERP application have separate release artifacts and compatibility declarations. A ESSENTYS release must not silently force an ERP release, and an ERP release must not silently change the base OS.
