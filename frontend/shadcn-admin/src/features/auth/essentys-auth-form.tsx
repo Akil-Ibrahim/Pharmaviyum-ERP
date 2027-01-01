@@ -134,7 +134,7 @@ export function EssentysAuthForm({
 
       auth.setUser(me)
 
-      const targetPath = redirectTo || '/'
+      const targetPath = redirectTo || '/essentys'
       navigate({ to: targetPath, replace: true })
       toast.success(`Welcome to ESSENTYS, ${essentysMe.first_name}!`)
     } catch (error) {
