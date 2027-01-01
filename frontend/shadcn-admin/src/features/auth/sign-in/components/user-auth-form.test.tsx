@@ -6,7 +6,7 @@ import { UserAuthForm } from './user-auth-form'
 const FORM_MESSAGES = {
   emailEmpty: 'Please enter your email.',
   passwordEmpty: 'Please enter your password.',
-  passwordShort: 'Password must be at least 12 characters long.',
+  passwordShort: 'Password must be at least 7 characters long.',
 } as const
 
 const toastMocks = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
@@ -70,7 +70,7 @@ describe('UserAuthForm', () => {
             { status: 200 }
           )
         )
-        .mockResolvedValueOnce(
+        .mockResolvedValue(
           new Response(
             JSON.stringify({
               accountNo: 'admin',
@@ -78,12 +78,6 @@ describe('UserAuthForm', () => {
               role: ['admin'],
               exp: Date.now() + 86_400_000,
             }),
-            { status: 200 }
-          )
-        )
-        .mockResolvedValueOnce(
-          new Response(
-            JSON.stringify({ first_name: 'Alex', last_name: 'Morgan' }),
             { status: 200 }
           )
         )
@@ -100,7 +94,7 @@ describe('UserAuthForm', () => {
     beforeEach(async () => {
       vi.clearAllMocks()
       screen = await render(<UserAuthForm />)
-      emailInput = screen.getByRole('textbox', { name: /^Email$/i })
+      emailInput = screen.getByRole('textbox', { name: /^Login$/i })
       passwordInput = screen.getByLabelText(/^Password$/i)
       signInButton = screen.getByRole('button', { name: /^Sign in$/i })
       forgotPasswordLink = screen.getByText(/^Forgot password\?$/i)
@@ -119,7 +113,7 @@ describe('UserAuthForm', () => {
       await userEvent.click(signInButton)
 
       await expect
-        .element(screen.getByText('Please enter your email.'))
+        .element(screen.getByText('Please enter your username or email.'))
         .toBeInTheDocument()
       await expect
         .element(screen.getByText(FORM_MESSAGES.passwordEmpty))
@@ -128,7 +122,7 @@ describe('UserAuthForm', () => {
 
     it('authenticates and navigates to default route on success', async () => {
       await userEvent.fill(emailInput, 'a@b.com')
-      await userEvent.fill(passwordInput, 'strong-password-2027')
+      await userEvent.fill(passwordInput, '1234567')
 
       await userEvent.click(signInButton)
 
@@ -163,8 +157,8 @@ describe('UserAuthForm', () => {
     )
 
     const screen = await render(<UserAuthForm />)
-    const loginInput = screen.getByRole('textbox', { name: /Email/i })
-    await userEvent.fill(loginInput, 'admin@example.com')
+    const loginInput = screen.getByRole('textbox', { name: /Login/i })
+    await userEvent.fill(loginInput, 'admin')
     await userEvent.fill(screen.getByLabelText('Password'), 'admin')
     await userEvent.click(screen.getByRole('button', { name: /Sign in/i }))
 
@@ -182,8 +176,8 @@ describe('UserAuthForm', () => {
       <UserAuthForm redirectTo='/settings' />
     )
 
-    await userEvent.fill(getByRole('textbox', { name: /Email/i }), 'a@b.com')
-    await userEvent.fill(getByLabelText('Password'), 'strong-password-2027')
+    await userEvent.fill(getByRole('textbox', { name: /Login/i }), 'a@b.com')
+    await userEvent.fill(getByLabelText('Password'), '1234567')
 
     await userEvent.click(getByRole('button', { name: /Sign in/i }))
 
