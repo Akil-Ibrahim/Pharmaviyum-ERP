@@ -8,6 +8,7 @@ export const Route = createFileRoute('/essentys')({
   beforeLoad: async ({ location }) => {
     const auth = useAuthStore.getState().auth
     const accessToken = auth.accessToken
+
     if (!accessToken) {
       throw redirect({
         to: '/essentys/sign-in',
@@ -17,6 +18,7 @@ export const Route = createFileRoute('/essentys')({
 
     const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
     let response: Response
+
     try {
       response = await fetch(
         `${apiBaseUrl}/api/v1/essentys/auth/me`,
@@ -26,12 +28,20 @@ export const Route = createFileRoute('/essentys')({
       )
     } catch {
       auth.reset()
-      throw redirect({ to: '/essentys/sign-in', search: { redirect: location.href } })
+      throw redirect({
+        to: '/essentys/sign-in',
+        search: { redirect: location.href },
+      })
     }
+
     if (!response.ok) {
       auth.reset()
-      throw redirect({ to: '/essentys/sign-in', search: { redirect: location.href } })
+      throw redirect({
+        to: '/essentys/sign-in',
+        search: { redirect: location.href },
+      })
     }
+
     return { account: await response.json() }
   },
   component: EssentysHome,
@@ -51,14 +61,16 @@ function EssentysHome() {
     setIsSigningOut(true)
     const token = auth.accessToken
     const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
     try {
       const response = await fetch(
         `${apiBaseUrl}/api/v1/essentys/auth/logout`,
         {
-        method: 'POST',
+          method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
         }
       )
+
       if (!response.ok) {
         throw new Error('The server could not revoke the ESSENTYS session.')
       }
@@ -84,8 +96,8 @@ function EssentysHome() {
         {account.job_title} · {account.email}
       </p>
       <p className='max-w-xl text-sm text-muted-foreground'>
-        Your email address is verified. Infrastructure management features
-        will appear here as they are implemented.
+        Your email address is verified. Infrastructure management features will
+        appear here as they are implemented.
       </p>
       <div>
         <Button disabled={isSigningOut} onClick={handleSignOut}>
