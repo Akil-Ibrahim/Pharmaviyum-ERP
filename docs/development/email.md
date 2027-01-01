@@ -27,13 +27,14 @@ The supported environment variables are documented in .env.example:
 
 - EMAILS_ENABLED
 - APP_URL — public origin used to build password setup/reset links
+- ESSENTYS_APP_URL — public frontend origin used to build ESSENTYS email-verification links
 - SMTP_HOST, SMTP_PORT
 - SMTP_USER, SMTP_PASSWORD — configure both or neither
 - SMTP_STARTTLS or SMTP_SSL — do not enable both
 - SMTP_TIMEOUT_SECONDS
 - EMAILS_FROM
 
-Demo SMTP configuration must be supplied through the isolated FastAPI Cloud Demo environment, not committed to Git. Production SMTP is configured on the pharmacy server through its protected Ansible-managed environment; real SMTP credentials remain outside Git. If email is enabled in either environment, the application requires an SMTP host, TLS and an HTTPS APP_URL. Set sender addresses and provider credentials independently per environment; never reuse Demo credentials in Production.
+Demo SMTP configuration must be supplied through the isolated FastAPI Cloud Demo environment, not committed to Git. Production SMTP is configured on the pharmacy server through its protected Ansible-managed environment; real SMTP credentials remain outside Git. If email is enabled in either environment, the application requires an SMTP host, TLS, an HTTPS APP_URL and an HTTPS ESSENTYS_APP_URL. Set sender addresses and provider credentials independently per environment; never reuse Demo credentials in Production.
 
 ## Delivery semantics
 
