@@ -15,6 +15,15 @@ class FakeRedis:
         return "1" if self.revoked else None
 
 
+def _valid_token_payload(token: str) -> dict[str, int]:
+    expires_at = datetime.now(UTC) + timedelta(minutes=5)
+    return {"exp": int(expires_at.timestamp())}
+
+
+async def _fake_redis(revoked: bool = False) -> FakeRedis:
+    return FakeRedis(revoked=revoked)
+
+
 @pytest.mark.asyncio
 async def test_essentys_verified_user_dependency_rejects_unverified_user():
     user = SimpleNamespace(email_verified_at=None)
@@ -28,11 +37,7 @@ async def test_essentys_verified_user_dependency_rejects_unverified_user():
 @pytest.mark.asyncio
 async def test_essentys_verified_user_dependency_accepts_verified_user(monkeypatch):
     user = SimpleNamespace(email_verified_at=datetime.now(UTC))
-    monkeypatch.setattr(
-        deps,
-        "decode_access_token",
-        lambda token: {"exp": int((datetime.now(UTC) + timedelta(minutes=5)).timestamp())},
-    )
+    monkeypatch.setattr(deps, "decode_access_token", _valid_token_payload)
     monkeypatch.setattr(deps, "get_redis", lambda: _fake_redis())
 
     result = await deps.get_current_verified_user(user, "access-token")
@@ -43,18 +48,12 @@ async def test_essentys_verified_user_dependency_accepts_verified_user(monkeypat
 @pytest.mark.asyncio
 async def test_essentys_verified_user_dependency_rejects_revoked_session(monkeypatch):
     user = SimpleNamespace(email_verified_at=datetime.now(UTC))
+    monkeypatch.setattr(deps, "decode_access_token", _valid_token_payload)
     monkeypatch.setattr(
-        deps,
-        "decode_access_token",
-        lambda token: {"exp": int((datetime.now(UTC) + timedelta(minutes=5)).timestamp())},
+        deps, "get_redis", lambda: _fake_redis(revoked=True)
     )
-    monkeypatch.setattr(deps, "get_redis", lambda: _fake_redis(revoked=True))
 
     with pytest.raises(HTTPException) as exc_info:
         await deps.get_current_verified_user(user, "access-token")
 
     assert exc_info.value.status_code == 401
-
-
-async def _fake_redis(revoked: bool = False) -> FakeRedis:
-    return FakeRedis(revoked=revoked)
