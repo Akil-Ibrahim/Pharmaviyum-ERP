@@ -184,3 +184,39 @@ def test_sensitive_redis_and_console_exporters_are_not_registered():
     assert not hasattr(legacy_telemetry, "RedisInstrumentor")
     assert not hasattr(legacy_telemetry, "ConsoleSpanExporter")
     assert not hasattr(app_telemetry, "RedisInstrumentor")
+
+
+def test_sensitive_client_instrumentation_includes_httpx2(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    from src.pharmaviyum.observability import opentelemetry as telemetry
+
+    calls = []
+    provider = MagicMock()
+    monkeypatch.setattr(telemetry, "_provider", provider)
+    monkeypatch.setattr(telemetry, "_instrumented", False)
+    monkeypatch.setattr(telemetry, "_shutdown", False)
+    monkeypatch.setattr(telemetry.settings.otel, "enabled", True)
+    monkeypatch.setattr(telemetry.settings, "environment", "development")
+    monkeypatch.setenv("OTEL_INCLUDE_SENSITIVE_CLIENT_SPANS", "true")
+    monkeypatch.delenv("OTEL_INCLUDE_FASTAPI_REQUEST_SPANS", raising=False)
+
+    monkeypatch.setattr(
+        telemetry.SQLAlchemyInstrumentor,
+        "instrument",
+        lambda self, **kwargs: calls.append("SQLAlchemy"),
+    )
+    monkeypatch.setattr(
+        telemetry.HTTPXClientInstrumentor,
+        "instrument",
+        lambda self, **kwargs: calls.append("HTTPX"),
+    )
+    monkeypatch.setattr(
+        telemetry.HTTPX2ClientInstrumentor,
+        "instrument",
+        lambda self, **kwargs: calls.append("HTTPX2"),
+    )
+
+    telemetry.configure_opentelemetry(app=object())
+
+    assert calls == ["SQLAlchemy", "HTTPX", "HTTPX2"]

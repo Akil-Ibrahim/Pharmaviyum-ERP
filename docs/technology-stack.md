@@ -9,11 +9,11 @@ This section explains not only which technologies are present, but why Pharmaviy
 | Technology | Definition | Why Pharmaviyum uses it |
 |---|---|---|
 | **Python 3.15** | High-level, general-purpose programming language. | Implements the backend, pharmacy domain rules, integrations, background jobs and Mortarium AI services. The application runtime is pinned exactly to CPython `==3.15.0` in `pyproject.toml` and `.python-version`; CI and Docker use the same patch. The Demo FastAPI Cloud runtime must independently report the exact target `3.15.0` and expected build SHA before a Demo rollout is considered successful. Production runtime verification is performed on the pharmacy server after the Ansible release and is recorded as site acceptance evidence. |
-| **FastAPI 0.168.0** | Python framework for building APIs using type hints and ASGI. | Exposes the pharmacy ERP, integrated CRM and AI endpoints, validates requests, applies dependency-based authorization and publishes the OpenAPI contract. |
-| **Uvicorn 0.54.0** | ASGI web server. | Runs the FastAPI application and handles asynchronous HTTP connections. FastAPI is the application framework; Uvicorn is the server process. |
-| **Pydantic 2.14.3** | Data validation and serialization library. | Defines and validates request/response schemas and structured configuration data, including medication-related fields. |
+| **FastAPI 0.169.0** | Python framework for building APIs using type hints and ASGI. | Exposes the pharmacy ERP, integrated CRM and AI endpoints, validates requests, applies dependency-based authorization and publishes the OpenAPI contract. |
+| **Uvicorn 0.58.0** | ASGI web server. | Runs the FastAPI application and handles asynchronous HTTP connections. FastAPI is the application framework; Uvicorn is the server process. |
+| **Pydantic 2.14.4** | Data validation and serialization library. | Defines and validates request/response schemas and structured configuration data, including medication-related fields. |
 | **Pydantic Settings 2.16.2** | Settings management built on Pydantic. | Loads typed application configuration from environment variables and supported settings sources. Secrets belong in the deployment secret store, not in source control. |
-| **SQLAlchemy 2.1.8** | Python SQL toolkit and object-relational mapper (ORM). | Maps pharmacy domain objects to relational tables and provides controlled SQL queries and transactions. |
+| **SQLAlchemy 2.1.10** | Python SQL toolkit and object-relational mapper (ORM). | Maps pharmacy domain objects to relational tables and provides controlled SQL queries and transactions. |
 | **Alembic 1.20.1** | Database schema migration tool for SQLAlchemy. | Versions schema changes and applies reviewed database migrations. It does not automatically upgrade production just because code is deployed. |
 | **asyncpg 0.32.0** | Asynchronous PostgreSQL driver for Python. | Provides async database connectivity for application paths that use the native async PostgreSQL driver. |
 | **psycopg 3.3.9** | PostgreSQL adapter for Python. | Provides PostgreSQL connectivity for synchronous or supported async database/tooling paths. |
@@ -27,7 +27,7 @@ This section explains not only which technologies are present, but why Pharmaviy
 | **pgvector 0.8.7** | PostgreSQL extension that adds vector data types and similarity-search operations. | Stores and searches embedding vectors alongside authorized document/chunk metadata for semantic retrieval in Mortarium RAG. It extends PostgreSQL; it is not a separate database. |
 | **Redis** | In-memory data structure server used for low-latency data access and coordination. | Supports cache, short-lived state and infrastructure coordination where configured. It is not the authoritative store for pharmacy transactions. |
 | **Valkey** | Open-source, Redis-compatible in-memory data store. | Used by the separate Pharmacy Edge Ansible deployment profile. It is intentionally documented separately from the local Redis service. |
-| **Redis Python client 8.1.0** | Python client library for Redis-compatible servers. | Lets backend services and workers communicate with configured Redis-compatible infrastructure. |
+| **Redis Python client 8.2.1** | Python client library for Redis-compatible servers. | Lets backend services and workers communicate with configured Redis-compatible infrastructure. |
 | **PostgreSQL full-text search** | Database-native lexical search over textual documents. | Complements vector similarity in hybrid RAG retrieval, helping exact medication terms, identifiers and phrases remain searchable. |
 
 **Environment boundary:** FastAPI Cloud is the public Demo host only; Demo uses isolated data services and synthetic data. Production is deployed to the pharmacy server through Ansible, using the approved Pharmacy Edge Compose/service profile and local operational data services. Local development/CI Compose is disposable and must not be treated as a Production deployment. The obsolete, incomplete PostgreSQL 16/Redis 7 Compose definition has been removed; it was not an approved deployment path for either environment. Verify actual runtime versions from the deployed image and host; do not copy Demo provider assumptions into the pharmacy-server profile. See [version policy](#version-policy-and-dependency-management) and [the canonical deployment boundary](deployment/PRODUCTION_DEMO_INFRASTRUCTURE_BASELINE.md).
@@ -68,8 +68,9 @@ This section explains not only which technologies are present, but why Pharmaviy
 | **AI layer** | The application subsystem that combines models, retrieval, orchestration, tools, policy checks and evaluation. | Gives pharmacists a controlled AI assistant integrated with ERP workflows rather than an isolated general-purpose chatbot. |
 | **LLM (Large Language Model)** | A model trained to understand and generate natural language. | Interprets pharmacist questions, summarizes retrieved evidence and produces structured, source-aware responses. Model/provider selection is configuration-driven; a model name must be taken from the active deployment configuration, not inferred from a library list. |
 | **QwenCloud** | Configured model-provider profile used by the current demo setup. | Supplies language-model inference for the demo profile. The demo provider setting must not be confused with proof of the production provider/model or its availability. |
-| **LangChain 1.4.0** | Framework and abstractions for composing model, prompt, retriever and tool integrations. | Provides integration building blocks used by the AI layer. It is not itself the agent workflow engine or the database. |
-| **LangGraph 1.2.21** | Graph-based orchestration framework for stateful, multi-step LLM workflows. | Coordinates Mortarium agent and RAG stages, conditional routing, tool decisions, bounded retries and checkpointed workflow state. |
+| **LangChain 1.7.1** | Framework and abstractions for composing model, prompt, retriever and tool integrations. | Provides integration building blocks used by the AI layer. It is not itself the agent workflow engine or the database. |
+| **LangGraph 1.3.6** | Graph-based orchestration framework for stateful, multi-step LLM workflows. | Coordinates Mortarium agent and RAG stages, conditional routing, tool decisions, bounded retries and checkpointed workflow state. |
+| **LangChain provider adapters** | Integration packages that connect model providers to LangChain. | Current pins are OpenAI `1.8.11`, Google GenAI `4.6.1`, Groq `1.2.1`, and Ollama `1.1.0`. They provide provider connectivity; they do not replace application authorization, routing, or policy enforcement. |
 | **Agent** | A controlled software workflow in which a model can select among permitted next steps or tools. | Lets Mortarium decide whether a question needs retrieval, a response from supplied context or an authorized read-only tool. Server-side policy—not the model—decides what is permitted. |
 | **Agent Harness** | The application control layer around model/agent execution: input validation, authorization context, bounded memory, prompt/cache policy, model routing, output validation and telemetry. | Provides consistent safety and operational controls around LangGraph and LLM calls. In this project it is an architectural/application layer, not a claim that a separate product named “Harness AI” has been installed. |
 | **RAG (Retrieval-Augmented Generation)** | A pattern that retrieves relevant source material and supplies it to an LLM before it generates an answer. | Grounds pharmacy answers in approved documents and indexed knowledge instead of relying only on model parameters. The intended response preserves source IDs/citations and authorization scope. |
@@ -160,20 +161,20 @@ This page records the versions declared by the repository configuration. It is n
 | Area | Version declared in repository | Source of truth |
 |---|---|---|
 | Python | Application runtime pinned exactly to `==3.15.0` in `pyproject.toml` and `.python-version`; CI, Docker and the deployment gate require CPython 3.15.0. The temporary 3.15.0 pin matches the last known FastAPI Cloud `/version` result (2026-11-15); a new rollout still requires live confirmation of the expected build SHA, CPython 3.15.0, health and readiness. Ansible controller CI separately uses Python 3.14.10 for ansible-core 2.21. | `pyproject.toml`, `.python-version`, `.github/workflows/ci.yml`, `.github/workflows/deploy-fastapi-cloud.yml`, `.github/workflows/ansible-quality.yml`, `Dockerfile` |
-| FastAPI | `0.168.0` | `pyproject.toml` and `uv.lock` (declared and resolved versions match) |
-| Uvicorn | `0.54.0` | `pyproject.toml` |
-| Pydantic | `2.14.3` | `pyproject.toml` |
+| FastAPI | `0.169.0` | `pyproject.toml` and `uv.lock` (declared and resolved versions match) |
+| Uvicorn | `0.58.0` | `pyproject.toml` |
+| Pydantic | `2.14.4` | `pyproject.toml` |
 | Pydantic Settings | `2.16.2` | `pyproject.toml` |
-| SQLAlchemy | `2.1.8` | `pyproject.toml` |
+| SQLAlchemy | `2.1.10` | `pyproject.toml` |
 | Alembic | `1.20.1` | `pyproject.toml` |
 | asyncpg / psycopg | `0.32.0` / `3.3.9` | `pyproject.toml` |
 | PostgreSQL | Local PostgreSQL on the pharmacy server for Production; separate isolated PostgreSQL for Demo; disposable PostgreSQL for development/CI | Ansible/Compose pharmacy-server profile, Demo provider metadata, Docker Compose and CI service definitions |
 | Cache / queue service | Pharmacy-server Production cache/queue service as pinned by the Ansible Pharmacy Edge profile; separate Demo cache service; disposable development/CI Redis | Ansible/Compose pharmacy-server profile, Demo provider metadata and CI service definitions |
 | pgvector container extension | `0.8.7` | `pgvector/pgvector:0.8.7-pg18` image tag |
 | pgvector Python client | `0.4.1` | `pyproject.toml` |
-| LangGraph | `1.2.21` | `pyproject.toml` |
-| LangChain | `1.4.0` | `pyproject.toml` |
-| Redis Python client | `8.1.0` | `pyproject.toml` |
+| LangGraph | `1.3.6` | `pyproject.toml` |
+| LangChain | `1.7.1` | `pyproject.toml` |
+| Redis Python client | `8.2.1` | `pyproject.toml` |
 | Celery | `5.6.3` | `pyproject.toml` |
 | OpenTelemetry API / SDK / OTLP exporter | `1.45.2` | `pyproject.toml` |
 | OpenTelemetry instrumentation packages | `0.66b2` | `pyproject.toml` |
@@ -191,7 +192,7 @@ This page records the versions declared by the repository configuration. It is n
 | Vitest | `^4.1.11` | `frontend/shadcn-admin/package.json` |
 | Mailpit | `1.33.1` local SMTP sink for development; production SMTP is configured separately | `docker-compose.yml` |
 
-Exact resolved Python package versions are recorded in `uv.lock`. The application interpreter is pinned to CPython 3.15.0 in `pyproject.toml` and `.python-version`. FastAPI 0.168.0 was released on 2026-11-15 and includes an upstream OpenAPI fix for response models with nested computed fields ([FastAPI release notes](https://fastapi.tiangolo.com/release-notes/)). The last known hosted `/version` result was CPython 3.15.0 on 2026-11-15; do not describe production as running the new build until `/version` confirms the expected SHA and CPython 3.15.0. Frontend dependency ranges are declared in `frontend/shadcn-admin/package.json`; do not assume a version range means a particular patch release is installed.
+Exact resolved Python package versions are recorded in `uv.lock`. The application interpreter is pinned to CPython 3.15.0 in `pyproject.toml` and `.python-version`. FastAPI 0.169.0 was published on 2026-12-27 and includes an upstream OpenAPI fix for response models with nested computed fields ([FastAPI release notes](https://fastapi.tiangolo.com/release-notes/)). The last known hosted `/version` result was CPython 3.15.0 on 2026-11-15; do not describe production as running the new build until `/version` confirms the expected SHA and CPython 3.15.0. Frontend dependency ranges are declared in `frontend/shadcn-admin/package.json`; do not assume a version range means a particular patch release is installed.
 
 ## Tooling
 
