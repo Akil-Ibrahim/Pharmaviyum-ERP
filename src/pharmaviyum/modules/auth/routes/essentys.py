@@ -7,7 +7,13 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -190,7 +196,8 @@ async def resend_essentys_verification(
 ) -> RegistrationAccepted:
     """Resend verification using an opaque response and per-email cooldown."""
     generic_message = (
-        "If the account exists and still needs verification, a verification email will be sent."
+        "If the account exists and still needs verification, "
+        "a verification email will be sent."
     )
     if not settings.EMAILS_ENABLED:
         return RegistrationAccepted(message=generic_message)
@@ -211,7 +218,10 @@ async def resend_essentys_verification(
         return RegistrationAccepted(message=generic_message)
 
     user = await session.scalar(
-        select(User).where(User.email == email, User.is_active.is_(True))
+        select(User).where(
+            User.email == email,
+            User.is_active.is_(True),
+        )
     )
     if user is None or user.email_verified_at is not None:
         return RegistrationAccepted(message=generic_message)
@@ -262,5 +272,9 @@ async def logout_essentys_session(
     token_digest = _token_digest(token)
     ttl = max(int(expires_at - datetime.now(UTC).timestamp()), 1)
     redis = await get_redis()
-    await redis.set(f"essentys:access-revoked:{token_digest}", "1", ex=ttl)
+    await redis.set(
+        f"essentys:access-revoked:{token_digest}",
+        "1",
+        ex=ttl,
+    )
     return RegistrationAccepted(message="ESSENTYS session signed out.")
