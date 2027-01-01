@@ -30,6 +30,19 @@ class EssentysRegistrationRequest(BaseModel):
     password: str = Field(min_length=12, max_length=100)
     password_confirmation: str = Field(min_length=12, max_length=100)
 
+    @field_validator("password", "password_confirmation")
+    @classmethod
+    def validate_bcrypt_input(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must not exceed 72 UTF-8 bytes")
+        return value
+
+    @model_validator(mode="after")
+    def validate_password_confirmation(self) -> "EssentysRegistrationRequest":
+        if self.password != self.password_confirmation:
+            raise ValueError("Passwords do not match")
+        return self
+
 
 class RegistrationAccepted(BaseModel):
     message: str
