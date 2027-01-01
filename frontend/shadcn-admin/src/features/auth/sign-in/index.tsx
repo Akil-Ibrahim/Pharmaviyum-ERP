@@ -19,10 +19,10 @@ export function SignIn() {
         <Card className='gap-4'>
           <CardHeader>
             <CardTitle className='text-lg tracking-tight'>
-              Sign in to Pharmaviyum
+              Sign in to ESSENTYS
             </CardTitle>
             <CardDescription>
-              Access your pharmacy workflow, inventory, prescriptions, and daily operations.
+              Sign in with your verified email address to access the ESSENTYS infrastructure platform.
               <br className='max-sm:hidden' /> Don't have an account?{' '}
               <Link
                 to='/sign-up'
