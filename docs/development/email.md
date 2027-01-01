@@ -28,6 +28,7 @@ The supported environment variables are documented in .env.example:
 - EMAILS_ENABLED
 - APP_URL — public origin used to build password setup/reset links
 - ESSENTYS_APP_URL — public frontend origin used to build ESSENTYS email-verification links
+- CORS_ORIGINS — JSON array of browser origins permitted to call the API; include the deployed ESSENTYS frontend origin
 - SMTP_HOST, SMTP_PORT
 - SMTP_USER, SMTP_PASSWORD — configure both or neither
 - SMTP_STARTTLS or SMTP_SSL — do not enable both
