@@ -123,7 +123,8 @@ export function EssentysAuthForm({
       if (!essentysMeResponse.ok) {
         auth.reset()
         const message =
-          essentysMe?.detail === 'Email verification is required for ESSENTYS access'
+          essentysMe?.detail ===
+          'Email verification is required for ESSENTYS access'
             ? 'Please verify your email address using the link we sent you before signing in to ESSENTYS.'
             : typeof essentysMe?.detail === 'string'
               ? essentysMe.detail
@@ -137,6 +138,7 @@ export function EssentysAuthForm({
       navigate({ to: targetPath, replace: true })
       toast.success(`Welcome to ESSENTYS, ${essentysMe.first_name}!`)
     } catch (error) {
+      auth.reset()
       toast.error(
         error instanceof Error
           ? error.message
@@ -169,7 +171,9 @@ export function EssentysAuthForm({
         }
       )
       if (!response.ok) {
-        throw new Error('Unable to request a verification email. Please try again.')
+        throw new Error(
+          'Unable to request a verification email. Please try again.'
+        )
       }
       toast.success(
         'If the account needs verification, a new email will be sent shortly.'
@@ -199,7 +203,12 @@ export function EssentysAuthForm({
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input type='email' placeholder='name@example.com' autoComplete='email' {...field} />
+                <Input
+                  type='email'
+                  placeholder='name@example.com'
+                  autoComplete='email'
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -239,8 +248,6 @@ export function EssentysAuthForm({
           {isResending && <Loader2 className='animate-spin' />}
           Resend verification email
         </Button>
-
-
       </form>
     </Form>
   )
