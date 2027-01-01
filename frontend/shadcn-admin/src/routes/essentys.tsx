@@ -44,7 +44,7 @@ function EssentysHome() {
   async function handleSignOut() {
     setIsSigningOut(true)
     const token = auth.accessToken
-    const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\\/$/, '')
+    const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
     try {
       const response = await fetch(`${apiBaseUrl}/api/v1/essentys/auth/logout`, {
         method: 'POST',
