@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
@@ -10,6 +10,8 @@ import { AuthLayout } from './auth/auth-layout'
 import { EssentysAuthForm } from './auth/essentys-auth-form'
 
 export function EssentysSignIn() {
+  const { redirect } = useSearch({ from: '/essentys/sign-in' })
+
   return (
     <AuthLayout>
       <div className='w-full max-w-sm'>
@@ -27,7 +29,7 @@ export function EssentysSignIn() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <EssentysAuthForm />
+            <EssentysAuthForm redirectTo={redirect} />
           </CardContent>
         </Card>
       </div>
