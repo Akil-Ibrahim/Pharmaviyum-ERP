@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/essentys')({
@@ -45,10 +46,17 @@ function EssentysHome() {
     const token = auth.accessToken
     const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\\/$/, '')
     try {
-      await fetch(`${apiBaseUrl}/api/v1/essentys/auth/logout`, {
+      const response = await fetch(`${apiBaseUrl}/api/v1/essentys/auth/logout`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       })
+      if (!response.ok) {
+        throw new Error('The server could not revoke the ESSENTYS session.')
+      }
+    } catch {
+      toast.error(
+        'The browser session was cleared, but server-side revocation could not be confirmed.'
+      )
     } finally {
       auth.reset()
       window.location.assign('/essentys/sign-in')
