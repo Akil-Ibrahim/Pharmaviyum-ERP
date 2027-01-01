@@ -146,3 +146,43 @@ Integrations and audit can be placed under existing ESSENTYS administration/oper
 ## 10. Decision summary
 
 Build the smallest useful VERIDARIUM: a quality evidence and policy layer embedded in ESSENTYS. Integrate existing engineering tools; do not recreate them. Expand only when a measured workflow gap cannot be addressed cleanly by those tools.
+
+
+## 11. Two feedback workflows and Dashboard
+
+The VERIDARIUM Dashboard is a compact engineering feedback surface, not a separate QA management suite. It serves two audiences through role-appropriate views over the same evidence and validation model.
+
+### QA feedback
+- Show test runs, suite and release context, pass/fail/blocked outcomes, regression signals, and links to source CI evidence.
+- Make failures actionable by showing the failed check, relevant sanitized output, environment, commit/artifact identity, and originating job.
+- Link defects to the existing issue tracker instead of introducing a duplicate defect tracker.
+
+### Installation feedback
+- Show the Ansible operation reference and immutable deployment context: target site/node scope, release/artifact digest, inventory/profile revision, playbook revision, and execution result.
+- Present post-deployment validation checks such as required service state, database connectivity, migration status, API readiness, and configured version alignment, where each check is applicable to the target profile.
+- Distinguish Ansible execution success from application readiness. A successful playbook run alone is not proof that the installed ERP is healthy.
+- Return actionable failures and evidence references to the installation engineer. VERIDARIUM must not run shell commands, connect to hosts over SSH, or modify infrastructure.
+
+### Dashboard information architecture
+
+Keep the navigation small:
+- **Overview** — recent quality and installation validations, status counts, and items requiring attention.
+- **QA Feedback** — test runs, regression outcomes, release context, and defect links.
+- **Installation Feedback** — deployment-linked validation results, target profile, failed checks, and remediation guidance.
+- **Evidence & Reports** — source-linked logs, reports, artifacts, and audit context.
+- **Quality Policies** — versioned rules and authorized waivers (administrative access only).
+
+The Dashboard must distinguish test validation from installation validation. Do not combine their counts into a misleading single pass rate. Every displayed status must link to its source run/operation and evidence.
+
+### Integration boundary
+
+Ansible/ESSENTYS emits deployment operation metadata and validation requests/results through authenticated, scoped APIs or events. VERIDARIUM evaluates only the checks it is configured to own and records the evidence. ESSENTYS remains responsible for orchestration, target authorization, approvals, and deployment execution. Post-deployment checks should use approved health/readiness interfaces or a protected runner; never browser-originated SSH or arbitrary commands.
+
+### Acceptance criteria for the two workflows
+
+- A QA engineer can identify a failing test, its release/commit, originating CI job, and supporting evidence.
+- An installation engineer can identify the deployment operation, target profile, failed post-deployment check, and supporting evidence.
+- An Ansible success is not automatically displayed as application-ready or quality PASS.
+- Missing required installation evidence produces BLOCKED, not PASS.
+- Dashboard views are permission-scoped; sensitive logs and pharmacy data are redacted or access-controlled.
+- QA and installation metrics remain separate and traceable to their source records.
