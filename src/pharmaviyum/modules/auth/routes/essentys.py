@@ -8,7 +8,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,7 +44,7 @@ def _token_digest(token: str) -> str:
 
 
 def _verification_email(first_name: str, token: str) -> tuple[str, str]:
-    app_url = settings.APP_URL.rstrip("/")
+    app_url = settings.ESSENTYS_APP_URL.rstrip("/")
     verification_url = f"{app_url}/verify-email#token={token}"
     safe_name = html.escape(first_name)
     safe_url = html.escape(verification_url, quote=True)
@@ -133,22 +133,25 @@ async def verify_essentys_email(
 ) -> RegistrationAccepted:
     """Consume a single-use, expiring email-verification token."""
     now = datetime.now(UTC)
-    user = await session.scalar(
-        select(User).where(
+    result = await session.execute(
+        update(User)
+        .where(
             User.email_verification_token_hash == _token_digest(payload.token),
             User.email_verification_expires_at > now,
             User.email_verified_at.is_(None),
         )
+        .values(
+            email_verified_at=now,
+            email_verification_token_hash=None,
+            email_verification_expires_at=None,
+        )
+        .returning(User.id)
     )
-    if user is None:
+    user_id = result.scalar_one_or_none()
+    if user_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Verification link is invalid or expired",
         )
-
-    user.email_verified_at = now
-    user.email_verification_token_hash = None
-    user.email_verification_expires_at = None
-    session.add(user)
     await session.commit()
     return RegistrationAccepted(message="Email address verified successfully.")
