@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,7 +45,7 @@ def _token_digest(token: str) -> str:
 
 def _verification_email(first_name: str, token: str) -> tuple[str, str]:
     app_url = settings.APP_URL.rstrip("/")
-    verification_url = f"{app_url}/verify-email?token={token}"
+    verification_url = f"{app_url}/verify-email#token={token}"
     safe_name = html.escape(first_name)
     safe_url = html.escape(verification_url, quote=True)
     subject = "Verify your ESSENTYS email address"
