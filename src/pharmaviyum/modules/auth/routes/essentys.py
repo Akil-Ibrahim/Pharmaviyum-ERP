@@ -17,6 +17,7 @@ from src.pharmaviyum.models.user import User
 from src.pharmaviyum.modules.auth.deps import CurrentVerifiedUser
 from src.pharmaviyum.modules.auth.security import get_password_hash
 from src.pharmaviyum.modules.auth.utils import send_email
+from src.pharmaviyum.redis_client import get_redis
 from src.pharmaviyum.shared.core.database import get_session
 
 router = APIRouter(prefix="/essentys/auth", tags=["ESSENTYS authentication"])
@@ -51,6 +52,10 @@ class RegistrationAccepted(BaseModel):
 
 class EmailVerificationRequest(BaseModel):
     token: str = Field(min_length=32, max_length=256)
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
 
 
 class EssentysAccountResponse(BaseModel):
@@ -115,9 +120,10 @@ async def register_essentys_account(
     token = secrets.token_urlsafe(32)
     now = datetime.now(UTC)
     full_name = f"{payload.first_name.strip()} {payload.last_name.strip()}"
+    username = f"essentys_{hashlib.sha256(email.encode('utf-8')).hexdigest()[:32]}"
     user = User(
         email=email,
-        username=email,
+        username=username,
         full_name=full_name,
         first_name=payload.first_name.strip(),
         last_name=payload.last_name.strip(),
@@ -173,6 +179,44 @@ async def verify_essentys_email(
         )
     await session.commit()
     return RegistrationAccepted(message="Email address verified successfully.")
+
+
+@router.post("/resend-verification", response_model=RegistrationAccepted)
+async def resend_essentys_verification(
+    payload: ResendVerificationRequest,
+    session: SessionDep,
+    background_tasks: BackgroundTasks,
+) -> RegistrationAccepted:
+    """Resend verification using an opaque response and per-email cooldown."""
+    generic_message = (
+        "If the account exists and still needs verification, a verification email will be sent."
+    )
+    if not settings.EMAILS_ENABLED:
+        return RegistrationAccepted(message=generic_message)
+
+    email = str(payload.email).strip().lower()
+    redis = await get_redis()
+    rate_key = f"essentys:verification-resend:{_token_digest(email)}"
+    allowed = await redis.set(rate_key, "1", ex=60, nx=True)
+    if not allowed:
+        return RegistrationAccepted(message=generic_message)
+
+    user = await session.scalar(
+        select(User).where(User.email == email, User.is_active.is_(True))
+    )
+    if user is None or user.email_verified_at is not None:
+        return RegistrationAccepted(message=generic_message)
+
+    token = secrets.token_urlsafe(32)
+    now = datetime.now(UTC)
+    user.email_verification_token_hash = _token_digest(token)
+    user.email_verification_expires_at = now + timedelta(hours=24)
+    session.add(user)
+    await session.commit()
+
+    subject, body = _verification_email(user.first_name or "", token)
+    background_tasks.add_task(send_email, email, subject, body)
+    return RegistrationAccepted(message=generic_message)
 
 
 @router.get("/me", response_model=EssentysAccountResponse)
