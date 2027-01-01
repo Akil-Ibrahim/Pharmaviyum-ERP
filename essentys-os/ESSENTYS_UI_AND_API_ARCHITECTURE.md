@@ -34,7 +34,13 @@ The current Alembic environment imports `src.pharmaviyum.models` and uses the ca
 - An audit log model at `src/pharmaviyum/models/audit_log.py`.
 - A React 19 / TypeScript / Vite frontend under `frontend/shadcn-admin/`, with TanStack Router, TanStack Query, shadcn-style UI components, tables, charts and browser tests.
 
-The frontend package currently includes Clerk-related dependencies and Clerk routes. This is not evidence that Clerk is the approved ESSENTYS identity provider. Do not enable or configure a second identity provider for ESSENTYS by copying the template defaults. The UI authentication adapter must be aligned with the existing FastAPI authentication/session contract before protected ESSENTYS screens are implemented.
+The frontend package currently includes a Clerk dependency. This is not evidence that Clerk is configured or approved as the ESSENTYS identity provider. Do not enable a second identity provider by copying template defaults.
+
+The backend currently exposes overlapping authentication route families:
+- `/api/v1/auth/token` and `/api/v1/auth/me` use `src/pharmaviyum/core/oauth2.py` and `API_SECRET_KEY`; the shared `CurrentUser` dependency also validates access tokens with this decoder.
+- The modular auth router is included under `/api/v1` and exposes `/api/v1/auth/login/access-token`, refresh and logout routes. Its token helpers in `src/pharmaviyum/core/security.py` use `SECRET_KEY` and `ALGORITHM`.
+
+These are distinct token-generation paths and may not be interoperable when their signing configuration differs. Before implementing the ESSENTYS login/session adapter, verify the configured secrets and algorithms in each environment, add a compatibility test proving which issuer is accepted by `CurrentUser`, and nominate one canonical login/refresh flow. For the initial ESSENTYS read-only API, reuse the existing `CurrentUser`/`CurrentSuperuser` dependencies and issue no new token format. Do not silently change existing ERP authentication as part of ESSENTYS work.
 
 The repository also contains a separate `frontend/package.json`; frontend build ownership and deployment packaging must be confirmed before adding a new ESSENTYS application entry point. Avoid creating a third frontend toolchain.
 
