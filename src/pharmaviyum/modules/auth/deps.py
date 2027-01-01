@@ -7,6 +7,7 @@ Provides reusable dependency functions for:
 - Database session
 """
 
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
@@ -91,5 +92,23 @@ async def get_current_active_superuser(
     return current_user
 
 
+async def get_current_verified_user(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> User:
+    """Require a verified email for ESSENTYS-only protected operations."""
+    if current_user.email_verified_at is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Email verification is required for ESSENTYS access",
+        )
+    if current_user.email_verified_at > datetime.now(UTC):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Email verification state is invalid",
+        )
+    return current_user
+
+
 CurrentUser = Annotated[User, Depends(get_current_active_user)]
+CurrentVerifiedUser = Annotated[User, Depends(get_current_verified_user)]
 CurrentSuperuser = Annotated[User, Depends(get_current_active_superuser)]
