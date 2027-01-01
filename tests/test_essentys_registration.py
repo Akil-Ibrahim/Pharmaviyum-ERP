@@ -1,4 +1,5 @@
 import pytest
+from fastapi import HTTPException
 from pydantic import ValidationError
 
 from src.pharmaviyum.modules.auth.routes.essentys import (
@@ -76,6 +77,7 @@ def test_verification_email_uses_fragment_for_token():
     assert "ESSENTYS" in subject
     assert "/essentys/verify-email#token=test-token" in body
 
+
 class FakeRegistrationRedis:
     def __init__(self):
         self.values = {}
@@ -105,8 +107,6 @@ async def test_essentys_registration_rate_limit_allows_attempts_within_limit():
 async def test_essentys_registration_rate_limit_rejects_excess_attempts():
     redis = FakeRegistrationRedis()
     await _increment_registration_limit(redis, "registration:test", limit=1)
-
-    from fastapi import HTTPException
 
     with pytest.raises(HTTPException) as exc_info:
         await _increment_registration_limit(redis, "registration:test", limit=1)
