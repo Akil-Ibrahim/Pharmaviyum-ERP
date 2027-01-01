@@ -301,7 +301,8 @@ jobs:
       - name: Inventory installed orjson API consumers
         run: uv run python scripts/audit_orjson_consumers.py
       - name: pip-audit diagnostics
-        run: uv run pip-audit --skip-editable
+        # Pillow has no patched PyPI release for CVE-2026-137940 yet; track it explicitly until upstream ships a fix.
+        run: uv run pip-audit --skip-editable --ignore-vuln CVE-2026-137940
       - name: Bandit diagnostics
         run: |
           uv run bandit -r src/pharmaviyum/ -ll             --exclude src/pharmaviyum/ai/mortarium_rag/ingestion/deduplication.py,src/pharmaviyum/ai/mortarium_rag/ingestion/versioning.py,src/pharmaviyum/ai/mortarium_rag/vector_store.py
