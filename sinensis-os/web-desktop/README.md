@@ -1,4 +1,4 @@
-# SINENSIS Web Desktop (QEMU + noVNC)
+# ESSENTYS Web Desktop (QEMU + noVNC)
 
 This development harness runs a Debian installer as a QEMU guest and displays its VGA console in a browser through noVNC. It is designed for GitHub Codespaces and mobile-browser access.
 
@@ -45,7 +45,7 @@ Then verify the ISO against the signed checksum list:
 sha512sum --ignore-missing --check SHA512SUMS
 ```
 
-The output must identify the exact downloaded netinst filename and end in `OK`. If the signature, fingerprint or checksum does not validate, do not boot that ISO. Record the verified release filename, architecture, SHA-512 digest and verification date in the build evidence for each SINENSIS image.
+The output must identify the exact downloaded netinst filename and end in `OK`. If the signature, fingerprint or checksum does not validate, do not boot that ISO. Record the verified release filename, architecture, SHA-512 digest and verification date in the build evidence for each ESSENTYS image.
 
 The ISO and checksum/signature files are local build inputs; do not commit them to the repository.
 
@@ -155,6 +155,6 @@ The volume removal is destructive and deletes the guest OS and its data.
 ## Current limitations
 
 - The guest installation is manual; image creation is not yet automated.
-- The initial guest uses the Debian installer kernel. A custom SINENSIS kernel is a later milestone.
+- The initial guest uses the Debian installer kernel. A custom ESSENTYS kernel is a later milestone.
 - The scaffold targets amd64. ARM64 support is not configured.
 - QEMU runs without KVM by default to remain compatible with restricted Codespaces environments.
