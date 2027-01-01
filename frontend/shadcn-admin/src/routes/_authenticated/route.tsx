@@ -15,23 +15,23 @@ export const Route = createFileRoute('/_authenticated')({
     }
 
     const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\\/$/, '')
+    let response: Response
     try {
-      const response = await fetch(
+      response = await fetch(
         `${apiBaseUrl}/api/v1/essentys/auth/me`,
         {
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       )
+    } catch {
+      auth.reset()
+      throw redirect({
+        to: '/sign-in',
+        search: { redirect: location.href },
+      })
+    }
 
-      if (!response.ok) {
-        auth.reset()
-        throw redirect({
-          to: '/sign-in',
-          search: { redirect: location.href },
-        })
-      }
-    } catch (error) {
-      if (error instanceof Error && error.name === 'Redirect') throw error
+    if (!response.ok) {
       auth.reset()
       throw redirect({
         to: '/sign-in',
