@@ -49,6 +49,7 @@
 - [Карта владения файлами Backend](./architecture/BACKEND_FILE_OWNERSHIP_MAP.ru.md) — текущие области Backend, ответственность компонентов, предлагаемые владельцы и контрольные точки безопасного переноса файлов.
 - [Контракт событий синхронизации Pharmacy](./architecture/PHARMACY_SYNC_EVENT_CONTRACT_V1.ru.md) — формат событий и правила синхронизации.
 - [Индекс архитектурных решений ADR](./adr/README.ru.md) — принятые, предлагаемые и заменённые архитектурные решения.
+- [ADR-0009: FastAPI как основной backend](./adr/ADR-0009-fastapi-primary-backend.ru.md) — обоснование выбора backend и постепенного расширения возможностей при сосуществовании и интеграции с действующими ERP-системами.
 - [Информационная архитектура Developer Workspace](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) — целевая навигация разработчика и границы внутренних инструментов (только английский).
 
 ## Mortarium AI, LLM и RAG

@@ -48,6 +48,7 @@ Use the route that matches your task. The topic sections below remain the full c
 - [Backend File Ownership Map](./architecture/BACKEND_FILE_OWNERSHIP_MAP.md) — current backend areas, observed responsibilities, proposed owners and safe file-migration gates.
 - [Pharmacy sync event contract](./architecture/PHARMACY_SYNC_EVENT_CONTRACT_V1.md) — event envelope and synchronization contract.
 - [ADR index](./adr/README.md) — accepted, proposed and superseded architecture decisions.
+- [ADR-0009: FastAPI primary backend](./adr/ADR-0009-fastapi-primary-backend.md) — rationale for the backend choice and incremental capability expansion with coexistence and integration with existing ERP systems.
 - [Developer Workspace information architecture](./architecture/DEVELOPER_WORKSPACE_INFORMATION_ARCHITECTURE.md) — intended developer navigation and internal tooling boundaries.
 
 ## Mortarium AI, LLM and RAG
