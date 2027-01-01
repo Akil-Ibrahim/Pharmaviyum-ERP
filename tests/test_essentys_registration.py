@@ -61,4 +61,4 @@ def test_verification_email_uses_fragment_for_token():
     subject, body = _verification_email("Alex", "test-token")
 
     assert "ESSENTYS" in subject
-    assert "/verify-email#token=test-token" in body
+    assert "/essentys/verify-email#token=test-token" in body
