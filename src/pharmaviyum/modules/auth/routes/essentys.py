@@ -19,9 +19,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.pharmaviyum.core.config import settings
+from src.pharmaviyum.core.oauth2 import decode_access_token
 from src.pharmaviyum.models.user import User
 from src.pharmaviyum.modules.auth.deps import CurrentVerifiedUser, oauth2_scheme
-from src.pharmaviyum.core.oauth2 import decode_access_token
 from src.pharmaviyum.modules.auth.security import get_password_hash
 from src.pharmaviyum.modules.auth.utils import send_email
 from src.pharmaviyum.redis_client import get_redis
