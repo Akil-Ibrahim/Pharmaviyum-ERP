@@ -87,6 +87,10 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "APP_URL must use HTTPS when production email is enabled"
                 )
+            if self.EMAILS_ENABLED and not self.ESSENTYS_APP_URL.startswith("https://"):
+                raise ValueError(
+                    "ESSENTYS_APP_URL must use HTTPS when production email is enabled"
+                )
 
         if self.ENVIRONMENT in {Environment.STAGING, Environment.PRODUCTION}:
             if not self.SECRET_KEY or len(self.SECRET_KEY) < 32:
@@ -101,6 +105,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_BURST: int = 20
     EMAILS_ENABLED: bool = False
     APP_URL: str = "http://localhost:8000"
+    ESSENTYS_APP_URL: str = "http://localhost:5173"
     SMTP_HOST: Optional[str] = None
     SMTP_PORT: int = 587
     SMTP_USER: Optional[str] = None

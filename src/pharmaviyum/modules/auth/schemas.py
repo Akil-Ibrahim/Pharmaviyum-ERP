@@ -61,6 +61,10 @@ class UserPublic(BaseModel):
     id: int
     email: EmailStr
     full_name: Optional[str] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    job_title: Optional[str] = None
+    email_verified_at: Optional[datetime] = None
     is_active: bool
     is_superuser: bool
     created_at: datetime
