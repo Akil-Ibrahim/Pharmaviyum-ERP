@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
@@ -30,6 +31,7 @@ export const Route = createFileRoute('/essentys')({
 })
 
 function EssentysHome() {
+  const [isSigningOut, setIsSigningOut] = useState(false)
   const account = Route.useRouteContext().account as {
     first_name: string | null
     last_name: string | null
@@ -37,6 +39,22 @@ function EssentysHome() {
     email: string
   }
   const auth = useAuthStore.getState().auth
+
+  async function handleSignOut() {
+    setIsSigningOut(true)
+    const token = auth.accessToken
+    const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\\/$/, '')
+    try {
+      await fetch(`${apiBaseUrl}/api/v1/essentys/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    } finally {
+      auth.reset()
+      window.location.assign('/essentys/sign-in')
+    }
+  }
+
   return (
     <main className='mx-auto flex min-h-screen max-w-4xl flex-col justify-center gap-4 px-6'>
       <p className='text-sm font-medium tracking-widest text-muted-foreground'>ESSENTYS</p>
@@ -46,8 +64,8 @@ function EssentysHome() {
         Your email address is verified. Infrastructure management features will appear here as they are implemented.
       </p>
       <div>
-        <Button onClick={() => { auth.reset(); window.location.assign('/essentys/sign-in') }}>
-          Sign out
+        <Button disabled={isSigningOut} onClick={handleSignOut}>
+          {isSigningOut ? 'Signing out…' : 'Sign out'}
         </Button>
       </div>
     </main>
