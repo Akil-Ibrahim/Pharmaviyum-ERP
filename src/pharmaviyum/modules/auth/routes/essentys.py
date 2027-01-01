@@ -1,0 +1,154 @@
+"""ESSENTYS account registration and email verification endpoints."""
+
+import hashlib
+import html
+import secrets
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from pydantic import BaseModel, EmailStr, Field
+from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.pharmaviyum.core.config import settings
+from src.pharmaviyum.models.user import User
+from src.pharmaviyum.modules.auth.security import get_password_hash
+from src.pharmaviyum.modules.auth.utils import send_email
+from src.pharmaviyum.shared.core.database import get_session
+
+router = APIRouter(prefix="/essentys/auth", tags=["ESSENTYS authentication"])
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+
+class EssentysRegistrationRequest(BaseModel):
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    job_title: str = Field(min_length=1, max_length=150)
+    email: EmailStr
+    password: str = Field(min_length=12, max_length=100)
+    password_confirmation: str = Field(min_length=12, max_length=100)
+
+
+class RegistrationAccepted(BaseModel):
+    message: str
+
+
+class EmailVerificationRequest(BaseModel):
+    token: str = Field(min_length=32, max_length=256)
+
+
+def _token_digest(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _verification_email(first_name: str, token: str) -> tuple[str, str]:
+    app_url = settings.APP_URL.rstrip("/")
+    verification_url = f"{app_url}/verify-email?token={token}"
+    safe_name = html.escape(first_name)
+    safe_url = html.escape(verification_url, quote=True)
+    subject = "Verify your ESSENTYS email address"
+    body = f"""
+    <!doctype html>
+    <html><body>
+      <h2>Welcome to ESSENTYS, {safe_name}</h2>
+      <p>Confirm your email address to activate access to ESSENTYS.</p>
+      <p><a href="{safe_url}">Verify email address</a></p>
+      <p>This link expires in 24 hours and can only be used once.</p>
+      <p>If you did not create this account, you can ignore this message.</p>
+    </body></html>
+    """
+    return subject, body
+
+
+@router.post(
+    "/register",
+    response_model=RegistrationAccepted,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def register_essentys_account(
+    payload: EssentysRegistrationRequest,
+    session: SessionDep,
+    background_tasks: BackgroundTasks,
+) -> RegistrationAccepted:
+    """Create a standard user account and send a one-time email verification link."""
+    if payload.password != payload.password_confirmation:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Passwords do not match",
+        )
+    if not settings.EMAILS_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Email verification is temporarily unavailable",
+        )
+
+    email = str(payload.email).strip().lower()
+    existing = await session.scalar(
+        select(User).where(or_(User.email == email, User.username == email))
+    )
+    if existing is not None:
+        # Keep the response identical for existing and newly registered addresses.
+        return RegistrationAccepted(
+            message="If registration can be completed, a verification email will be sent."
+        )
+
+    token = secrets.token_urlsafe(32)
+    now = datetime.now(UTC)
+    full_name = f"{payload.first_name.strip()} {payload.last_name.strip()}"
+    user = User(
+        email=email,
+        username=email,
+        full_name=full_name,
+        first_name=payload.first_name.strip(),
+        last_name=payload.last_name.strip(),
+        job_title=payload.job_title.strip(),
+        hashed_password=get_password_hash(payload.password),
+        is_active=True,
+        is_superuser=False,
+        email_verification_token_hash=_token_digest(token),
+        email_verification_expires_at=now + timedelta(hours=24),
+    )
+    session.add(user)
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        return RegistrationAccepted(
+            message="If registration can be completed, a verification email will be sent."
+        )
+
+    subject, body = _verification_email(user.first_name or "", token)
+    background_tasks.add_task(send_email, email, subject, body)
+    return RegistrationAccepted(
+        message="If registration can be completed, a verification email will be sent."
+    )
+
+
+@router.post("/verify-email", response_model=RegistrationAccepted)
+async def verify_essentys_email(
+    payload: EmailVerificationRequest,
+    session: SessionDep,
+) -> RegistrationAccepted:
+    """Consume a single-use, expiring email-verification token."""
+    now = datetime.now(UTC)
+    user = await session.scalar(
+        select(User).where(
+            User.email_verification_token_hash == _token_digest(payload.token),
+            User.email_verification_expires_at > now,
+            User.email_verified_at.is_(None),
+        )
+    )
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Verification link is invalid or expired",
+        )
+
+    user.email_verified_at = now
+    user.email_verification_token_hash = None
+    user.email_verification_expires_at = None
+    session.add(user)
+    await session.commit()
+    return RegistrationAccepted(message="Email address verified successfully.")
