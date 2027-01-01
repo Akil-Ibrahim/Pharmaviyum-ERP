@@ -60,7 +60,7 @@ export function EssentysAuthForm({
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: new URLSearchParams({
-          username: data.username.trim(),
+          username: data.username.trim().toLowerCase(),
           password: data.password,
         }).toString(),
       })
