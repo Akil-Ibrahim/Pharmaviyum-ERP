@@ -93,7 +93,7 @@ Keep ESSENTYS in `essentys-os/` in the Pharmaviyum monorepository. Recommended t
 - `essentys-os/web-desktop/`: QEMU/noVNC development harness;
 - `ansible/`: shared inventories, roles and playbooks, including scoped ESSENTYS roles in the canonical Ansible structure.
 
-The canonical source directory is `essentys-os/`. Persistent VM volume names, disk filenames, guest account identifiers and credential-file names retain their historical `sinensis` identifiers as compatibility contracts; these are data/runtime identifiers, not product branding. Do not rename or delete them without a separately planned data migration.
+The canonical source directory is `essentys-os/`. A temporary repository-root symlink `sinensis-os -> essentys-os` is retained for one transition cycle so the base-branch GitHub Actions workflow and existing local scripts can still resolve their former path while this PR is reviewed. Remove that alias only after the renamed workflow is active on `main` and downstream references have been verified. Persistent VM volume names, disk filenames, guest account identifiers and credential-file names retain their historical `sinensis` identifiers as compatibility contracts; these are data/runtime identifiers, not product branding. Do not rename or delete them without a separately planned data migration.
 
 These are target boundaries; do not move existing files until a reviewed migration is justified.
 
