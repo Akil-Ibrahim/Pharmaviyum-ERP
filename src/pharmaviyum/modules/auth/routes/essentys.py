@@ -14,7 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.pharmaviyum.core.config import settings
 from src.pharmaviyum.models.user import User
-from src.pharmaviyum.modules.auth.deps import CurrentVerifiedUser
+from src.pharmaviyum.modules.auth.deps import CurrentVerifiedUser, oauth2_scheme
+from src.pharmaviyum.core.oauth2 import decode_access_token
 from src.pharmaviyum.modules.auth.security import get_password_hash
 from src.pharmaviyum.modules.auth.utils import send_email
 from src.pharmaviyum.redis_client import get_redis
@@ -241,3 +242,25 @@ async def read_essentys_account(
         email=current_user.email,
         email_verified_at=current_user.email_verified_at,
     )
+
+
+@router.post("/logout", response_model=RegistrationAccepted)
+async def logout_essentys_session(
+    current_user: CurrentVerifiedUser,
+    token: Annotated[str, Depends(oauth2_scheme)],
+) -> RegistrationAccepted:
+    """Revoke this bearer token for ESSENTYS endpoints until its expiry."""
+    payload = decode_access_token(token)
+    expires_at = payload.get("exp") if payload else None
+    if not isinstance(expires_at, (int, float)):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    token_digest = _token_digest(token)
+    ttl = max(int(expires_at - datetime.now(UTC).timestamp()), 1)
+    redis = await get_redis()
+    await redis.set(f"essentys:access-revoked:{token_digest}", "1", ex=ttl)
+    return RegistrationAccepted(message="ESSENTYS session signed out.")
