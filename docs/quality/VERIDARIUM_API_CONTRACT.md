@@ -291,13 +291,13 @@ Counts are examples only. The API must derive them from persisted records and ap
 
 Returns permission-scoped feedback records with repository, PR/commit/build context, check outcomes, derived verdict, source execution, and evidence references.
 
-### 4.4 Get development feedback details
+### 4.3 Get development feedback details
 
 `GET /development-feedback/{feedback_id}`
 
 Returns the immutable source context, normalized check outcomes, applicable policy version, derived verdict, and access-controlled evidence references.
 
-### 4.3 List QA runs
+### 4.4 List QA runs
 
 `GET /test-runs?status=FAIL&release_ref=2.4.0-rc.3&limit=50&cursor=<opaque>`
 
