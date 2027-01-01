@@ -73,7 +73,7 @@ def _token_digest(token: str) -> str:
 
 def _verification_email(first_name: str, token: str) -> tuple[str, str]:
     app_url = settings.ESSENTYS_APP_URL.rstrip("/")
-    verification_url = f"{app_url}/verify-email#token={token}"
+    verification_url = f"{app_url}/essentys/verify-email#token={token}"
     safe_name = html.escape(first_name)
     safe_url = html.escape(verification_url, quote=True)
     subject = "Verify your ESSENTYS email address"
