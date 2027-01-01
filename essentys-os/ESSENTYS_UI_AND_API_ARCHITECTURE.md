@@ -21,6 +21,15 @@ The current repository contains:
 - API versioning and router aggregation under `src/pharmaviyum/api/v1/`.
 - SQLAlchemy models and existing Alembic migration infrastructure.
 - Pharmacy and user domain models, including `Pharmacy`, `User` and `PharmacyMembership`.
+- The existing `PharmacyEdgeNode` registry in `src/pharmaviyum/models/sync.py`, with pharmacy scope, unique node identity, display name, credential hash, active/revocation state and `last_seen_at`.
+- Edge enrollment and revocation endpoints under `/api/v1/sync/edge-nodes`; these are currently superuser-protected. The Edge event ingress updates `last_seen_at` after authenticating the node credential.
+- Authentication dependencies under `src/pharmaviyum/modules/auth/`, including `CurrentUser`, `CurrentSuperuser` and pharmacy membership authorization helpers.
+- An audit log model at `src/pharmaviyum/models/audit_log.py`.
+- A React 19 / TypeScript / Vite frontend under `frontend/shadcn-admin/`, with TanStack Router, TanStack Query, shadcn-style UI components, tables, charts and browser tests.
+
+The existing `PharmacyEdgeNode` is a real node-registration model and must be evaluated/reused for Pharmacy Edge inventory. Do not create a duplicate generic node table before checking whether ESSENTYS needs capabilities that this model does not represent. Its current meaning is specifically a registered Pharmacy Edge installation; it must not automatically be treated as a complete inventory of every Debian server, workstation or arbitrary infrastructure host.
+
+The current Alembic environment imports `src.pharmaviyum.models` and uses the canonical `Base.metadata`. Keep new ORM models registered through this existing metadata path and follow the existing migration workflow.
 - Authentication dependencies under `src/pharmaviyum/modules/auth/`, including `CurrentUser`, `CurrentSuperuser` and pharmacy membership authorization helpers.
 - An audit log model at `src/pharmaviyum/models/audit_log.py`.
 - A React 19 / TypeScript / Vite frontend under `frontend/shadcn-admin/`, with TanStack Router, TanStack Query, shadcn-style UI components, tables, charts and browser tests.
@@ -86,11 +95,16 @@ The existing audit log is a candidate integration point, but its schema and rete
 
 The first delivery is read-only and has no infrastructure side effects:
 
-- `GET /api/v1/essentys/sites`
-- `GET /api/v1/essentys/sites/{site_id}/nodes`
-- `GET /api/v1/essentys/operations/{operation_id}` only if an existing operation source is available; otherwise defer it.
+- `GET /api/v1/essentys/sites` returns the caller-authorized `Pharmacy` records as ESSENTYS pharmacy sites; do not create a separate Site entity at this stage.
+- `GET /api/v1/essentys/sites/{pharmacy_id}/nodes` reads `PharmacyEdgeNode` records scoped to the requested pharmacy.
 
-Do not fabricate node health. Distinguish observed status, last-seen timestamp, source and stale/unknown state. A missing heartbeat is not healthy.
+The response contract must identify the source and node kind. `last_seen_at` means the last accepted Edge event; it is not proof of current OS health, server reachability or ERP readiness. Use `unknown` when there is no observation and `stale` when an agreed freshness threshold is exceeded. Do not infer `healthy` from registration or credential-active state alone.
+
+Do not replace or duplicate the existing Edge enrollment/revocation endpoints. Exposing those actions in ESSENTYS UI requires a separate permission contract; they are currently protected by global `CurrentSuperuser`. Pharmacy membership alone must not grant infrastructure administration rights.
+
+Until ESSENTYS capabilities are implemented, restrict the first infrastructure inventory view to explicitly designated administrators. Do not silently treat `PharmacyMembership` or `is_superuser` as the final ESSENTYS RBAC model. Design capability-based authorization and site scope before broadening operator access.
+
+Do not include operations or deployment status in the read-only API until an authoritative data source exists.
 
 The first write-capable contract, deployment requests, is a later phase and must not be exposed until authorization, immutable request semantics, idempotency, audit, protected runner and lab acceptance criteria are implemented.
 
