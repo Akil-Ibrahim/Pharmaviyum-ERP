@@ -160,7 +160,7 @@ export function UserAuthForm({
 
     setIsResending(true)
     try {
-      const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\\/$/, '')
+      const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
       const response = await fetch(
         `${apiBaseUrl}/api/v1/essentys/auth/resend-verification`,
         {
