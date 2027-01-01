@@ -279,31 +279,31 @@ Returns separate development, QA, and installation aggregates; do not combine wo
 
 Counts are examples only. The API must derive them from persisted records and apply the caller's authorized scope.
 
-### 4.2 List development feedback\n\n`GET /development-feedback?status=FAIL&repository=Akil-Ibrahim/Pharmaviyum-ERP&limit=50&cursor=<opaque>`\n\nReturns permission-scoped feedback records with repository, PR/commit/build context, check outcomes, derived verdict, source execution, and evidence references.\n\n### 4.3 List QA runs
+### 4.2 List development feedback\n\n`GET /development-feedback?status=FAIL&repository=Akil-Ibrahim/Pharmaviyum-ERP&limit=50&cursor=<opaque>`\n\nReturns permission-scoped feedback records with repository, PR/commit/build context, check outcomes, derived verdict, source execution, and evidence references.\n\n### 4.4 Get development feedback details\n\n`GET /development-feedback/{feedback_id}`\n\nReturns the immutable source context, normalized check outcomes, applicable policy version, derived verdict, and access-controlled evidence references.\n\n### 4.3 List QA runs
 
 `GET /test-runs?status=FAIL&release_ref=2.4.0-rc.3&limit=50&cursor=<opaque>`
 
 Returns a cursor-paginated list with stable identifiers, source execution, release/commit/artifact identity, environment, evaluated verdict, and timestamps. Enforce a bounded page size (maximum 100).
 
-### 4.4 Get QA run details
+### 4.5 Get QA run details
 
 `GET /test-runs/{run_id}`
 
 Returns normalized checks, policy version and verdict, plus access-controlled evidence references. Never inline unbounded logs or binary artifacts.
 
-### 4.5 List installation validations
+### 4.6 List installation validations
 
 `GET /installation-validations?pharmacy_id=42&target_ref=pharmacy-server-01&status=BLOCKED&limit=50&cursor=<opaque>`
 
 Returns only records within the caller's authorized pharmacy/site scope.
 
-### 4.6 Get installation validation details
+### 4.7 Get installation validation details
 
 `GET /installation-validations/{validation_id}`
 
 Returns deployment operation reference, target profile/revision, release/artifact identity, playbook revision, individual check outcomes, evaluated verdict, and evidence references. Do not expose host credentials, raw secrets, private keys, or unrestricted infrastructure details.
 
-### 4.7 Read release quality verdict
+### 4.8 Read release quality verdict
 
 `GET /release-verdicts/{release_ref}?artifact_digest=sha256:<hex>&environment=staging`
 
