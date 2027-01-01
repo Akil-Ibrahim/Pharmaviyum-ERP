@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from src.pharmaviyum.modules.auth.routes.essentys import router as essentys_auth_router
 from src.pharmaviyum.modules.auth.routes.login import router as modular_auth_router
 
 from .ai import router as ai_router
@@ -26,6 +27,7 @@ api_v1_router = APIRouter()
 api_v1_router.include_router(ai_router)
 api_v1_router.include_router(auth_router)
 api_v1_router.include_router(modular_auth_router, prefix="/api/v1")
+api_v1_router.include_router(essentys_auth_router, prefix="/api/v1")
 api_v1_router.include_router(drug_catalog_router)
 api_v1_router.include_router(drug_catalog_review_router)
 api_v1_router.include_router(dashboard_router)
