@@ -186,6 +186,7 @@ async def read_essentys_account(
     current_user: CurrentVerifiedUser,
 ) -> EssentysAccountResponse:
     """Return the ESSENTYS profile only after email verification."""
+    assert current_user.email_verified_at is not None
     return EssentysAccountResponse(
         id=current_user.id,
         first_name=current_user.first_name,
