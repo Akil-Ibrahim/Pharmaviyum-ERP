@@ -23,6 +23,13 @@ Pharmaviyum is a pharmacy-focused ERP platform. It integrates CRM capabilities a
 
 See the [product ecosystem overview](docs/PRODUCT_ECOSYSTEM_OVERVIEW.md) for product boundaries and relationships.
 
+## Where to go next
+
+- **Want to run Pharmaviyum locally?** Start with [Quick start](#quick-start).
+- **Want to understand the system?** Read [Architecture at a glance](#architecture-at-a-glance) and the [architecture vision](docs/architecture/pharmaviyum-architecture.en.md).
+- **Want to contribute or change code?** Follow the [Development and Testing Handbook](docs/guides/DEVELOPMENT_AND_TESTING.md) and [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md).
+- **Want to deploy or operate it?** Use the [Demo deployment runbook](docs/deployment/FASTAPI_CLOUD.md) or the [Production operations runbook](docs/operations/PRODUCTION_OPERATIONS_RUNBOOK.md). These are separate environments and procedures.
+
 ## Core capabilities
 
 - Pharmacy workflows: patients, prescriptions, dispensing, POS, and audit trails.
@@ -145,6 +152,33 @@ bun run build
 ```
 
 Use the [Development and Testing Handbook](docs/guides/DEVELOPMENT_AND_TESTING.md) and [Testing Guide](docs/guides/TESTING.md) for test scope, CI gates, and evaluation procedures. RAG evaluation dependencies are isolated in the Python `eval` dependency group and are not part of the production runtime.
+
+## Engineering lifecycle and release evidence
+
+For non-trivial changes, follow the [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md): define scope and invariants, implement the smallest safe change, update the relevant documentation, and review evidence for the exact commit.
+
+```text
+Change / Pull Request
+        |
+        v
+Required CI gates
+(static analysis, architecture contracts, tests,
+security and applicable AI / frontend checks)
+        |
+        v
+Review and merge to main
+        |
+        v
+Gated FastAPI Cloud Demo workflow
+        |
+        v
+Post-release verification
+(version, health, critical workflows, telemetry)
+```
+
+Production is a separate release path: it requires the approved Pharmacy Edge / Ansible procedure and operator-controlled inventory. A successful CI run proves only that the configured checks passed for that exact revision; skipped checks, live deployment, site acceptance and Production readiness must be assessed separately.
+
+See the [Engineering Handbook](docs/ENGINEERING_HANDBOOK.md), [Demo deployment runbook](docs/deployment/FASTAPI_CLOUD.md), [Production operations runbook](docs/operations/PRODUCTION_OPERATIONS_RUNBOOK.md), and [Release runbook](docs/operations/RELEASE_RUNBOOK.md).
 
 ## Demo and deployment
 
