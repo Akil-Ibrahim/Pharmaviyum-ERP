@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 
 const formSchema = z.object({
-  username: z.email('Please enter a valid email address.'),
+  username: z.string().min(1, 'Please enter your username or email.'),
   password: z.string().min(1, 'Please enter your password.'),
 })
 
@@ -35,7 +35,6 @@ export function UserAuthForm({
   ...props
 }: UserAuthFormProps) {
   const [isLoading, setIsLoading] = useState(false)
-  const [isResending, setIsResending] = useState(false)
   const navigate = useNavigate()
   const { auth } = useAuthStore()
 
@@ -111,32 +110,11 @@ export function UserAuthForm({
         )
       }
 
-      const essentysMeResponse = await fetch(
-        `${apiBaseUrl}/api/v1/essentys/auth/me`,
-        {
-          headers: {
-            Authorization: `Bearer ${result.access_token}`,
-          },
-        }
-      )
-      const essentysMe = await essentysMeResponse.json().catch(() => ({}))
-
-      if (!essentysMeResponse.ok) {
-        auth.reset()
-        const message =
-          essentysMe?.detail === 'Email verification is required for ESSENTYS access'
-            ? 'Please verify your email address using the link we sent you before signing in to ESSENTYS.'
-            : typeof essentysMe?.detail === 'string'
-              ? essentysMe.detail
-              : 'Unable to verify ESSENTYS account access.'
-        throw new Error(message)
-      }
-
       auth.setUser(me)
 
       const targetPath = redirectTo || '/'
       navigate({ to: targetPath, replace: true })
-      toast.success(`Welcome to ESSENTYS, ${essentysMe.first_name}!`)
+      toast.success(`Welcome back, ${data.username}!`)
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -145,44 +123,6 @@ export function UserAuthForm({
       )
     } finally {
       setIsLoading(false)
-    }
-  }
-
-  async function resendVerificationEmail() {
-    const email = form.getValues('username').trim()
-    if (!z.email().safeParse(email).success) {
-      form.setError('username', {
-        type: 'manual',
-        message: 'Enter your email address first.',
-      })
-      return
-    }
-
-    setIsResending(true)
-    try {
-      const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
-      const response = await fetch(
-        `${apiBaseUrl}/api/v1/essentys/auth/resend-verification`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
-        }
-      )
-      if (!response.ok) {
-        throw new Error('Unable to request a verification email. Please try again.')
-      }
-      toast.success(
-        'If the account needs verification, a new email will be sent shortly.'
-      )
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Unable to request a verification email.'
-      )
-    } finally {
-      setIsResending(false)
     }
   }
 
@@ -198,9 +138,9 @@ export function UserAuthForm({
           name='username'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Login</FormLabel>
               <FormControl>
-                <Input type='email' placeholder='name@example.com' autoComplete='email' {...field} />
+                <Input placeholder='admin' autoComplete='username' {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -228,17 +168,6 @@ export function UserAuthForm({
         <Button className='mt-2' disabled={isLoading}>
           {isLoading ? <Loader2 className='animate-spin' /> : <LogIn />}
           Sign in
-        </Button>
-
-        <Button
-          type='button'
-          variant='ghost'
-          className='w-full'
-          disabled={isLoading || isResending}
-          onClick={resendVerificationEmail}
-        >
-          {isResending && <Loader2 className='animate-spin' />}
-          Resend verification email
         </Button>
 
         <div className='relative my-2'>
