@@ -34,8 +34,10 @@ function VerifyEmailPage() {
     )
 
     if (!token) {
-      setStatus('error')
-      setMessage('The verification link is missing or invalid.')
+      queueMicrotask(() => {
+        setStatus('error')
+        setMessage('The verification link is missing or invalid.')
+      })
       return
     }
 
