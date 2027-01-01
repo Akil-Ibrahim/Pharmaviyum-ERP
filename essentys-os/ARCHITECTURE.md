@@ -1,24 +1,24 @@
 # ESSENTYS Architecture
 
-ESSENTYS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It is a separate ecosystem product, not an ERP module.
+ESSENTYS is Pharmaviyum's Debian-based Enterprise Pharmacy Infrastructure Platform. It is a separate ecosystem product, not an ERP module. It provides a managed operating environment and a thin control surface for pharmacy workstations and pharmacy-local server nodes.
 
-ESSENTYS standardizes, provisions, configures, secures and manages the workstation lifecycle. Debian provides the base operating system; shared Ansible automation applies and maintains the desired configuration.
+ESSENTYS standardizes, provisions, configures, secures and manages infrastructure lifecycle. Debian provides the base operating system; the repository's shared Ansible automation applies and maintains the desired configuration and deploys approved application workloads.
 
 **Status:** Proposed target architecture backed by an experimental Debian/QEMU bootstrap. This specification distinguishes current evidence from roadmap capabilities.
 
 ## 1. Purpose and positioning
 
-ESSENTYS is Pharmaviyum's distinct Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates a Debian-based operating environment for standardized pharmacy workstations and, later, pharmacy-local infrastructure nodes.
+ESSENTYS is Pharmaviyum's distinct Enterprise Pharmacy Infrastructure Platform, based on Debian. Its source, build definitions and operational documentation are maintained in the Pharmaviyum monorepository. It defines and validates Debian-based operating environments for standardized pharmacy workstations and pharmacy-local server nodes. The target node role (workstation or server) is selected explicitly; the two profiles are not assumed to be identical.
 
 ESSENTYS is not an ERP business module, a second Ansible control plane, or currently a production-ready Linux distribution. It has bounded ownership and its own versioned system-image/configuration artifacts, tests and release criteria while remaining in the same repository.
 
-Pharmaviyum ERP is an OS-independent application-layer workload. ESSENTYS is Pharmaviyum's Enterprise Workstation Platform, not a runtime prerequisite for ERP. Windows compatibility is a required target; Android is the mobile POS/terminal target; other Linux distributions are additional, selectively supported server/terminal targets. Business logic, data ownership and authorization must remain independent of ESSENTYS internals.
+Pharmaviyum ERP is an OS-independent application-layer workload. ESSENTYS is a recommended, managed deployment environment for pharmacy-local infrastructure, not a runtime prerequisite for ERP. ERP must remain deployable on other explicitly supported operating systems and environments. Windows compatibility is a required target for workstation clients; Android is the mobile POS/terminal target. Business logic, data ownership and authorization must remain independent of ESSENTYS internals.
 
 ### Reference platform and OS compatibility policy
 
 | Platform | Role | Target scope |
 |---|---|---|
-| ESSENTYS (Debian-based) | Enterprise Workstation Platform | Standardized pharmacy infrastructure |
+| ESSENTYS (Debian-based) | Enterprise Pharmacy Infrastructure Platform | Managed pharmacy workstations and pharmacy-local server nodes |
 | Windows | Required compatibility target | Existing pharmacy desktops and POS workstations |
 | Android | Mobile platform target | Mobile POS and handheld terminals |
 | Other Linux distributions | Additional compatibility | Server and terminal environments, defined by an explicit support matrix |
@@ -28,22 +28,24 @@ The ERP application must remain portable across its declared supported environme
 ## 2. Logical architecture
 
 ```text
-Pharmacy hardware / supported virtualization
-                 |
-                 v
-        Debian 13 (Trixie) baseline
-        Debian-supported Linux kernel
-                 |
-                 v
-             ESSENTYS
-  pharmacy workstation profile, approved
-  packages, system policy, device integration
-                 |
-                 v
-       Pharmaviyum ERP application
+                 ESSENTYS management surface
+             (site / node / workload lifecycle)
+                           |
+                    Shared Ansible
+              (single automation control plane)
+                           |
+          +----------------+----------------+
+          |                                 |
+          v                                 v
+ Pharmacy server node                Workstation / POS
+ Debian + ESSENTYS server profile    Debian + ESSENTYS profile
+          |                                 |
+          v                                 v
+ Pharmaviyum ERP workload            ERP client / peripherals
 
-Cross-cutting management:
-  Shared Ansible | CI | image pipeline | monitoring
+ VERIDARIUM: independent QA service integrated with ESSENTYS
+ through APIs; normally hosted centrally or in CI, not required
+ on every pharmacy server.
 ```
 
 This is a responsibility model, not a requirement that all components run on one machine. Ansible is a cross-cutting management plane, not an operating-system layer.
@@ -53,8 +55,8 @@ This is a responsibility model, not a requirement that all components run on one
 | Component | Responsibility | Boundary |
 |---|---|---|
 | Debian | Base distribution, kernel, package manager, system libraries and drivers | Upstream OS foundation; do not fork without demonstrated need |
-| ESSENTYS | Pharmacy workstation profile, approved system configuration, package selection and validated device policy | Owns the pharmacy system contract, not ERP business rules |
-| Ansible | Provisioning, configuration management and controlled operations | Shared automation for Pharmaviyum infrastructure and ESSENTYS targets |
+| ESSENTYS | Pharmacy server/workstation profiles, approved system configuration, node lifecycle and management surface | Owns the infrastructure contract, not ERP business rules or QA verdicts |
+| Ansible | Provisioning, configuration management and controlled application deployment | One shared automation control plane for Pharmaviyum infrastructure and ESSENTYS targets; no nested Ansible platform |
 | Image pipeline | Reproducible construction and publication of installable/test images | Artifacts are versioned and traceable to inputs |
 | QEMU | Isolated guest boot, installation and integration testing | Development/CI validation, not proof of physical hardware compatibility |
 | noVNC | Browser console for the QEMU development VM | Private development access only; not a production remote desktop |
@@ -93,7 +95,7 @@ Keep ESSENTYS in `essentys-os/` in the Pharmaviyum monorepository. Recommended t
 - `essentys-os/web-desktop/`: QEMU/noVNC development harness;
 - `ansible/`: shared inventories, roles and playbooks, including scoped ESSENTYS roles in the canonical Ansible structure.
 
-The canonical source directory is `essentys-os/`. A temporary repository-root symlink `sinensis-os -> essentys-os` is retained for one transition cycle so the base-branch GitHub Actions workflow and existing local scripts can still resolve their former path while this PR is reviewed. Remove that alias only after the renamed workflow is active on `main` and downstream references have been verified. Persistent VM volume names, disk filenames, guest account identifiers and credential-file names retain their historical `sinensis` identifiers as compatibility contracts; these are data/runtime identifiers, not product branding. Do not rename or delete them without a separately planned data migration.
+The canonical source directory is `essentys-os/`. The former repository-root compatibility symlink `sinensis-os -> essentys-os` has been removed. Historical `sinensis` identifiers may remain in persistent VM volume names, disk filenames, guest account identifiers and credential-file names as data/runtime compatibility contracts; they are not product branding. Do not rename or delete such identifiers without a separately planned data migration.
 
 These are target boundaries; do not move existing files until a reviewed migration is justified.
 
@@ -159,6 +161,41 @@ Do not promise atomic rollback until the selected filesystem, image layout and u
 ## 12. Current status
 
 The repository contains an experimental QEMU + noVNC harness that boots a Debian installer as a guest OS. The Debian 13 baseline, checksum and GNOME installation path must be verified against the actual downloaded artifact and a completed guest installation. The harness is a development environment, not a finished ESSENTYS release image, and must not be used for production pharmacy workloads.
+
+## 13. Pharmacy server deployment and VERIDARIUM integration
+
+### Pharmacy server deployment model
+
+For a pharmacy site that adopts ESSENTYS, the intended flow is:
+
+1. Install and validate the supported Debian baseline on the pharmacy server.
+2. Apply the ESSENTYS server profile and security baseline.
+3. An authorized operator selects the site, target host and approved release in the ESSENTYS management surface.
+4. The repository's shared Ansible control plane performs preflight checks, applies the server configuration and deploys the selected Pharmaviyum ERP release.
+5. The deployment workflow verifies service readiness and reports the result to ESSENTYS.
+6. Backup, migration, rollout and rollback remain separate, explicitly controlled operations under their existing runbooks and approval requirements.
+
+ESSENTYS is the management and operating-environment layer; Ansible is the execution mechanism. ESSENTYS must not implement a second deployment engine or duplicate Ansible inventories, roles or playbooks. The management surface should invoke reviewed automation and display its status rather than reimplementing deployment logic.
+
+This is a target architecture. It does not claim that an ESSENTYS installer, management UI, server profile or end-to-end ERP deployment workflow is already implemented or production-ready. The current `ansible/playbooks/deploy.yml` runs the Docker, PostgreSQL and backend roles and verifies backend `/ready`; it does not currently include the existing Nginx role or demonstrate a complete operator-driven ESSENTYS workflow. Treat it as the current backend deployment automation, not proof that every ERP-facing component is deployed. Existing Pharmacy Edge Ansible playbooks remain the operational source of truth until a reviewed ESSENTYS integration is delivered and tested.
+
+### VERIDARIUM relationship
+
+VERIDARIUM is an independent Quality Engineering product integrated into the ESSENTYS ecosystem through documented APIs and status/evidence links. ESSENTYS may provide the operator-facing entry point to launch or inspect approved quality checks. VERIDARIUM owns test planning, controlled execution, assertions, evidence and QA reporting; ESSENTYS owns infrastructure and deployment orchestration.
+
+By default, VERIDARIUM runs as a centrally hosted service or CI workload and tests the deployed ERP through approved test environments and interfaces. It is not a mandatory daemon on every pharmacy server and must not become a boot-critical ESSENTYS dependency. A local runner may be considered only for a documented network, data-residency or isolation requirement.
+
+A release workflow may require defined VERIDARIUM checks before production promotion. A test result is evidence for a release decision, not an autonomous authorization to dispense medicines or a substitute for an accountable human release approver. Test credentials and data must be isolated from live patient and prescription data.
+
+### Deployment and trust boundaries
+
+- ESSENTYS management access, Ansible execution credentials, ERP runtime secrets and VERIDARIUM test credentials are separate security domains.
+- Ansible runs from the approved shared control node or CI runner; do not expose an unrestricted Ansible controller on the pharmacy server merely to provide an ESSENTYS UI.
+- The ERP application and database remain responsible for their own business authorization, data protection and audit trail.
+- VERIDARIUM receives only the test-environment access required for a run; it must not receive unrestricted production database access.
+- Production deployment, schema migration, backup restoration and rollback retain explicit operator approval and the existing runbook safeguards.
+- Loss or failure of VERIDARIUM must not interrupt ERP runtime or pharmacy operations. It may block a governed release promotion when the release policy requires a passing check.
+
 
 ## Related documentation
 

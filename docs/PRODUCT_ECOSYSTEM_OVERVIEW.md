@@ -1,10 +1,10 @@
 # Pharmaviyum Product Ecosystem
 
-ESSENTYS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It standardizes, provisions, configures, secures and manages the workstation lifecycle. Debian provides the base operating system; shared Ansible automation applies and maintains the desired configuration. ESSENTYS is a separate ecosystem product, not an ERP module.
+ESSENTYS is Pharmaviyum's Debian-based Enterprise Pharmacy Infrastructure Platform. It standardizes, provisions, configures, secures and manages pharmacy workstations and pharmacy-local server nodes. Debian provides the base operating system; the shared Ansible automation applies configuration and deploys approved workloads. ESSENTYS is a separate ecosystem product, not an ERP module.
 
 ## Product hierarchy
 
-**Pharmaviyum ERP is the primary business application.** Mortarium AI is an integrated ERP capability. VERIDARIUM is a separate Quality Engineering product. ESSENTYS is Pharmaviyum's separate Enterprise Workstation Platform within the engineering ecosystem and monorepository, based on Debian.
+**Pharmaviyum ERP is the primary business application.** Mortarium AI is an integrated ERP capability. VERIDARIUM is a separate Quality Engineering product integrated with the ESSENTYS management experience. ESSENTYS is Pharmaviyum's separate Debian-based Enterprise Pharmacy Infrastructure Platform within the engineering ecosystem and monorepository.
 
 - **Pharmaviyum ERP** — the primary pharmacy business application
   - Mortarium AI — integrated AI for pharmacists and pharmacies
@@ -12,10 +12,11 @@ ESSENTYS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastru
   - Quality Engineering
   - Agentic Testing
   - Evidence, QA Intelligence and human review
-- **ESSENTYS** — Enterprise Workstation Platform for pharmacy infrastructure, based on Debian
-  - Debian-supported Linux kernel and pharmacy-specific workstation profile
-  - Shared Ansible automation, image pipeline and system validation
-  - QEMU/noVNC development and validation environment
+- **ESSENTYS** — Enterprise Pharmacy Infrastructure Platform, based on Debian
+  - Explicit server and workstation profiles on a Debian-supported Linux kernel
+  - Shared Ansible automation for provisioning, configuration and approved ERP deployment
+  - Image pipeline, system validation and QEMU/noVNC development environment
+  - Operator-facing integration with VERIDARIUM; the QA product remains independently deployable
 
 ## 1. Pharmaviyum ERP — the primary product
 
@@ -33,15 +34,15 @@ Its scope includes pharmacist-facing assistance and decision support; pharmacy-d
 
 VERIDARIUM is the dedicated Quality Engineering & Agentic Testing platform. It establishes an evidence-driven engineering process across requirements analysis, risk assessment, scenario design, controlled execution, evidence collection, result intelligence and human review.
 
-VERIDARIUM is used to engineer and validate the quality of Pharmaviyum ERP, including Mortarium AI and its AI-enabled workflows. Its architecture and product positioning are also intended to support quality engineering for software beyond the pharmacy domain. See the [full VERIDARIUM product and engineering description](./quality/VERIDARIUM.md).
+VERIDARIUM is used to engineer and validate the quality of Pharmaviyum ERP, including Mortarium AI and its AI-enabled workflows. Its architecture and product positioning are also intended to support quality engineering for software beyond the pharmacy domain. ESSENTYS may expose approved VERIDARIUM runs and evidence through an API-based management integration; VERIDARIUM retains ownership of test execution, assertions and QA evidence. By default it runs centrally or in CI, not as a mandatory service on every pharmacy server. See the [full VERIDARIUM product and engineering description](./quality/VERIDARIUM.md) and [ESSENTYS architecture](../essentys-os/ARCHITECTURE.md).
 
 Its philosophy is **From Detection to Truth**: VERI evokes *veritas* (truth, authenticity and reliability); D is the brand mnemonic **DISCERNERE** (to distinguish, separate and discern); -ARIUM evokes a designated environment for investigation and engineering evidence.
 
 VERIDARIUM is a coined brand construction, not a literal classical Latin word. These are brand associations, not a strict etymological decomposition. See [the detailed brand philosophy](./ai/VERIDARIUM_BRAND_PHILOSOPHY.md).
 
-## 4. ESSENTYS — Enterprise Workstation Platform
+## 4. ESSENTYS — Enterprise Pharmacy Infrastructure Platform
 
-ESSENTYS is Pharmaviyum's Enterprise Workstation Platform for pharmacy infrastructure, based on Debian. It uses the Debian-supported Linux kernel and shared Ansible automation, while Pharmaviyum ERP remains OS-independent. Windows is a required compatibility target; Android supports mobile POS/terminals, and other Linux distributions are additional server/terminal targets. ESSENTYS remains part of the Pharmaviyum monorepository, with its own system-image lifecycle. These are target compatibility commitments, not claims that every platform and peripheral has already passed validation.
+ESSENTYS provides Debian-based server and workstation profiles for pharmacy infrastructure. For an ESSENTYS-managed pharmacy server, its management surface invokes the repository's shared Ansible automation to configure the host and deploy an approved Pharmaviyum ERP release. Ansible remains the single execution/control plane; ESSENTYS does not introduce a second automation engine. Pharmaviyum ERP remains OS-independent and ESSENTYS is not a runtime prerequisite. VERIDARIUM is integrated into the ESSENTYS operator experience through APIs, but remains an independent QA service, normally hosted centrally or in CI rather than installed on every pharmacy server. Windows remains a required workstation compatibility target; Android supports mobile POS/terminals, and other Linux distributions are additional server/terminal targets. ESSENTYS remains part of the Pharmaviyum monorepository, with its own system-image lifecycle. These are target capabilities, not claims that the complete management UI, deployment workflow, platform matrix or peripherals have already passed validation.
 
 See the [ESSENTYS architecture](../essentys-os/ARCHITECTURE.md).
 
@@ -49,7 +50,7 @@ See the [ESSENTYS architecture](../essentys-os/ARCHITECTURE.md).
 
 | Platform | Strategic role | Scope |
 |---|---|---|
-| ESSENTYS (Debian-based) | Reference platform | Standardized pharmacy workstations; independently versioned system images |
+| ESSENTYS (Debian-based) | Reference infrastructure platform | Managed pharmacy servers and workstations; independently versioned system images |
 | Windows | Required compatibility | Existing pharmacy desktops and POS workstations |
 | Android | Mobile platform target | Mobile POS and handheld terminals |
 | Other Linux distributions | Additional compatibility | Server and terminal environments, subject to explicit support matrices |
@@ -63,7 +64,7 @@ ERP application logic and business authorization must not depend on ESSENTYS int
 | Pharmaviyum ERP | Pharmacy operations and business workflows | — |
 | Mortarium AI | Integrated pharmacist-facing AI capability inside Pharmaviyum ERP | Pharmacist judgment or ERP authorization controls |
 | VERIDARIUM | Software quality engineering, agentic testing and evidence | ERP workflows, pharmacist assistance, deterministic test assertions or human release authority |
-| ESSENTYS | Debian-based system profile, workstation configuration and system lifecycle artifacts | ERP business logic, AI assistance, quality engineering or application authorization controls |
+| ESSENTYS | Debian-based server/workstation profiles, infrastructure lifecycle and deployment management surface | ERP business logic, AI assistance, VERIDARIUM's QA execution/assertions or application authorization controls |
 
 ## Documentation and implementation status
 
