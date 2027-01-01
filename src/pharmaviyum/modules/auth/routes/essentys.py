@@ -6,7 +6,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from pydantic import (
     BaseModel,
     EmailStr,
@@ -82,6 +82,18 @@ class EssentysAccountResponse(BaseModel):
     email_verified_at: datetime
 
 
+async def _increment_registration_limit(redis, key: str, limit: int) -> None:
+    """Increment a fixed-window registration counter and reject excess attempts."""
+    attempts = await redis.incr(key)
+    if attempts == 1:
+        await redis.expire(key, 3600)
+    if attempts > limit:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many registration attempts. Please try again later.",
+            headers={"Retry-After": "3600"},
+        )
+
 def _token_digest(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
@@ -114,6 +126,7 @@ async def register_essentys_account(
     payload: EssentysRegistrationRequest,
     session: SessionDep,
     background_tasks: BackgroundTasks,
+    request: Request,
 ) -> RegistrationAccepted:
     """Create a standard user account and send a one-time email verification link."""
     if not settings.EMAILS_ENABLED:
@@ -123,8 +136,27 @@ async def register_essentys_account(
         )
 
     email = str(payload.email).strip().lower()
-    existing = await session.scalar(
-        select(User).where(or_(User.email == email, User.username == email))
+    client_host = request.client.host if request.client is not None else "unknown"
+    ip_digest = _token_digest(client_host)
+    email_digest = _token_digest(email)
+    try:
+        redis = await get_redis()
+        await _increment_registration_limit(
+            redis, f"essentys:registration:ip:{ip_digest}", limit=10
+        )
+        await _increment_registration_limit(
+            redis, f"essentys:registration:email:{email_digest}", limit=3
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        # Registration must fail closed when its abuse-control store is unavailable.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Registration is temporarily unavailable. Please try again later.",
+        ) from exc
+
+    existing = await session.scalar(        select(User).where(or_(User.email == email, User.username == email))
     )
     if existing is not None:
         # Keep the response identical for existing and newly registered addresses.
