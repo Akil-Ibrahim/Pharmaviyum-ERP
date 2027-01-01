@@ -1,4 +1,4 @@
-name: SINENSIS Web Desktop
+name: ESSENTYS Web Desktop
 
 on:
   pull_request:
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sinensis-web-desktop-${{ github.ref }}
+  group: essentys-web-desktop-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
