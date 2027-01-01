@@ -111,7 +111,7 @@ The repository includes local observability infrastructure. Production trace del
 | **GitHub** | Source-control and collaboration platform. | Hosts the repository, branches, pull requests, code review and release history. |
 | **GitHub Actions** | CI/CD automation service integrated with GitHub. | Runs lint, formatting, type checks, tests, security scans and build validation. Passing CI is a quality signal; it does not itself prove production health. |
 | **uv 0.13.8** | Fast Python package manager and project/environment tool. | Installs Python dependencies, runs commands and keeps the resolved dependency set reproducible using `pyproject.toml` and `uv.lock`. |
-| **Bun 1.4.4** | JavaScript runtime, package manager and frontend toolchain. | Installs frontend dependencies and runs frontend scripts for development, builds and tests. |
+| **Bun 1.5.0** | JavaScript runtime, package manager and frontend toolchain. | Installs frontend dependencies and runs frontend scripts for development, builds and tests. |
 | **Ansible** | Agentless infrastructure automation tool. | Provisions pharmacy servers and deploys reviewed Production application releases under the Pharmacy Edge profile. It is infrastructure automation, not the ERP's application business logic. |
 | **Mailpit 1.33.1** | Local SMTP capture and email testing tool. | Captures development emails so password recovery and notification flows can be tested without sending real messages. Production SMTP is configured on the pharmacy server through its protected Ansible-managed environment. |
 
@@ -183,9 +183,9 @@ This page records the versions declared by the repository configuration. It is n
 | uv | `0.13.8` | Dockerfile and GitHub Actions workflows |
 | React / React DOM | `^19.3.1` | `frontend/shadcn-admin/package.json` |
 | TypeScript | `~6.0.3` | `frontend/shadcn-admin/package.json` |
-| Vite | `^8.3.8` | `frontend/shadcn-admin/package.json` |
+| Vite | `^8.4.6` | `frontend/shadcn-admin/package.json` |
 | Tailwind CSS | `^4.3.5` | `frontend/shadcn-admin/package.json` |
-| Bun | `1.4.4` | Dockerfile and GitHub Actions workflows |
+| Bun | `1.5.0` | Dockerfile and GitHub Actions workflows |
 | TanStack Query | `^5.103.1` | `frontend/shadcn-admin/package.json` |
 | TanStack Router | `^1.170.36` | `frontend/shadcn-admin/package.json` |
 | Vitest | `^4.1.11` | `frontend/shadcn-admin/package.json` |
@@ -202,7 +202,7 @@ Exact resolved Python package versions are recorded in `uv.lock`. The applicatio
 - Container build: Docker multi-stage build
 - CI: GitHub Actions
 
-Monitoring images: Prometheus `3.16.0`, Grafana `13.3.1`, OpenTelemetry Collector Contrib `0.165.1`, Jaeger `1.76.0` in local Compose. Bun is pinned consistently to `1.4.4` across Docker and CI workflows.
+Monitoring images: Prometheus `3.16.0`, Grafana `13.3.1`, OpenTelemetry Collector Contrib `0.165.1`, Jaeger `1.76.0` in local Compose. Bun is pinned consistently to `1.5.0` across Docker and CI workflows.
 
 ## Dependency update procedure
 

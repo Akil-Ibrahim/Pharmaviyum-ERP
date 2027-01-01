@@ -111,7 +111,7 @@
 | **GitHub** | Платформа контроля версий и совместной разработки. | Хранит репозиторий, ветки, pull request, code review и историю релизов. |
 | **GitHub Actions** | Сервис CI/CD-автоматизации, интегрированный с GitHub. | Выполняет lint, форматирование, type checks, тесты, security scans и проверки сборки. Успешный CI — сигнал качества, но не доказательство работоспособности Production. |
 | **uv 0.13.8** | Быстрый менеджер пакетов Python и инструмент управления проектом/окружением. | Устанавливает Python-зависимости, запускает команды и обеспечивает воспроизводимость разрешённых версий через `pyproject.toml` и `uv.lock`. |
-| **Bun 1.4.4** | JavaScript runtime, пакетный менеджер и frontend toolchain. | Устанавливает frontend-зависимости и запускает frontend-скрипты разработки, сборки и тестирования. |
+| **Bun 1.5.0** | JavaScript runtime, пакетный менеджер и frontend toolchain. | Устанавливает frontend-зависимости и запускает frontend-скрипты разработки, сборки и тестирования. |
 | **Ansible** | Инструмент автоматизации инфраструктуры без установки агента на управляемые узлы. | Подготавливает аптечные серверы и развёртывает проверенные Production releases в профиле Pharmacy Edge. Это автоматизация инфраструктуры, а не бизнес-логика ERP. |
 | **Mailpit 1.33.1** | Локальный инструмент перехвата SMTP и тестирования электронной почты. | Перехватывает письма разработки, чтобы тестировать восстановление пароля и уведомления без отправки реальных писем. Production SMTP настраивается на аптечном сервере через защищённое Ansible-managed окружение. |
 
@@ -183,9 +183,9 @@ Frontend-зависимости определяются в следующих �
 | uv | `0.13.8` | Dockerfile и GitHub Actions workflows |
 | React / React DOM | `^19.3.1` | `frontend/shadcn-admin/package.json` |
 | TypeScript | `~6.0.3` | `frontend/shadcn-admin/package.json` |
-| Vite | `^8.3.8` | `frontend/shadcn-admin/package.json` |
+| Vite | `^8.4.6` | `frontend/shadcn-admin/package.json` |
 | Tailwind CSS | `^4.3.5` | `frontend/shadcn-admin/package.json` |
-| Bun | `1.4.4` | Dockerfile и GitHub Actions workflows |
+| Bun | `1.5.0` | Dockerfile и GitHub Actions workflows |
 | TanStack Query | `^5.103.1` | `frontend/shadcn-admin/package.json` |
 | TanStack Router | `^1.170.36` | `frontend/shadcn-admin/package.json` |
 | Vitest | `^4.1.11` | `frontend/shadcn-admin/package.json` |
@@ -202,7 +202,7 @@ Frontend-зависимости определяются в следующих �
 - Сборка контейнеров: Docker multi-stage build.
 - CI: GitHub Actions.
 
-Образы мониторинга в локальном Compose: Prometheus `3.16.0`, Grafana `13.3.1`, OpenTelemetry Collector Contrib `0.165.1`, Jaeger `1.76.0`. Версия Bun зафиксирована как `1.4.4` в Docker и CI workflows.
+Образы мониторинга в локальном Compose: Prometheus `3.16.0`, Grafana `13.3.1`, OpenTelemetry Collector Contrib `0.165.1`, Jaeger `1.76.0`. Версия Bun зафиксирована как `1.5.0` в Docker и CI workflows.
 
 ## Процедура обновления зависимостей
 

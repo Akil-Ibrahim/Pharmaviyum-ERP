@@ -32,12 +32,12 @@ jobs:
         id: setup-bun
         continue-on-error: true
         with:
-          bun-version: "1.4.4"
+          bun-version: "1.5.0"
       - name: Install Bun from npm if GitHub Releases is unavailable
         if: steps.setup-bun.outcome == 'failure'
         run: |
-          npm install --global bun@1.4.4
-          test "$(bun --version)" = "1.4.4"
+          npm install --global bun@1.5.0
+          test "$(bun --version)" = "1.5.0"
       - name: Resolve dependencies and generate bun.lock
         run: bun install
       - name: ESLint
