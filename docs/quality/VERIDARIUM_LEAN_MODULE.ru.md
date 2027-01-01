@@ -102,9 +102,11 @@ VERIDARIUM сообщает статус качества; ESSENTYS обеспе
 
 В ESSENTYS VERIDARIUM отображается одним разделом:
 
-- **Quality Overview**
-- **Test Runs**
-- **Evidence**
+- **Overview**
+- **Development Feedback**
+- **QA Feedback**
+- **Installation Feedback**
+- **Evidence & Reports**
 - **Quality Policies**
 
 Интеграции и аудит по возможности размещаются в существующих разделах администрирования и операций ESSENTYS. Не создавать большую отдельную боковую панель и дублирующие страницы настроек.
