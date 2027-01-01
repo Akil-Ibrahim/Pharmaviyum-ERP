@@ -28,6 +28,8 @@ The repository contains an experimental QEMU/noVNC Debian development harness; i
 ## Architecture and development
 
 - [ESSENTYS architecture (English)](ARCHITECTURE.md)
+- [Management Layer Architecture (English)](MANAGEMENT_LAYER_ARCHITECTURE.md)
+- [Архитектура управляющего слоя ESSENTYS (русский)](MANAGEMENT_LAYER_ARCHITECTURE.ru.md)
 - [Архитектура ESSENTYS (русский)](ARCHITECTURE.ru.md)
 - [QEMU/noVNC Web Desktop](web-desktop/README.md)
 - [Pharmaviyum product ecosystem](../docs/PRODUCT_ECOSYSTEM_OVERVIEW.md)
