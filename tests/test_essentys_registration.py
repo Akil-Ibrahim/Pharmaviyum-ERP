@@ -3,6 +3,7 @@ from pydantic import ValidationError
 
 from src.pharmaviyum.modules.auth.routes.essentys import (
     EssentysRegistrationRequest,
+    _increment_registration_limit,
     _token_digest,
     _verification_email,
 )
@@ -74,3 +75,40 @@ def test_verification_email_uses_fragment_for_token():
 
     assert "ESSENTYS" in subject
     assert "/essentys/verify-email#token=test-token" in body
+
+class FakeRegistrationRedis:
+    def __init__(self):
+        self.values = {}
+        self.expirations = {}
+
+    async def incr(self, key):
+        self.values[key] = self.values.get(key, 0) + 1
+        return self.values[key]
+
+    async def expire(self, key, seconds):
+        self.expirations[key] = seconds
+        return True
+
+
+@pytest.mark.asyncio
+async def test_essentys_registration_rate_limit_allows_attempts_within_limit():
+    redis = FakeRegistrationRedis()
+
+    await _increment_registration_limit(redis, "registration:test", limit=2)
+    await _increment_registration_limit(redis, "registration:test", limit=2)
+
+    assert redis.values["registration:test"] == 2
+    assert redis.expirations["registration:test"] == 3600
+
+
+@pytest.mark.asyncio
+async def test_essentys_registration_rate_limit_rejects_excess_attempts():
+    redis = FakeRegistrationRedis()
+    await _increment_registration_limit(redis, "registration:test", limit=1)
+
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException) as exc_info:
+        await _increment_registration_limit(redis, "registration:test", limit=1)
+
+    assert exc_info.value.status_code == 429
