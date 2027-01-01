@@ -50,7 +50,10 @@ export function EssentysAuthForm({
     setIsLoading(true)
 
     try {
-      const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+      const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(
+        /\/$/,
+        ''
+      )
       const response = await fetch(`${apiBaseUrl}/api/v1/auth/token`, {
         method: 'POST',
         headers: {
