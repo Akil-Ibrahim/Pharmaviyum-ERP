@@ -70,7 +70,7 @@ describe('UserAuthForm', () => {
             { status: 200 }
           )
         )
-        .mockResolvedValue(
+        .mockResolvedValueOnce(
           new Response(
             JSON.stringify({
               accountNo: 'admin',
@@ -81,7 +81,7 @@ describe('UserAuthForm', () => {
             { status: 200 }
           )
         )
-        .mockResolvedValue(
+        .mockResolvedValueOnce(
           new Response(
             JSON.stringify({ first_name: 'Alex', last_name: 'Morgan' }),
             { status: 200 }
@@ -182,7 +182,7 @@ describe('UserAuthForm', () => {
       <UserAuthForm redirectTo='/settings' />
     )
 
-    await userEvent.fill(getByRole('textbox', { name: /Login/i }), 'a@b.com')
+    await userEvent.fill(getByRole('textbox', { name: /Email/i }), 'a@b.com')
     await userEvent.fill(getByLabelText('Password'), 'strong-password-2027')
 
     await userEvent.click(getByRole('button', { name: /Sign in/i }))
