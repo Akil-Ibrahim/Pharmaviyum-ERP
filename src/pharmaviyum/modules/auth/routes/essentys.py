@@ -196,9 +196,17 @@ async def resend_essentys_verification(
 
     email = str(payload.email).strip().lower()
     redis = await get_redis()
-    rate_key = f"essentys:verification-resend:{_token_digest(email)}"
-    allowed = await redis.set(rate_key, "1", ex=60, nx=True)
+    email_digest = _token_digest(email)
+    cooldown_key = f"essentys:verification-resend:cooldown:{email_digest}"
+    hourly_key = f"essentys:verification-resend:hour:{email_digest}"
+    allowed = await redis.set(cooldown_key, "1", ex=60, nx=True)
     if not allowed:
+        return RegistrationAccepted(message=generic_message)
+
+    attempts = await redis.incr(hourly_key)
+    if attempts == 1:
+        await redis.expire(hourly_key, 3600)
+    if attempts > 5:
         return RegistrationAccepted(message=generic_message)
 
     user = await session.scalar(
