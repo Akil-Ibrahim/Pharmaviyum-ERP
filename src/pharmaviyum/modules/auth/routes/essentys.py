@@ -96,11 +96,6 @@ async def register_essentys_account(
     background_tasks: BackgroundTasks,
 ) -> RegistrationAccepted:
     """Create a standard user account and send a one-time email verification link."""
-    if payload.password != payload.password_confirmation:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Passwords do not match",
-        )
     if not settings.EMAILS_ENABLED:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -178,7 +173,6 @@ async def verify_essentys_email(
         )
     await session.commit()
     return RegistrationAccepted(message="Email address verified successfully.")
-
 
 
 @router.get("/me", response_model=EssentysAccountResponse)
