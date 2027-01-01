@@ -279,31 +279,31 @@ Endpoint сохраняет результаты проверок, уже вып
 
 Числа приведены для примера. API рассчитывает их по сохранённым записям с учётом разрешённой пользователю области доступа.
 
-### 4.2 Список Development Feedback\n\n`GET /development-feedback?status=FAIL&repository=Akil-Ibrahim/Pharmaviyum-ERP&limit=50&cursor=<opaque>`\n\nВозвращает записи в пределах прав пользователя: repository, PR/commit/build context, результаты проверок, рассчитанный вердикт, исходное выполнение и ссылки на доказательства.\n\n### 4.3 Список QA runs
+### 4.2 Список Development Feedback\n\n`GET /development-feedback?status=FAIL&repository=Akil-Ibrahim/Pharmaviyum-ERP&limit=50&cursor=<opaque>`\n\nВозвращает записи в пределах прав пользователя: repository, PR/commit/build context, результаты проверок, рассчитанный вердикт, исходное выполнение и ссылки на доказательства.\n\n### 4.4 Детали Development Feedback\n\n`GET /development-feedback/{feedback_id}`\n\nВозвращает неизменяемый исходный контекст, нормализованные результаты проверок, применимую версию политики, рассчитанный вердикт и ссылки на доказательства с проверкой доступа.\n\n### 4.3 Список QA runs
 
 `GET /test-runs?status=FAIL&release_ref=2.4.0-rc.3&limit=50&cursor=<opaque>`
 
 Возвращает список с cursor pagination: стабильные идентификаторы, исходное выполнение, release/commit/artifact identity, среда, рассчитанный вердикт и временные метки. Максимальный размер страницы — 100.
 
-### 4.4 Детали QA run
+### 4.5 Детали QA run
 
 `GET /test-runs/{run_id}`
 
 Возвращает нормализованные проверки, версию политики и вердикт, а также evidence references с контролем доступа. Не возвращать неограниченные логи или бинарные артефакты прямо в ответе.
 
-### 4.5 Список installation validations
+### 4.6 Список installation validations
 
 `GET /installation-validations?pharmacy_id=42&target_ref=pharmacy-server-01&status=BLOCKED&limit=50&cursor=<opaque>`
 
 Возвращает только записи в пределах разрешённой пользователю области аптек/объектов.
 
-### 4.6 Детали installation validation
+### 4.7 Детали installation validation
 
 `GET /installation-validations/{validation_id}`
 
 Возвращает ссылку на deployment operation, целевой профиль/ревизию, идентичность релиза/артефакта, ревизию playbook, результаты отдельных проверок, рассчитанный вердикт и evidence references. Не раскрывать host credentials, raw secrets, private keys или неограниченные сведения об инфраструктуре.
 
-### 4.7 Вердикт качества релиза
+### 4.8 Вердикт качества релиза
 
 `GET /release-verdicts/{release_ref}?artifact_digest=sha256:<hex>&environment=staging`
 
