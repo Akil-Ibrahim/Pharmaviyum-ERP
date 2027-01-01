@@ -24,7 +24,6 @@ def test_essentys_registration_requires_all_profile_fields():
     assert payload.email == "alex@example.com"
 
 
-
 def test_essentys_registration_rejects_whitespace_only_profile_fields():
     with pytest.raises(ValidationError):
         EssentysRegistrationRequest(
@@ -35,6 +34,7 @@ def test_essentys_registration_rejects_whitespace_only_profile_fields():
             password="a-strong-password-2027",
             password_confirmation="a-strong-password-2027",
         )
+
 
 def test_essentys_registration_rejects_mismatched_passwords():
     with pytest.raises(ValidationError):
