@@ -134,7 +134,7 @@ async def register_essentys_account(
 
     token = secrets.token_urlsafe(32)
     now = datetime.now(UTC)
-    full_name = f"{payload.first_name.strip()} {payload.last_name.strip()}"
+    full_name = f"{payload.first_name} {payload.last_name}"[:200]
     username = f"essentys_{hashlib.sha256(email.encode('utf-8')).hexdigest()[:32]}"
     user = User(
         email=email,
