@@ -39,6 +39,14 @@ class EssentysRegistrationRequest(BaseModel):
     password: str = Field(min_length=12, max_length=100)
     password_confirmation: str = Field(min_length=12, max_length=100)
 
+    @field_validator("first_name", "last_name", "job_title")
+    @classmethod
+    def validate_profile_text(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("This field must not be blank")
+        return normalized
+
     @field_validator("password", "password_confirmation")
     @classmethod
     def validate_bcrypt_input(cls, value: str) -> str:
