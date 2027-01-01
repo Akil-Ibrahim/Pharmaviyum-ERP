@@ -24,17 +24,16 @@ def test_essentys_registration_requires_all_profile_fields():
     assert payload.email == "alex@example.com"
 
 
-def test_essentys_registration_rejects_mismatched_passwords_at_endpoint_boundary():
-    payload = EssentysRegistrationRequest(
-        first_name="Alex",
-        last_name="Morgan",
-        job_title="Administrator",
-        email="alex@example.com",
-        password="a-strong-password-2027",
-        password_confirmation="a-different-password-2027",
-    )
-
-    assert payload.password != payload.password_confirmation
+def test_essentys_registration_rejects_mismatched_passwords():
+    with pytest.raises(ValidationError):
+        EssentysRegistrationRequest(
+            first_name="Alex",
+            last_name="Morgan",
+            job_title="Administrator",
+            email="alex@example.com",
+            password="a-strong-password-2027",
+            password_confirmation="a-different-password-2027",
+        )
 
 
 def test_essentys_registration_rejects_password_over_bcrypt_byte_limit():
