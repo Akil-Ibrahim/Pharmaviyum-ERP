@@ -26,7 +26,9 @@ function VerifyEmailPage() {
     if (started.current) return
     started.current = true
 
-    const token = new URLSearchParams(window.location.hash.slice(1)).get('token')
+    const token = new URLSearchParams(
+      window.location.hash.slice(1)
+    ).get('token')
     window.history.replaceState(
       null,
       '',
@@ -39,12 +41,18 @@ function VerifyEmailPage() {
       return
     }
 
-    const apiBaseUrl = import.meta.env.VITE_API_URL ?? ''
-    void fetch(`${apiBaseUrl}/api/v1/essentys/auth/verify-email`, {
+    const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(
+      /\/$/,
+      ''
+    )
+    void fetch(
+      `${apiBaseUrl}/api/v1/essentys/auth/verify-email`,
+      {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token }),
-    })
+        body: JSON.stringify({ token }),
+      }
+    )
       .then(async (response) => {
         const result = await response.json().catch(() => ({}))
         if (!response.ok) {
