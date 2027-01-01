@@ -102,9 +102,11 @@ VERIDARIUM reports quality status; ESSENTYS enforces deployment authorization. A
 
 Expose VERIDARIUM as one section in ESSENTYS navigation:
 
-- **Quality Overview**
-- **Test Runs**
-- **Evidence**
+- **Overview**
+- **Development Feedback**
+- **QA Feedback**
+- **Installation Feedback**
+- **Evidence & Reports**
 - **Quality Policies**
 
 Integrations and audit can be placed under existing ESSENTYS administration/operations sections where practical. Avoid a large bespoke sidebar and duplicate settings pages.
