@@ -93,7 +93,7 @@ function VerifyEmailPage() {
         <CardContent className='flex justify-center'>
           {status !== 'verifying' && (
             <Button asChild>
-              <Link to='/sign-in'>Continue to sign in</Link>
+              <Link to='/essentys/sign-in'>Continue to sign in</Link>
             </Button>
           )}
         </CardContent>
